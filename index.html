@@ -1388,13 +1388,14 @@ async function boot(){
     if(location.hash.startsWith("#seed=")){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));if(!has){localStorage.setItem(LKEY,JSON.stringify({...d,items:d.items||[]}))}}catch(e){}history.replaceState(null,"",location.pathname)}
     lload();applyProf({...profObj()});goNow();api=localApi;hasAI=!!gkey();itemsReady=profReady=true;$("status").textContent="";render();renderPlan();runRecur();autoBackup();return}
   mode="srv";api=srvApi;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   try{const c=JSON.parse(localStorage.getItem("pk_cache_"+BH)||"null");if(c){items=c.items||[];applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
   if(!itemsReady)$("status").textContent="Loading…";
   try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;
     {let loc=null;try{loc=JSON.parse(localStorage.getItem(LKEY)||"null")}catch(e){}
      if(loc&&CFG.book==="main"&&!localStorage.getItem("pk_migrated")){const li=Array.isArray(loc.items)?loc.items:[];const have=new Set(items.map(i=>i.id));
        for(const i of li)if(!have.has(i.id)){const {id,...d}=i;Q.push({t:"set",id,d:enrich(d)})}
-       if(!items.length){applyProf(loc);Q=Q.filter(x=>x.t!=="prof");Q.push({t:"prof",d:profObj()})}saveQ();
+       if(!items.length&&li.length&&!(j.prof&&Array.isArray(j.prof.wallets)&&j.prof.wallets.length)){applyProf(loc);Q=Q.filter(x=>x.t!=="prof");Q.push({t:"prof",d:profObj()})}saveQ();
        const g=localStorage.getItem("pk_gkey");if(g&&!j.ai){srv({a:"setkey",key:g}).then(()=>{hasAI=true}).catch(()=>{})}
        localStorage.setItem("pk_migrated","1");if(li.length)setTimeout(()=>showToast("Moved "+li.length+" entries from this phone to your Google Sheet"),800)}}
     syncBooks(j);applyOpsLocal(Q);itemsReady=profReady=true;$("status").textContent="";goNow();cacheAll();render();renderPlan();runRecur();flush()}
