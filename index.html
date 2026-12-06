@@ -377,6 +377,7 @@ html,body{overscroll-behavior-y:contain}
 .tr6 .b{width:100%;max-width:46px;border-radius:8px 8px 0 0;min-height:3px}
 .tr6 .b.now{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 9px)}
 .tr6l{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:6px}.tr6l span{text-align:center;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qp .fee{font-size:13px;font-weight:600;color:var(--hot)}
 .tr6n{margin:10px 0 0;font-size:14px;color:var(--mute)}
 .sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;min-height:34px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -678,6 +679,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <form class="mini" id="mvf" hidden novalidate>
       <div class="two"><select id="mvfrom" aria-label="From wallet"></select><select id="mvto" aria-label="To wallet"></select></div>
       <input id="mvamt" inputmode="numeric" placeholder="Amount, e.g. 100.000" aria-label="Amount to move">
+      <input id="mvfee" inputmode="numeric" placeholder="Fee (optional), e.g. 1.000" aria-label="Transfer fee">
       <div class="err" id="mverr" style="margin:0"></div>
       <button class="go">Move</button>
     </form>
@@ -935,7 +937,10 @@ function parseDebt(raw){
   const a=parseLine(raw);if(a.err)return {debt:1,err:1,raw,kind,who:cap(who)};
   return {debt:1,kind,who:cap(who),amt:a.amt,raw,line:raw.trim().toLowerCase()};
 }
-function parseMove(raw){const t=" "+raw.trim().toLowerCase()+" ";const a=parseLine(raw);
+const FEE_RE=/\s*[+,]?\s*(?:fee|admin|adm|biaya(?:\s+admin)?|potongan)\s*:?\s*(?:rp\.?\s*)?([\d][\d.,]*\s*(?:k|rb|ribu|jt|juta)?)\b/i;
+function parseMove(raw0){let fee=0,raw=raw0;const fm=raw0.match(FEE_RE);if(fm){const f=parseLine("fee "+fm[1]);if(!f.err){fee=f.amt;raw=raw0.replace(fm[0]," ").trim()}}
+  const r=parseMove0(raw);if(r&&!r.err&&fee)r.fee=fee;return r}
+function parseMove0(raw){const t=" "+raw.trim().toLowerCase()+" ";const a=parseLine(raw);
   const findW=s=>wallets.find(w=>wRe(w).test(" "+s.trim()+" "));
   let m=t.match(/^\s*(?:pindah|transfer|tf|kirim)?\s*(.+?)\s+(?:ke|to|->|→)\s+(.+)$/);
   if(m){const from=findW(m[1].replace(/[\d.,]+\s*(k|rb|ribu|jt|juta)?\b/g,"")),to=findW(m[2].replace(/[\d.,]+\s*(k|rb|ribu|jt|juta)?\b/g,""));if(from&&to&&from.id!==to.id)return a.err?{save:1,mv:1,err:1,raw}:{save:1,mv:1,amt:a.amt,from:from.id,to:to.id,raw}}
@@ -947,7 +952,7 @@ const debtText=d=>d.kind==="lent"?`${esc(d.who)} owes you`:d.kind==="borrowed"?`
 const splitIn=t=>t.split(/[;\n]|,\s+/).map(x=>x.trim()).filter(Boolean);
 function preview(inp,box){
   const ps=splitIn(inp.value).map(r=>parseSave(r)||parseMove(r)||parseDebt(r)||parseLine(r));
-  box.innerHTML=ps.map((p,i)=>p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small></div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}</span><small>debt · not counted as spending</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"?' style="color:var(--inc)"':""}>${p.cat==="income"?"+":""}${rp(p.amt)}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.date===today()?"today":"yesterday"}${p.guess?" · read as thousands":""}</small></div>`).join("");
+  box.innerHTML=ps.map((p,i)=>p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small>${p.fee?`<span class="fee">+ fee ${rp(p.fee)}</span>`:""}</div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}</span><small>debt · not counted as spending</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"?' style="color:var(--inc)"':""}>${p.cat==="income"?"+":""}${rp(p.amt)}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.date===today()?"today":"yesterday"}${p.guess?" · read as thousands":""}</small></div>`).join("");
   box.querySelectorAll("select[data-wi]").forEach(sel=>sel.onchange=()=>{ovw[ps[+sel.dataset.wi].line]=sel.value;preview(inp,box)});
   box.querySelectorAll("select[data-i]").forEach(sel=>sel.onchange=()=>{const p=ps[+sel.dataset.i];ov[p.line]=sel.value;const k=keyOf(p.note);if(k&&api){learn={...learn,[k]:sel.value};api.prof({learn}).catch(()=>{})}preview(inp,box)});
   return ps;
@@ -958,7 +963,7 @@ async function quickSave(inp,box){
   if(ps.some(p=>p.err)){showToast("Some lines are missing an amount.",true);inp.focus();return}
   if(!api){showToast("Still loading, one moment.",true);return}
   const sps=ps.filter(p=>p.save),dps=ps.filter(p=>p.debt),eps=ps.filter(p=>!p.debt&&!p.save);
-  let t=Date.now();try{for(const p of eps)await api.add({amt:p.amt,cat:p.cat,note:p.note,date:p.date,w:p.w,ts:t++});if(dps.length)await applyDebts(dps);for(const p of sps)await api.set("m"+uid2(),{amt:p.amt,cat:"move",w:p.from,to:p.to,note:"",date:today(),ts:t++})}catch(e){showToast("Couldn't save. Try again.",true);return}
+  let t=Date.now();try{for(const p of eps)await api.add({amt:p.amt,cat:p.cat,note:p.note,date:p.date,w:p.w,ts:t++});if(dps.length)await applyDebts(dps);for(const p of sps){await api.set("m"+uid2(),{amt:p.amt,cat:"move",w:p.from,to:p.to,note:"",date:today(),ts:t++});if(p.fee)await api.add({amt:p.fee,cat:"tagihan",note:"Fee "+wName(p.from)+" → "+wName(p.to),date:today(),w:p.from,ts:t++})}}catch(e){showToast("Couldn't save. Try again.",true);return}
   if(eps.length)jumpTo(eps[0].date);
   inp.value="";ov={};ovw={};box.innerHTML="";
   if(!eps.length&&!dps.length&&sps.length){showToast(`Saved ${rp(sps.reduce((a,p)=>a+p.amt,0))} into ${wName(sps[0].to)}`);return}
@@ -1182,8 +1187,8 @@ async function applyDebts(dps){
 }
 const tg=(btn,form,first)=>{$(btn).onclick=()=>{$(form).hidden=!$(form).hidden;if(!$(form).hidden)$(first).focus()}};
 tg("mvt","mvf","mvamt");tg("gnt","gnf","gname");tg("dnt","dnf","dwho");
-["mvamt","gtarget","damt"].forEach(id=>$(id).addEventListener("input",e=>fmtIn(e.target)));
-$("mvf").addEventListener("submit",async e=>{e.preventDefault();const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value;if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}if(!api)return;$("mverr").textContent="";const id="m"+uid2();try{await api.set(id,{amt:a,cat:"move",w:f,to:t,note:"",date:today(),ts:Date.now()});$("mvamt").value="";$("mvf").hidden=true;showToast(`Moved ${rp(a)} · ${wName(f)} → ${wName(t)}`,()=>api.del(id))}catch(x){$("mverr").textContent="Couldn't save. Try again."}});
+["mvamt","mvfee","gtarget","damt"].forEach(id=>$(id).addEventListener("input",e=>fmtIn(e.target)));
+$("mvf").addEventListener("submit",async e=>{e.preventDefault();const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value;if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}if(!api)return;$("mverr").textContent="";const id="m"+uid2();const fee=digits($("mvfee").value)||0;try{await api.set(id,{amt:a,cat:"move",w:f,to:t,note:"",date:today(),ts:Date.now()});let fid=null;if(fee){fid="f"+uid2();await api.set(fid,{amt:fee,cat:"tagihan",note:"Fee "+wName(f)+" → "+wName(t),date:today(),w:f,ts:Date.now()+1})}$("mvamt").value="";$("mvfee").value="";$("mvf").hidden=true;showToast(`Moved ${rp(a)} · ${wName(f)} → ${wName(t)}`+(fee?` + fee ${rp(fee)}`:""),()=>{api.del(id);if(fid)api.del(fid)})}catch(x){$("mverr").textContent="Couldn't save. Try again."}});
 $("gnf").addEventListener("submit",async e=>{e.preventDefault();const n=$("gname").value.trim(),t=digits($("gtarget").value);if(!n||!t){$("gerr").textContent="Add a name and a target.";return}if(!api)return;$("gerr").textContent="";try{await api.prof({goals:[...goals,{id:uid2(),name:n,target:t,saved:0}]});$("gname").value="";$("gtarget").value="";$("gnf").hidden=true;showToast("Goal added: "+n)}catch(x){$("gerr").textContent="Couldn't save. Try again."}});
 $("dnf").addEventListener("submit",async e=>{e.preventDefault();const who=cap($("dwho").value.trim()),a=digits($("damt").value),dir=document.querySelector("input[name=ddir]:checked").value;if(!who||!a){$("derr").textContent="Add a name and an amount.";return}if(!api)return;$("derr").textContent="";try{await api.prof({debts:[...debts,{id:uid2(),person:who,dir,amt:a,paid:0,date:today(),note:$("dnote").value.trim()}]});["dwho","damt","dnote"].forEach(id=>$(id).value="");$("dnf").hidden=true;showToast(dir==="lent"?`${who} owes you ${rp(a)}`:`You owe ${who} ${rp(a)}`)}catch(x){$("derr").textContent="Couldn't save. Try again."}});
 // wallet settings
