@@ -333,7 +333,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .spback{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--hink);font-size:22px;display:grid;place-items:center}
 .spbody{max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 0}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:var(--fabb,84px);z-index:21;width:54px;height:54px;border-radius:50%;border:1px solid rgba(159,214,255,.35);background:linear-gradient(145deg,#1d3a75,#0e1d3f);color:#9fd6ff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(8,16,40,.35);transition:transform .15s}
-.fab:active{transform:scale(.94)}.fab[aria-expanded=true]{background:#9fd6ff;color:#0e1d3f}
+.fab:active{transform:scale(.94)}.fab[aria-expanded=true]{background:linear-gradient(145deg,#2a4c8f,#16295a);border-color:#9fd6ff}
 .fpan{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--fabb,84px) + 64px);z-index:21;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100svh - var(--fabb,84px) - 96px));display:flex;flex-direction:column;background:linear-gradient(170deg,#18305f,#0e1d3f);color:#f3f7ff;border:1px solid rgba(159,214,255,.18);border-radius:22px;box-shadow:0 18px 44px rgba(8,16,40,.45);padding:12px 12px 12px;overflow:hidden}
 .fphead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}.fphead b{font-size:16px}
 .fpx{border:0;background:rgba(255,255,255,.1);color:#f3f7ff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
@@ -681,7 +681,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </form>
   </div>
 </section>
-<button type="button" class="fab" id="fab" aria-label="Ask Pocket" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
+<button type="button" class="fab" id="fab" aria-label="Ask Pocket" aria-expanded="false"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="22" height="5" rx="2" fill="#7fb8e8"/><rect x="3" y="10" width="26" height="17" rx="4" fill="#e9b85c"/><rect x="3" y="10" width="26" height="4" rx="2" fill="#f3cf86"/><rect x="19" y="16" width="10" height="7" rx="3.5" fill="#c9923a"/><circle cx="23.5" cy="19.5" r="1.6" fill="#0e1d3f"/></svg></button>
 <section class="fpan" id="fpan" hidden role="dialog" aria-label="Ask Pocket">
   <div class="fphead"><b>Ask Pocket</b><button type="button" class="fpx" id="fpx" aria-label="Close">×</button></div>
   <div class="fplog" id="fplog" aria-live="polite"><p class="fphint">Type an expense like <b>gojek 200k</b> to save it, or ask anything about your money.</p><div class="fpsug" id="fpsug"></div></div>
