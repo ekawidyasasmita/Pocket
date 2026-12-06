@@ -332,6 +332,27 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .sphead h2{margin:0;font-size:22px;letter-spacing:-.01em}
 .spback{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--hink);font-size:22px;display:grid;place-items:center}
 .spbody{max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 0}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:var(--fabb,84px);z-index:21;width:54px;height:54px;border-radius:50%;border:1px solid rgba(159,214,255,.35);background:linear-gradient(145deg,#1d3a75,#0e1d3f);color:#9fd6ff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(8,16,40,.35);transition:transform .15s}
+.fab:active{transform:scale(.94)}.fab[aria-expanded=true]{background:#9fd6ff;color:#0e1d3f}
+.fpan{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--fabb,84px) + 64px);z-index:21;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100svh - var(--fabb,84px) - 96px));display:flex;flex-direction:column;background:linear-gradient(170deg,#18305f,#0e1d3f);color:#f3f7ff;border:1px solid rgba(159,214,255,.18);border-radius:22px;box-shadow:0 18px 44px rgba(8,16,40,.45);padding:12px 12px 12px;overflow:hidden}
+.fphead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}.fphead b{font-size:16px}
+.fpx{border:0;background:rgba(255,255,255,.1);color:#f3f7ff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
+.fplog{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 8px}
+.fphint{margin:0;color:#b3c1de;font-size:14px;line-height:1.5}.fphint b{color:#f3f7ff;font-weight:600}
+.fpsug{display:flex;flex-wrap:wrap;gap:6px}.fpsug button{border:1px solid rgba(255,255,255,.16);background:none;color:#d5def0;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px;text-align:left}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#9fd6ff;color:#0e1d3f;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,.09);border-bottom-left-radius:6px}
+.msg.ai.wait{color:#b3c1de}.msg.ok{align-self:flex-start;background:rgba(107,227,181,.14);color:#bff3dd;font-size:14px}
+.fpprev{margin:0 0 8px;max-height:30svh;overflow-y:auto}.fpprev:empty{display:none}
+.fpprev .qp{background:rgba(255,255,255,.1);color:#f3f7ff}.fpprev .qp small{color:#b3c1de}
+.fpf{display:flex;gap:8px;align-items:center}
+.fpf .camb{width:44px;height:44px}
+#fin{flex:1;min-width:0;min-height:44px;font-size:16px;border-radius:22px;padding:9px 14px;border:0;background:#e6edf9;color:#0c1a36}
+#fin::placeholder{color:#7486a8}
+#fin:focus,#fin:focus-visible{outline:2px solid #9fd6ff;outline-offset:1px;box-shadow:none;border:0}
+.fpgo{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#9fd6ff;color:#0e1d3f;display:grid;place-items:center}.fpgo:disabled{opacity:.5}
+.views{padding-bottom:84px}
 .sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;min-height:34px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sgrp .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -659,6 +680,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <button class="go full">Add recurring</button>
     </form>
   </div>
+</section>
+<button type="button" class="fab" id="fab" aria-label="Ask Pocket" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
+<section class="fpan" id="fpan" hidden role="dialog" aria-label="Ask Pocket">
+  <div class="fphead"><b>Ask Pocket</b><button type="button" class="fpx" id="fpx" aria-label="Close">×</button></div>
+  <div class="fplog" id="fplog" aria-live="polite"><p class="fphint">Type an expense like <b>gojek 200k</b> to save it, or ask anything about your money.</p><div class="fpsug" id="fpsug"></div></div>
+  <div class="qprev fpprev" id="fprev"></div>
+  <form class="fpf" id="fpf" novalidate><button type="button" class="camb" id="fcam" aria-label="Scan a receipt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="fin" autocomplete="off" placeholder="gojek 200k or a question" aria-label="Type an expense or a question" enterkeyhint="send"><button class="fpgo" id="fpgo" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
 <nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-v="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-v="activity" aria-label="Activity"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Activity</span></button><button type="button" data-v="insights" aria-label="Insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button><button type="button" data-v="goals" aria-label="Goals"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button></nav>
 <div class="scrim" id="scrim"></div>
@@ -990,11 +1018,8 @@ const SUG=["Where did most of my money go this month?","How much did I spend on 
 $("sugg").innerHTML=SUG.map(q=>`<button type="button">${q}</button>`).join("");
 $("sugg").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("ain").value=b.textContent;ask()});
 $("af").addEventListener("submit",e=>{e.preventDefault();ask()});
-async function ask(){
-  const q=$("ain").value.trim();if(!q){$("ain").focus();return}
-  askCtl?.abort();askCtl=new AbortController();
-  const ans=$("ans");ans.hidden=false;ans.className="ans wait";ans.textContent="Thinking…";$("abtn").disabled=true;
-  const cut=new Date();cut.setDate(cut.getDate()-400);const c0=ymd(cut);
+function askPrompt(q){
+  const c0d=new Date();c0d.setDate(c0d.getDate()-400);const c0=ymd(c0d);
   const rows=items.filter(i=>!i.skipped&&String(i.date)>=c0).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-1500).map(i=>`${i.date},${Math.round(+i.amt||0)},${(CAT[i.cat]||CAT.lain).n},${(isMove(i)?wName(i.w)+" to "+wName(i.to):String(i.note||"")).replace(/[\n,]/g," ")},${isMove(i)?wName(i.w):wName(wOf(i))}`);
   const cbs=CATS.filter(c=>+cb[c.k]).map(c=>`${c.n} ${rp(+cb[c.k])}`).join("; ")||"none";
   const prompt=`You answer questions about one person's own expense log in an app called Pocket. Today is ${today()} (${DAY[new Date().getDay()]}). The person's month runs from day ${cut} to the day before day ${cut} of the next month (their cut-off), so "this month" means ${(()=>{const P=period(...periodOf(today()));return P.s+" up to but not including "+P.e})()}.
@@ -1004,10 +1029,41 @@ Entries, one per line as date,amount,category,note,wallet (${rows.length} rows):
 ${rows.join("\n")||"(no expenses yet)"}
 
 Question: ${q}`;
+  return prompt}
+async function ask(){
+  const q=$("ain").value.trim();if(!q){$("ain").focus();return}
+  askCtl?.abort();askCtl=new AbortController();
+  const ans=$("ans");ans.hidden=false;ans.className="ans wait";ans.textContent="Thinking…";$("abtn").disabled=true;
+  const prompt=askPrompt(q);
   try{const {text}=await aiCall(prompt);ans.className="ans";ans.textContent=text.replace(/\*\*|^#+\s*/gm,"")}
   catch(e){const c=e&&e.code;if(c==="cancelled")return;if(c==="not_granted"){$("ask").hidden=true;return}ans.className="ans wait";ans.textContent=aiErr(c)}
   finally{$("abtn").disabled=false}
 }
+
+
+// floating Ask Pocket: type an expense to save it, or ask a question
+const isQ=t=>/\?\s*$/.test(t)||!/\d/.test(t)||/^(berapa|brp|apa|apakah|kapan|kenapa|knp|mengapa|bagaimana|gimana|gmn|dimana|di mana|mana|siapa|bisakah|tolong|jelaskan|analisa|analisis|saran|bandingkan|rangkum|how|what|where|when|why|which|who|did|does|do|am|is|are|can|could|should|tell|show|compare|summari[sz]e)\b/i.test(t.trim());
+function fabPos(){const tb=$("tabbar");const r=tb.getBoundingClientRect();const b=r.height&&getComputedStyle(tb).display!=="none"?Math.max(16,innerHeight-r.top+12):16;document.documentElement.style.setProperty("--fabb",b+"px")}
+addEventListener("resize",fabPos);setTimeout(fabPos,0);
+function fpMsg(cls,text){$("fpsug").hidden=true;const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("fplog").appendChild(d);$("fplog").scrollTop=$("fplog").scrollHeight;return d}
+function fpOpen(o){$("fpan").hidden=!o;$("fab").setAttribute("aria-expanded",o);if(o){fabPos();if(!isPhone())$("fin").focus()}else $("cmenu").hidden=true}
+$("fab").onclick=e=>{e.stopPropagation();fpOpen($("fpan").hidden)};
+$("fpx").onclick=()=>fpOpen(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpan").hidden)fpOpen(false)});
+$("fpsug").innerHTML=SUG.slice(0,3).map(q=>`<button type="button">${esc(q)}</button>`).join("");
+$("fpsug").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("fin").value=b.textContent;fpSend()});
+$("fin").addEventListener("input",()=>{const t=$("fin").value;if(!t.trim()||isQ(t))$("fprev").innerHTML="";else preview($("fin"),$("fprev"))});
+let fpBusy=false;
+async function fpSend(){const t=$("fin").value.trim();if(!t||fpBusy)return;
+  if(!isQ(t)){await quickSave($("fin"),$("fprev"));if(!$("fin").value)fpMsg("ok","✓ Saved: "+t);return}
+  fpMsg("me",t);$("fin").value="";$("fprev").innerHTML="";
+  const w=fpMsg("ai wait","Thinking…");fpBusy=true;$("fpgo").disabled=true;
+  try{const {text}=await aiCall(askPrompt(t));w.className="msg ai";w.textContent=text.replace(/\*\*|^#+\s*/gm,"").trim()}
+  catch(e){w.className="msg ai wait";w.textContent=aiErr(e&&e.code)}
+  finally{fpBusy=false;$("fpgo").disabled=false;$("fplog").scrollTop=$("fplog").scrollHeight}}
+$("fpf").addEventListener("submit",e=>{e.preventDefault();fpSend()});
+$("fcam").onclick=e=>{e.stopPropagation();const m=$("cmenu");if(!m.hidden){m.hidden=true;return}const r=$("fcam").getBoundingClientRect();m.style.top="auto";m.style.right="auto";m.style.left=r.left+"px";m.style.bottom=(innerHeight-r.top+8)+"px";m.hidden=false;$("cm_cam").focus()};
+["cm_cam","cm_gal"].forEach(id=>$(id).addEventListener("click",()=>{if(!$("fpan").hidden)fpOpen(false)}));
 
 // wallets, goals, debts
 const uid2=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1315,7 +1371,7 @@ $("planb").setAttribute("aria-label","Settings");$("planb").removeAttribute("ari
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.body.classList.contains("plan")&&!$("spage").hidden)closeSettings()});
 
 async function boot(){
-  $("ask").hidden=false;$("bcam").hidden=false;$("qcam").hidden=false;$("xport").hidden=false;
+  $("bcam").hidden=false;$("qcam").hidden=false;$("xport").hidden=false;
   renderChip();
   if(DEMO){mode="local";cut=1;budget=4000000;dw="bank";
     wallets=[{id:"cash",name:"Cash",start:600000},{id:"bank",name:"Bank",start:9500000},{id:"ewallet",name:"E-wallet",start:350000},{id:"save",name:"Savings",start:2000000,sv:true}];

@@ -31,7 +31,7 @@ var D={
 "Biggest day:":"Hari terboros:","Biggest expense:":"Pengeluaran terbesar:","Daily average:":"Rata-rata harian:",
 "Money in":"Uang masuk","Spent":"Terpakai","Saved":"Tersisa",
 "Export to Excel":"Ekspor ke Excel",
-"Today":"Hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
+"Today":"Hari ini","today":"hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
 "This period":"Periode ini","Daily average":"Rata-rata harian","Month-end forecast":"Perkiraan akhir bulan",
 "Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Transactions":"Transaksi",
 "Compare by month":"Bandingkan per bulan","Compare by year":"Bandingkan per tahun",
@@ -170,10 +170,11 @@ var D={
 "Day of month":"Tanggal","Recurring expense and amount":"Tagihan rutin dan jumlahnya",
 "Sections":"Bagian","Wallet name":"Nama dompet","Balance 0":"Saldo 0","Starting balance":"Saldo awal",
 "Enter PIN to show balances":"Masukkan PIN untuk melihat saldo","Connect link":"Link connect",
-"lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
+"Type an expense like":"Ketik pengeluaran seperti","to save it, or ask anything about your money.":"untuk mencatat, atau tanya apa saja soal keuanganmu.","gojek 200k or a question":"gojek 200k atau pertanyaan","Type an expense or a question":"Ketik pengeluaran atau pertanyaan","Send":"Kirim","Thinking…":"Sedang berpikir…","lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
 };
 
 var P=[
+[/^✓ Saved: (.+)$/,"✓ Tersimpan: $1"],
 [/^e\.g\. (.+)$/,"mis. $1"],
 [/^(\d+)(?:st|nd|rd|th)$/,"Tgl $1"],
 [/^The (\d+)(?:st|nd|rd|th)$/,"Tanggal $1"],
