@@ -89,7 +89,7 @@ var D={
 "Appearance":"Tampilan","Language":"Bahasa","Theme":"Tema","Auto":"Otomatis","Light":"Terang","Dark":"Gelap",
 "Follows your phone":"Mengikuti HP",
 "Off":"Mati","On":"Aktif","Set":"Sudah diisi","Not set":"Belum diisi","None":"Tidak ada",
-"Synced":"Tersinkron","On this phone":"Di HP ini","This phone":"HP ini","Lock now":"Kunci sekarang",
+"On this phone":"Di HP ini","This phone":"HP ini","Lock now":"Kunci sekarang",
 // sections
 "Spendable":"Bisa dipakai","Fix":"Sesuaikan","Move money":"Pindah uang","Move":"Pindahkan",
 "Show balances":"Tampilkan saldo","Hide balances":"Sembunyikan saldo",
@@ -170,7 +170,7 @@ var D={
 "Day of month":"Tanggal","Recurring expense and amount":"Tagihan rutin dan jumlahnya",
 "Sections":"Bagian","Wallet name":"Nama dompet","Balance 0":"Saldo 0","Starting balance":"Saldo awal",
 "Enter PIN to show balances":"Masukkan PIN untuk melihat saldo","Connect link":"Link connect",
-"Type an expense like":"Ketik pengeluaran seperti","to save it, or ask anything about your money.":"untuk mencatat, atau tanya apa saja soal keuanganmu.","gojek 200k or a question":"gojek 200k atau pertanyaan","Type an expense or a question":"Ketik pengeluaran atau pertanyaan","Send":"Kirim","Thinking…":"Sedang berpikir…","lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
+"Type an expense like":"Ketik pengeluaran seperti","to save it, or ask anything about your money.":"untuk mencatat, atau tanya apa saja soal keuanganmu.","gojek 200k or a question":"gojek 200k atau pertanyaan","Type an expense or a question":"Ketik pengeluaran atau pertanyaan","Send":"Kirim","Thinking…":"Sedang berpikir…","Pull to sync":"Tarik untuk sinkron","Release to sync":"Lepas untuk sinkron","Syncing…":"Menyinkron…","Saved on this phone":"Tersimpan di HP ini","Synced":"Tersinkron","lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
 };
 
 var P=[
