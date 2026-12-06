@@ -558,7 +558,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="spbody">
     <div class="sgrp"><h4>Account</h4><div class="card">
       <label class="srow"><span>Your name<small>Shown on entries in shared books</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
-      <button type="button" class="srow" data-open="books"><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
+      <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
       <button type="button" class="srow" data-open="bal"><span>Balances<small>See and fix wallet balances</small></span><span class="v"></span></button>
@@ -702,7 +702,8 @@ $("date").value=today();
 
 const LKEY="pengeluaranku_v1";
 const lload=()=>{try{const d=JSON.parse(localStorage.getItem(LKEY)||"{}");items=d.items||[];budget=d.budget||0;learn=d.learn||{};cb=d.cb||{};recur=d.recur||[];cut=+d.cut||1;wallets=Array.isArray(d.wallets)&&d.wallets.length&&!oldDef(d.wallets)?d.wallets:DEFW.slice();wallets=migW(wallets)||wallets;wallets=migG(wallets)||wallets;if(!svm){wallets=migS(wallets)||wallets;svm=1}debts=d.debts||[];goals=d.goals||[];dw=d.dw||"bank";svm=+d.svm||0;pinh=d.pinh||"";pins=d.pins||""}catch(e){}};
-const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify({items,budget,learn,cb,recur,cut,wallets,debts,goals,dw,svm,pinh,pins}))}catch(e){}};
+const DEMO=location.hash==="#demo";
+const lsave=()=>{if(DEMO)return;try{localStorage.setItem(LKEY,JSON.stringify({items,budget,learn,cb,recur,cut,wallets,debts,goals,dw,svm,pinh,pins}))}catch(e){}};
 const localApi={add:async o=>{items.push({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o});lsave();render()},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});lsave();render()},del:async id=>{items=items.filter(i=>i.id!==id);lsave();render()},prof:async o=>{({budget=budget,learn=learn,cb=cb,recur=recur,cut=cut,wallets=wallets,debts=debts,goals=goals,dw=dw,svm=svm,pinh=pinh,pins=pins}=o);lsave();render()}};
 
 function drawRing(byCat,spent,budget){
@@ -1239,7 +1240,7 @@ function readHash(){const h=location.hash;let hit=false;
 readHash();
 window.addEventListener("hashchange",()=>{if(/^#(connect|join)=/.test(location.hash)){readHash();location.reload()}});
 let CB=BOOKS.find(b=>uidOf(b)===CUR)||BOOKS[0]||null;if(CB&&uidOf(CB)!==CUR){CUR=uidOf(CB);saveBooks()}
-let CFG=CB?{url:CB.url,key:CB.key,book:CB.id}:null;
+let CFG=DEMO?null:CB?{url:CB.url,key:CB.key,book:CB.id}:null;
 const BH=CB?hk(uidOf(CB)):"";
 let Q=[],flushing=false,hasAI=true;try{Q=JSON.parse(localStorage.getItem("pk_q_"+BH)||"[]")}catch(e){}
 const saveQ=()=>{try{localStorage.setItem("pk_q_"+BH,JSON.stringify(Q))}catch(e){}};
@@ -1305,6 +1306,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.body.clas
 async function boot(){
   $("ask").hidden=false;$("bcam").hidden=false;$("qcam").hidden=false;$("xport").hidden=false;
   renderChip();
+  if(DEMO){mode="local";cut=1;budget=4000000;dw="bank";
+    wallets=[{id:"cash",name:"Cash",start:600000},{id:"bank",name:"Bank",start:9500000},{id:"ewallet",name:"E-wallet",start:350000},{id:"save",name:"Savings",start:2000000,sv:true}];
+    recur=[{id:"r1",day:5,amt:350000,cat:"tagihan",note:"Wifi"},{id:"r2",day:20,amt:100000,cat:"tagihan",note:"Phone credit"}];
+    const S=[["Salary",7500000,"income","bank",1],["Groceries",412000,"belanja","bank",2],["Gojek",38000,"transport","ewallet",2],["Coffee",32000,"makan","ewallet",3],["Lunch",45000,"makan","cash",4],["Electricity",280000,"tagihan","bank",5],["Pharmacy",86000,"kesehatan","bank",6],["Movie",100000,"hiburan","ewallet",7],["Dinner out",235000,"makan","bank",8],["Grab",27000,"transport","ewallet",9],["Snacks",18000,"makan","cash",10],["Gift for mum",300000,"keluarga","bank",11],["Shoes",459000,"hiburan","bank",12],["Market",126000,"belanja","cash",13],["Fuel",50000,"transport","cash",14]];
+    const n=new Date(),td=n.getDate();items=[];let t=1;
+    S.forEach(([note,amt,cat,w,d])=>{for(const m of [0,-1]){const day=m?d:Math.min(d,td);if(!m&&d>td)continue;const dt=new Date(n.getFullYear(),n.getMonth()+m,day);items.push({id:"d"+t,note,amt:m&&cat!=="income"?Math.round(amt*(0.7+((t*37)%60)/100)/1000)*1000:amt,cat,w,date:ymd(dt),ts:t++})}});
+    api={add:async o=>{items.push({id:"d"+Date.now(),...o});render()},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});render()},del:async id=>{items=items.filter(i=>i.id!==id);render()},prof:async o=>{applyProf({...profObj(),...o});render();renderPlan()}};
+    goNow();hasAI=false;itemsReady=profReady=true;$("status").textContent="Demo · sample data, nothing is saved";render();renderPlan();return}
   if(!CFG){
     mode="local";
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
