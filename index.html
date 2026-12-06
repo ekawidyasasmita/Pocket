@@ -530,7 +530,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <button type="button" role="menuitem" data-sec="lock">Balance PIN<small id="pm_l"></small></button>
   <button type="button" role="menuitem" id="pm_lock" hidden>Lock now<small>🔒</small></button>
   <button type="button" role="menuitem" data-sec="aikey">AI key<small id="pm_ai"></small></button>
-  <button type="button" role="menuitem" data-sec="server">Pocket server<small id="pm_sv"></small></button>
+  <button type="button" role="menuitem" data-sec="server">Data &amp; backup<small id="pm_sv"></small></button>
 </div>
 <section class="panel planp" id="plan" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="fhead"><h2 style="margin:0" id="ptitle">Settings</h2><button type="button" class="pclose" id="planx" aria-label="Close">×</button></div>
@@ -572,13 +572,15 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <button type="button" class="tog" id="pinoff" hidden style="width:100%">Turn off PIN</button>
   </div>
   <div class="psec" data-sec="aikey">
-    <p class="hint" style="margin-top:10px">Receipt scanning and Ask Pocket use Google Gemini. Get a free key at <b>aistudio.google.com</b> → <b>Get API key</b>, then paste it here. It is stored on your Pocket server, not in this app.</p>
+    <p class="hint" style="margin-top:10px">Receipt scanning and Ask Pocket use Google Gemini. Get a free key at <b>aistudio.google.com</b> → <b>Get API key</b>, then paste it here. It stays on your phone (or your Pocket server, if you connected one).</p>
     <form id="aif" novalidate class="gadd"><input id="aiin" autocomplete="off" placeholder="Paste your Gemini API key" aria-label="Gemini API key"><button class="sbtn">Save</button></form>
     <div class="err" id="aierr" style="margin-top:8px"></div>
   </div>
   <div class="psec" data-sec="server">
     <p class="hint" style="margin-top:10px" id="svstate"></p>
     <button type="button" class="go" id="svsync">Sync now</button>
+    <button type="button" class="go" id="bkdl" style="margin-top:8px">Download backup</button>
+    <label class="tog" style="display:flex;justify-content:center;width:100%;margin-top:8px;cursor:pointer">Restore from backup<input type="file" id="bkin" accept="application/json,.json" hidden></label>
     <p class="hint">Moved your server? Paste the new connect link:</p>
     <form id="svf" novalidate class="gadd"><input id="svin" autocomplete="off" placeholder="https://…#connect=…" aria-label="Connect link"><button class="sbtn">Connect</button></form>
   </div>
@@ -853,12 +855,12 @@ function renderPlan(){
   $("rl").querySelectorAll("[data-rd]").forEach(b=>b.onclick=async()=>{const r=recur.find(x=>x.id===b.dataset.rd);if(!r)return;const prev=recur;try{await api.prof({recur:recur.filter(x=>x!==r)});showToast("Removed "+(r.note||"recurring expense"),()=>api.prof({recur:prev}))}catch(e){showToast("Couldn't remove. Try again.")}});
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
-const SECT={bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Pocket server"};
-function openSec(sec){if(sec==="server")$("svstate").textContent=CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
+const SECT={bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Data & backup"};
+function openSec(sec){if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Download a backup now and then (e.g. every cut-off) so you never lose it if you change or reset your phone.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
 $("planb").onclick=e=>{e.stopPropagation();const m=$("pmenu");if(!m.hidden){closeMenu();return}
-  const nb=CATS.filter(c=>+cb[c.k]).length;$("pm_cut").textContent=ord(cut);$("pm_bv").textContent=budget?"Set":"Off";$("pm_def").textContent=wName(defW());$("pm_w").textContent=wallets.length;$("pm_b").textContent=nb?nb+" set":"Off";$("pm_r").textContent=recur.length||"None";$("pm_l").textContent=pinh?"On":"Off";$("pm_ai").textContent=hasAI?"Set":"Not set";$("pm_sv").textContent=Q.length?Q.length+" waiting":"Synced";$("pm_lock").hidden=true;
+  const nb=CATS.filter(c=>+cb[c.k]).length;$("pm_cut").textContent=ord(cut);$("pm_bv").textContent=budget?"Set":"Off";$("pm_def").textContent=wName(defW());$("pm_w").textContent=wallets.length;$("pm_b").textContent=nb?nb+" set":"Off";$("pm_r").textContent=recur.length||"None";$("pm_l").textContent=pinh?"On":"Off";$("pm_ai").textContent=hasAI?"Set":"Not set";$("pm_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("pm_lock").hidden=true;
   const r=$("planb").getBoundingClientRect();m.style.top=(r.bottom+8)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";m.hidden=false;$("planb").setAttribute("aria-expanded","true");m.querySelector("button").focus()};
 $("pm_bud").onclick=()=>{closeMenu();setView("home");$("editb").click()};
 $("pmenu").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>openSec(b.dataset.sec));
@@ -907,14 +909,24 @@ async function runRecur(){
 
 // ask
 let askCtl=null;
-async function aiCall(prompt,o={}){const j=await srv({a:"ai",prompt,json:!!o.json,image:o.image||"",mime:o.mime||""});return {text:j.text||""}}
+const GMODELS=["gemini-3.1-flash-lite","gemini-flash-lite-latest","gemini-flash-latest","gemini-2.5-flash"];
+const gkey=()=>{try{return localStorage.getItem("pk_gkey")||""}catch(e){return ""}};
+async function aiCall(prompt,o={}){
+  if(CFG){const j=await srv({a:"ai",prompt,json:!!o.json,image:o.image||"",mime:o.mime||""});return {text:j.text||""}}
+  const key=gkey();if(!key)throw Object.assign(new Error("no_key"),{code:"no_key"});
+  const parts=[{text:prompt}];if(o.image)parts.unshift({inline_data:{mime_type:o.mime||"image/jpeg",data:o.image}});
+  const body=JSON.stringify({contents:[{role:"user",parts}],generationConfig:o.json?{responseMimeType:"application/json"}:{}});
+  for(const m of GMODELS){let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body})}catch(e){throw Object.assign(new Error("net"),{code:"net"})}
+    if(r.ok){const j=await r.json();return {text:((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("")}}
+    const t=await r.text();if(r.status===429)throw Object.assign(new Error("rl"),{code:"rate_limited"});if(r.status===400&&/API key/i.test(t))throw Object.assign(new Error("bk"),{code:"bad_key"});if(r.status===403)throw Object.assign(new Error("bk"),{code:"bad_key"})}
+  throw Object.assign(new Error("ai"),{code:"ai_failed"})}
 const aiErr=c=>c==="no_key"?"Add your free Gemini key first: ⋮ → AI key.":c==="bad_key"?"Your Gemini key isn't valid. Check it in ⋮ → AI key.":c==="rate_limited"?"Gemini's free limit is reached for now. Try again later.":"Couldn't reach the AI. Check your connection and try again.";
 const SUG=["Where did most of my money go this month?","How much did I spend on Gojek this month?","Am I spending more than last month?","What was my biggest expense this month?"];
 $("sugg").innerHTML=SUG.map(q=>`<button type="button">${q}</button>`).join("");
 $("sugg").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("ain").value=b.textContent;ask()});
 $("af").addEventListener("submit",e=>{e.preventDefault();ask()});
 async function ask(){
-  const q=$("ain").value.trim();if(!q){$("ain").focus();return}if(!CFG)return;
+  const q=$("ain").value.trim();if(!q){$("ain").focus();return}
   askCtl?.abort();askCtl=new AbortController();
   const ans=$("ans");ans.hidden=false;ans.className="ans wait";ans.textContent="Thinking…";$("abtn").disabled=true;
   const cut=new Date();cut.setDate(cut.getDate()-400);const c0=ymd(cut);
@@ -1078,7 +1090,7 @@ $("xport").onclick=async()=>{
 // receipt scan
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
 async function scanReceipt(file){
-  if(!CFG||!file)return;
+  if(!file)return;
   const btns=[$("bcam"),$("qcam")];btns.forEach(b=>b.disabled=true);
   showToast("Reading your receipt…");clearTimeout(toastT);
   const cats=ALL.filter(c=>c.k!=="income").map(c=>`"${c.k}" (${c.n})`).join(", ");
@@ -1172,11 +1184,18 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const srvApi={add:async o=>{const id=newId();items.push({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},del:async id=>{items=items.filter(i=>i.id!==id);render();enqueue({t:"del",id})},prof:async o=>{applyProf({...profObj(),...o});render();renderPlan();enqueue({t:"prof",d:profObj()})}};
 $("setupf").addEventListener("submit",e=>{e.preventDefault();const c=parseConnect($("setupin").value.trim());if(!c){$("setupin").value="";$("setupin").placeholder="That isn't a Pocket connect link";return}try{localStorage.setItem("pk_cfg",JSON.stringify(c))}catch(x){}location.reload()});
 $("svf").addEventListener("submit",e=>{e.preventDefault();const c=parseConnect($("svin").value.trim());if(!c){showToast("That isn't a Pocket connect link.");return}try{localStorage.setItem("pk_cfg",JSON.stringify(c))}catch(x){}location.reload()});
+$("bkdl").onclick=()=>{const data=JSON.stringify({...profObj(),items},null,0),bl=new Blob([data],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="Pocket backup "+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);try{localStorage.setItem("pk_lastbk",today())}catch(e){}showToast("Backup downloaded")};
+$("bkin").onchange=async()=>{const f=$("bkin").files[0];$("bkin").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const prev={...profObj(),items};items=d.items;applyProf(d);if(CFG){for(const i of items)enqueue({t:"set",id:i.id,d:enrich(i)});enqueue({t:"prof",d:profObj()})}else lsave();render();renderPlan();closePlan();showToast("Backup restored")}catch(e){showToast("That file isn't a Pocket backup.")}};
 $("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
-$("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{await srv({a:"setkey",key:k});hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
+$("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
 async function boot(){
   $("ask").hidden=false;$("bcam").hidden=false;$("qcam").hidden=false;$("xport").hidden=false;
-  if(!CFG){$("setup").hidden=false;return}
+  if(!CFG){
+    mode="local";
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    let has=false;try{has=!!localStorage.getItem(LKEY)}catch(e){}
+    if(location.hash.startsWith("#seed=")){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));if(!has){localStorage.setItem(LKEY,JSON.stringify({...d,items:d.items||[]}))}}catch(e){}history.replaceState(null,"",location.pathname)}
+    lload();applyProf({...profObj()});goNow();api=localApi;hasAI=!!gkey();itemsReady=profReady=true;$("status").textContent="";render();renderPlan();runRecur();return}
   mode="srv";api=srvApi;
   try{const c=JSON.parse(localStorage.getItem("pk_cache")||"null");if(c){items=c.items||[];applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
   if(!itemsReady)$("status").textContent="Loading…";
