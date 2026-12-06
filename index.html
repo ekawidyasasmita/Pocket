@@ -326,6 +326,27 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .fhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .xbtn{display:none;width:40px;height:40px;border:1px solid var(--line);background:none;border-radius:50%;font-size:20px;margin-bottom:14px}
 .scrim{display:none}
+.spage{position:fixed;inset:0;z-index:22;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.sphead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;background:var(--hero);color:var(--hink);padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 14px max(12px,env(safe-area-inset-left,0px))}
+.sphead h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.spback{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--hink);font-size:22px;display:grid;place-items:center}
+.spbody{max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 0}
+.sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.sgrp .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:14px 16px;min-height:58px;font-size:16px;font-weight:600;border-top:1px solid var(--line)}
+.card>.srow:first-child{border-top:0}
+button.srow:hover{background:var(--soft)}
+.srow small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:2px}
+.srow .v{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
+.srow .v::after{content:" ›";font-size:18px}
+.srow input{max-width:11em;text-align:right;min-height:40px}
+.sver{text-align:center;color:var(--mute);font-size:13px;margin:26px 0 8px}
+.bookchip{border:0;background:rgba(255,255,255,.1);color:var(--hink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin-top:6px;min-height:30px}
+.bkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bkrow b{font-size:16px}
+.bkrow small{display:block;color:var(--mute);font-size:13px}
+.bkrow .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.tagon{display:inline-block;font-size:11.5px;font-weight:700;background:var(--hero);color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .formp{overscroll-behavior:contain;position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:24px 24px 0 0;border-width:1px 0 0;max-height:90svh;overflow-y:auto;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s;visibility:hidden}
 .formp::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 body.sheet .formp{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -421,7 +442,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section class="hero band">
   <div class="wrap">
     <div class="topbar">
-      <div><h1 class="logo">Pocket<span>.</span></h1><div class="status" id="status">Loading…</div></div>
+      <div><h1 class="logo">Pocket<span>.</span></h1><button type="button" class="bookchip" id="bookchip" hidden></button><div class="status" id="status">Loading…</div></div>
       <div class="tright"><button type="button" class="cutb" id="cutb"></button><div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div></div><button class="planbtn" id="planb" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
     </div>
     <div class="hgrid" id="hgrid">
@@ -532,6 +553,37 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <button type="button" role="menuitem" data-sec="aikey">AI key<small id="pm_ai"></small></button>
   <button type="button" role="menuitem" data-sec="server">Data &amp; backup<small id="pm_sv"></small></button>
 </div>
+<section class="spage" id="spage" hidden aria-label="Settings">
+  <div class="sphead"><button type="button" class="spback" id="spback" aria-label="Back">‹</button><h2>Settings</h2></div>
+  <div class="spbody">
+    <div class="sgrp"><h4>Account</h4><div class="card">
+      <label class="srow"><span>Your name<small>Shown on entries in shared books</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
+      <button type="button" class="srow" data-open="books"><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>Wallets</h4><div class="card">
+      <button type="button" class="srow" data-open="bal"><span>Balances<small>See and fix wallet balances</small></span><span class="v"></span></button>
+      <button type="button" class="srow" data-open="wallets"><span>Wallet setup</span><span class="v" id="sv_w"></span></button>
+      <button type="button" class="srow" data-open="default"><span>Default wallet</span><span class="v" id="sv_def"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>Money</h4><div class="card">
+      <button type="button" class="srow" data-open="cut"><span>Cut-off date<small>When your month starts</small></span><span class="v" id="sv_cut"></span></button>
+      <button type="button" class="srow" data-open="budget"><span>Monthly budget</span><span class="v" id="sv_bud"></span></button>
+      <button type="button" class="srow" data-open="budgets"><span>Category budgets</span><span class="v" id="sv_cb"></span></button>
+      <button type="button" class="srow" data-open="recur"><span>Recurring bills</span><span class="v" id="sv_r"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>Security</h4><div class="card">
+      <button type="button" class="srow" data-open="lock"><span>Balance PIN &amp; fingerprint</span><span class="v" id="sv_l"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>AI</h4><div class="card">
+      <button type="button" class="srow" data-open="aikey"><span>Gemini key<small>For receipt scanning and Ask Pocket</small></span><span class="v" id="sv_ai"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>Data</h4><div class="card">
+      <button type="button" class="srow" data-open="server"><span>Sync &amp; backup</span><span class="v" id="sv_sv"></span></button>
+      <button type="button" class="srow" data-open="export"><span>Export to Excel</span><span class="v"></span></button>
+    </div></div>
+    <p class="sver">Pocket 2.0</p>
+  </div>
+</section>
 <section class="panel planp" id="plan" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="fhead"><h2 style="margin:0" id="ptitle">Settings</h2><button type="button" class="pclose" id="planx" aria-label="Close">×</button></div>
   <div class="psec" data-sec="bal">
@@ -570,6 +622,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="err" id="pinerr" style="margin:8px 0"></div><button class="go" id="pinbtn">Set PIN</button></form>
     <button type="button" class="tog" id="fpbtn" hidden style="width:100%"></button>
     <button type="button" class="tog" id="pinoff" hidden style="width:100%">Turn off PIN</button>
+  </div>
+  <div class="psec" data-sec="books">
+    <p class="hint" style="margin-top:10px">Each book keeps its own records. Tap a book to switch to it.</p>
+    <div id="bklist"></div>
+    <form id="bknew" class="gadd" novalidate hidden style="margin-top:12px"><input id="bkname" maxlength="40" placeholder="New shared book, e.g. Household" aria-label="New book name"><button class="sbtn">Create</button></form>
+    <p class="hint" id="bknote"></p>
   </div>
   <div class="psec" data-sec="aikey">
     <p class="hint" style="margin-top:10px">Receipt scanning and Ask Pocket use Google Gemini. Get a free key at <b>aistudio.google.com</b> → <b>Get API key</b>, then paste it here. It stays on your phone (or your Pocket server, if you connected one).</p>
@@ -622,10 +680,10 @@ const today=()=>ymd(new Date());
 const shiftDay=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const digits=s=>+(String(s).replace(/\D/g,""))||0;
 const fmtIn=el=>{const v=digits(el.value);el.value=v?v.toLocaleString("id-ID"):""};
-const DEFW=[{id:"cash",name:"Cash",start:0},{id:"bank",name:"BCA",start:0},{id:"ocbc",name:"OCBC",start:0},{id:"gopay",name:"GoPay",start:0},{id:"ovo",name:"OVO",start:0},{id:"dana",name:"DANA",start:0},{id:"cashsave",name:"Cash Savings",start:0,sv:true}];
+const DEFW=[{id:"cash",name:"Cash",start:0},{id:"bank",name:"Bank",start:0},{id:"ewallet",name:"E-wallet",start:0},{id:"save",name:"Savings",start:0,sv:true}];
 const migG=ws=>{const g=ws.find(w=>w.id==="grabpay"),o=ws.find(w=>w.id==="ovo");if(!g||!o)return null;return ws.filter(w=>w!==g).map(w=>w===o?{...w,start:(+w.start||0)+(+g.start||0)}:{...w})};
 const migS=ws=>ws.some(w=>w.id==="cashsave"||w.sv)?null:[...ws.map(w=>({...w})),{id:"cashsave",name:"Cash Savings",start:0,sv:true}];
-const migW=ws=>{const i=ws.findIndex(w=>w.id==="bank"&&w.name==="Bank");if(i<0||ws.some(w=>w.id==="ocbc"))return null;const n=ws.map(w=>({...w}));n[i].name="BCA";n.splice(i+1,0,{id:"ocbc",name:"OCBC",start:0});return n};
+const migW=ws=>null;const _migWold=ws=>{const i=ws.findIndex(w=>w.id==="bank"&&w.name==="Bank");if(i<0||ws.some(w=>w.id==="ocbc"))return null;const n=ws.map(w=>({...w}));n[i].name="BCA";n.splice(i+1,0,{id:"ocbc",name:"OCBC",start:0});return n};
 const oldDef=ws=>Array.isArray(ws)&&ws.length===3&&ws.map(w=>w.id+":"+w.name+":"+(+w.start||0)).join()==="cash:Cash:0,bank:Bank:0,gopay:GoPay:0";
 const EYE_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.5 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
 let showBal=false,pinh="",pins="",svm=0,wfix=null,wfixVal="",dw="bank",wallets=DEFW.slice(),debts=[],goals=[],ovw={},cb={},recur=[],itemsReady=false,profReady=false,gen=new Set(),undoFn=null,learn={},ov={},items=[],budget=0,mode="loading",api=null,filter=null,editing=null,lastDel=null,toastT;
@@ -643,7 +701,7 @@ $("cats").innerHTML=ALL.map((c,i)=>`<label><input type="radio" name="cat" value=
 $("date").value=today();
 
 const LKEY="pengeluaranku_v1";
-const lload=()=>{try{const d=JSON.parse(localStorage.getItem(LKEY)||"{}");items=d.items||[];budget=d.budget||0;learn=d.learn||{};cb=d.cb||{};recur=d.recur||[];cut=+d.cut||7;wallets=Array.isArray(d.wallets)&&d.wallets.length&&!oldDef(d.wallets)?d.wallets:DEFW.slice();wallets=migW(wallets)||wallets;wallets=migG(wallets)||wallets;if(!svm){wallets=migS(wallets)||wallets;svm=1}debts=d.debts||[];goals=d.goals||[];dw=d.dw||"bank";svm=+d.svm||0;pinh=d.pinh||"";pins=d.pins||""}catch(e){}};
+const lload=()=>{try{const d=JSON.parse(localStorage.getItem(LKEY)||"{}");items=d.items||[];budget=d.budget||0;learn=d.learn||{};cb=d.cb||{};recur=d.recur||[];cut=+d.cut||1;wallets=Array.isArray(d.wallets)&&d.wallets.length&&!oldDef(d.wallets)?d.wallets:DEFW.slice();wallets=migW(wallets)||wallets;wallets=migG(wallets)||wallets;if(!svm){wallets=migS(wallets)||wallets;svm=1}debts=d.debts||[];goals=d.goals||[];dw=d.dw||"bank";svm=+d.svm||0;pinh=d.pinh||"";pins=d.pins||""}catch(e){}};
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify({items,budget,learn,cb,recur,cut,wallets,debts,goals,dw,svm,pinh,pins}))}catch(e){}};
 const localApi={add:async o=>{items.push({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o});lsave();render()},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});lsave();render()},del:async id=>{items=items.filter(i=>i.id!==id);lsave();render()},prof:async o=>{({budget=budget,learn=learn,cb=cb,recur=recur,cut=cut,wallets=wallets,debts=debts,goals=goals,dw=dw,svm=svm,pinh=pinh,pins=pins}=o);lsave();render()}};
 
@@ -699,7 +757,7 @@ function render(){
   const groups={};shown.forEach(i=>(groups[i.date]=groups[i.date]||[]).push(i));
   $("list").innerHTML=Object.keys(groups).length?Object.entries(groups).map(([d,arr])=>{
     const dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));const lbl=d===today()?"Today":d===shiftDay(-1)?"Yesterday":`${DAY[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()].slice(0,3)}`;
-    return `<div class="day"><span>${lbl}</span><span>${rp(arr.filter(i=>isEx(i)).reduce((s,i)=>s+(+i.amt||0),0))}</span></div>`+arr.map(i=>{const c=CAT[i.cat]||CAT.lain,t=isMove(i)?wName(i.w)+" → "+wName(i.to):String(i.note||c.n);return `<div class="tx${editing===i.id?" ed":""}"><div class="av" style="background:${c.c}">${esc(t.trim()[0]?.toUpperCase()||"·")}</div><div><div class="n">${esc(t)}</div><div class="c">${isMove(i)?"Transfer":esc(c.n)+" · "+esc(wName(wOf(i)))}${i.rid?`<span class="tag">Auto</span>`:""}${i.adj?`<span class="tag">Balance fix</span>`:""}</div></div><div class="a${isInc(i)?" in":""}"${isMove(i)?' style="color:var(--mute)"':""}>${isInc(i)?"+":""}${rp(+i.amt||0)}</div><div class="acts">${isMove(i)?"":`<button data-e="${esc(i.id)}">Edit</button>`}<button data-d="${esc(i.id)}">Delete</button></div></div>`}).join("")}).join("")
+    return `<div class="day"><span>${lbl}</span><span>${rp(arr.filter(i=>isEx(i)).reduce((s,i)=>s+(+i.amt||0),0))}</span></div>`+arr.map(i=>{const c=CAT[i.cat]||CAT.lain,t=isMove(i)?wName(i.w)+" → "+wName(i.to):String(i.note||c.n);return `<div class="tx${editing===i.id?" ed":""}"><div class="av" style="background:${c.c}">${esc(t.trim()[0]?.toUpperCase()||"·")}</div><div><div class="n">${esc(t)}</div><div class="c">${isMove(i)?"Transfer":esc(c.n)+" · "+esc(wName(wOf(i)))}${i.by&&((CFG&&CFG.book!=="main")||i.by!==myName())?" · "+esc(i.by):""}${i.rid?`<span class="tag">Auto</span>`:""}${i.adj?`<span class="tag">Balance fix</span>`:""}</div></div><div class="a${isInc(i)?" in":""}"${isMove(i)?' style="color:var(--mute)"':""}>${isInc(i)?"+":""}${rp(+i.amt||0)}</div><div class="acts">${isMove(i)?"":`<button data-e="${esc(i.id)}">Edit</button>`}<button data-d="${esc(i.id)}">Delete</button></div></div>`}).join("")}).join("")
     :`<div class="empty">${allP.length?"Nothing matches this search or filter.":mode==="loading"?"Loading…":"No expenses in "+PL+" yet. Type your first one, like “lunch 25k”."}</div>`;
   $("list").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>startEdit(b.dataset.e));
   $("list").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>remove(b.dataset.d));
@@ -855,8 +913,8 @@ function renderPlan(){
   $("rl").querySelectorAll("[data-rd]").forEach(b=>b.onclick=async()=>{const r=recur.find(x=>x.id===b.dataset.rd);if(!r)return;const prev=recur;try{await api.prof({recur:recur.filter(x=>x!==r)});showToast("Removed "+(r.note||"recurring expense"),()=>api.prof({recur:prev}))}catch(e){showToast("Couldn't remove. Try again.")}});
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
-const SECT={bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Data & backup"};
-function openSec(sec){if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
+const SECT={bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
+function openSec(sec){if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
 $("planb").onclick=e=>{e.stopPropagation();const m=$("pmenu");if(!m.hidden){closeMenu();return}
@@ -867,7 +925,7 @@ $("pmenu").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>openSec(b.dat
 document.addEventListener("click",e=>{if(!$("pmenu").hidden&&!$("pmenu").contains(e.target))closeMenu()});
 window.addEventListener("scroll",()=>{if(!$("pmenu").hidden)closeMenu()},{passive:true});
 $("cutb").onclick=()=>openSec("cut");
-const closePlan=()=>{document.body.classList.remove("plan");if(showBal){showBal=false;wfix=null;renderMoney()}};
+const closePlan=()=>{document.body.classList.remove("plan");if(!$("spage").hidden)setTimeout(renderSettings,0);if(showBal){showBal=false;wfix=null;renderMoney()}};
 $("planx").onclick=closePlan;
 $("scrim").addEventListener("click",closePlan);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlan();closeMenu()}});
@@ -1166,14 +1224,29 @@ document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>setView(b.d
 setView("home");
 
 function parseConnect(v){const m=String(v).match(/#connect=(.+)$/);if(!m)return null;const t=m[1],k=t.lastIndexOf("~");return k>0?{url:decodeURIComponent(t.slice(0,k)),key:decodeURIComponent(t.slice(k+1))}:null}
-let CFG=null;try{CFG=JSON.parse(localStorage.getItem("pk_cfg")||"null")}catch(e){}
-if(location.hash.startsWith("#connect=")){const v=location.hash.slice(9),k=v.lastIndexOf("~");if(k>0){CFG={url:decodeURIComponent(v.slice(0,k)),key:decodeURIComponent(v.slice(k+1))};try{localStorage.setItem("pk_cfg",JSON.stringify(CFG))}catch(e){}}history.replaceState(null,"",location.pathname)}
-window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#connect="))location.reload()});
-let Q=[],flushing=false,hasAI=true;try{Q=JSON.parse(localStorage.getItem("pk_q")||"[]")}catch(e){}
-const saveQ=()=>{try{localStorage.setItem("pk_q",JSON.stringify(Q))}catch(e){}};
-async function srv(body){const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:CFG.key,...body})});const j=await r.json();if(!j.ok){const e=new Error(j.err||"server");e.code=j.err;throw e}return j}
+const APPURL=location.origin+location.pathname;
+const myName=()=>{try{return localStorage.getItem("pk_name")||""}catch(e){return ""}};
+const hk=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+let BOOKS=[],CUR="";try{BOOKS=JSON.parse(localStorage.getItem("pk_books")||"[]");CUR=localStorage.getItem("pk_book")||""}catch(e){}
+const uidOf=b=>b.id+"@"+b.url;
+const saveBooks=()=>{try{localStorage.setItem("pk_books",JSON.stringify(BOOKS));localStorage.setItem("pk_book",CUR)}catch(e){}};
+function upsertBook(b,makeCur){const u=uidOf(b);BOOKS=BOOKS.filter(x=>uidOf(x)!==u);BOOKS.push(b);if(makeCur)CUR=u;saveBooks()}
+try{const old=JSON.parse(localStorage.getItem("pk_cfg")||"null");if(old&&!BOOKS.length){const b={id:"main",name:"Personal",url:old.url,key:old.key,owner:true};upsertBook(b,true);const H=hk(uidOf(b));for(const k of ["pk_cache","pk_q"]){const v=localStorage.getItem(k);if(v!==null){localStorage.setItem(k+"_"+H,v);localStorage.removeItem(k)}}localStorage.removeItem("pk_cfg")}}catch(e){}
+function readHash(){const h=location.hash;let hit=false;
+  if(h.startsWith("#connect=")){const v=h.slice(9),k=v.lastIndexOf("~");if(k>0){upsertBook({id:"main",name:"Personal",url:decodeURIComponent(v.slice(0,k)),key:decodeURIComponent(v.slice(k+1)),owner:true},true);hit=true}}
+  if(h.startsWith("#join=")){const p=h.slice(6).split("~").map(decodeURIComponent);if(p.length>=4){upsertBook({id:p[2],name:p[3],url:p[0],key:p[1],owner:false},true);hit=true;setTimeout(()=>showToast("You joined “"+p[3]+"”"),900)}}
+  if(hit)history.replaceState(null,"",location.pathname);return hit}
+readHash();
+window.addEventListener("hashchange",()=>{if(/^#(connect|join)=/.test(location.hash)){readHash();location.reload()}});
+let CB=BOOKS.find(b=>uidOf(b)===CUR)||BOOKS[0]||null;if(CB&&uidOf(CB)!==CUR){CUR=uidOf(CB);saveBooks()}
+let CFG=CB?{url:CB.url,key:CB.key,book:CB.id}:null;
+const BH=CB?hk(uidOf(CB)):"";
+let Q=[],flushing=false,hasAI=true;try{Q=JSON.parse(localStorage.getItem("pk_q_"+BH)||"[]")}catch(e){}
+const saveQ=()=>{try{localStorage.setItem("pk_q_"+BH,JSON.stringify(Q))}catch(e){}};
+function switchBook(u){CUR=u;saveBooks();location.reload()}
+async function srv(body){const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:CFG.key,book:CFG.book,...body})});const j=await r.json();if(!j.ok){const e=new Error(j.err||"server");e.code=j.err;throw e}return j}
 function profObj(){return {budget,learn,cb,recur,cut,wallets,debts,goals,dw,svm,pinh,pins}}
-function cacheAll(){try{localStorage.setItem("pk_cache",JSON.stringify({items,prof:profObj()}))}catch(e){}}
+function cacheAll(){try{localStorage.setItem("pk_cache_"+BH,JSON.stringify({items,prof:profObj()}))}catch(e){}}
 function enrich(d){return {...d,catName:(CAT[d.cat]||{}).n||d.cat,wName:d.cat==="move"?wName(d.w)+" → "+wName(d.to):wName(wOf(d))}}
 function enqueue(op){if(op.t==="prof")Q=Q.filter(x=>x.t!=="prof");Q.push(op);saveQ();cacheAll();flush()}
 async function flush(){if(flushing||!Q.length||!CFG)return;flushing=true;const batch=Q.slice();try{await srv({a:"ops",ops:batch});Q=Q.slice(batch.length);saveQ();$("status").textContent=""}catch(e){$("status").textContent=e.code==="bad_key"?"Server key changed. Reconnect in ⋮ → Pocket server.":"Offline. Your changes will sync when you're back online.";setTimeout(flush,8000)}finally{flushing=false;if(Q.length&&!$("status").textContent)flush()}}
@@ -1181,17 +1254,57 @@ window.addEventListener("online",flush);
 function applyProf(d){d=d||{};budget=+d.budget||0;learn=d.learn&&typeof d.learn==="object"?{...d.learn}:{};cb=d.cb&&typeof d.cb==="object"?{...d.cb}:{};recur=Array.isArray(d.recur)?d.recur.slice():[];wallets=Array.isArray(d.wallets)&&d.wallets.length?d.wallets.map(w=>({...w})):DEFW.slice();debts=Array.isArray(d.debts)?d.debts.map(x=>({...x})):[];goals=Array.isArray(d.goals)?d.goals.map(x=>({...x})):[];dw=typeof d.dw==="string"?d.dw:"bank";pinh=typeof d.pinh==="string"?d.pinh:"";pins=typeof d.pins==="string"?d.pins:"";svm=1;const c=Math.min(28,Math.max(1,+d.cut||7));if(c!==cut){cut=c;goNow()}}
 function applyOpsLocal(ops){for(const op of ops){if(op.t==="set"){const {catName,wName:_w,...d}=op.d;items=items.filter(i=>i.id!==op.id).concat({id:op.id,...d})}else if(op.t==="del")items=items.filter(i=>i.id!==op.id);else if(op.t==="prof")applyProf(op.d)}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const srvApi={add:async o=>{const id=newId();items.push({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},del:async id=>{items=items.filter(i=>i.id!==id);render();enqueue({t:"del",id})},prof:async o=>{applyProf({...profObj(),...o});render();renderPlan();enqueue({t:"prof",d:profObj()})}};
-$("setupf").addEventListener("submit",e=>{e.preventDefault();const c=parseConnect($("setupin").value.trim());if(!c){$("setupin").value="";$("setupin").placeholder="That isn't a Pocket connect link";return}try{localStorage.setItem("pk_cfg",JSON.stringify(c))}catch(x){}location.reload()});
-$("svf").addEventListener("submit",e=>{e.preventDefault();const c=parseConnect($("svin").value.trim());if(!c){showToast("That isn't a Pocket connect link.");return}try{localStorage.setItem("pk_cfg",JSON.stringify(c))}catch(x){}location.reload()});
+const srvApi={add:async o=>{const id=newId();o={...o,by:o.by||myName()};items.push({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},del:async id=>{items=items.filter(i=>i.id!==id);render();enqueue({t:"del",id})},prof:async o=>{applyProf({...profObj(),...o});render();renderPlan();enqueue({t:"prof",d:profObj()})}};
+$("setupf").addEventListener("submit",e=>{e.preventDefault();const c=parseConnect($("setupin").value.trim());if(!c){$("setupin").value="";$("setupin").placeholder="That isn't a Pocket connect link";return}upsertBook({id:"main",name:"Personal",url:c.url,key:c.key,owner:true},true);location.reload()});
+$("svf").addEventListener("submit",e=>{e.preventDefault();const v=$("svin").value.trim(),m=v.match(/#(connect|join)=.+$/);if(!m){showToast("That isn't a Pocket link.");return}location.hash=m[0]});
 function saveBackup(auto){const data=JSON.stringify({...profObj(),items}),bl=new Blob([data],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="Pocket backup "+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);try{localStorage.setItem("pk_lastbk",today())}catch(e){}showToast(auto?"Monthly backup saved to Downloads":"Backup downloaded")}
 function autoBackup(){try{if(!items.length)return;const P=period(...periodOf(today())),last=localStorage.getItem("pk_lastbk")||"";if(last<P.s)setTimeout(()=>saveBackup(true),1500)}catch(e){}}
 $("bkdl").onclick=()=>saveBackup(false);
 $("bkin").onchange=async()=>{const f=$("bkin").files[0];$("bkin").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const prev={...profObj(),items};items=d.items;applyProf(d);if(CFG){for(const i of items)enqueue({t:"set",id:i.id,d:enrich(i)});enqueue({t:"prof",d:profObj()})}else lsave();render();renderPlan();closePlan();showToast("Backup restored")}catch(e){showToast("That file isn't a Pocket backup.")}};
 $("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
 $("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
+// ---- books
+function syncBooks(j){if(!CB)return;
+  if(j.owner&&Array.isArray(j.books)){const known=new Set(j.books.map(b=>b.id));
+    BOOKS=BOOKS.filter(b=>!(b.url===CB.url&&b.owner&&!known.has(b.id)));
+    for(const b of j.books){const ex=BOOKS.find(x=>x.url===CB.url&&x.id===b.id&&x.owner);const nb={id:b.id,name:b.id==="main"?"Personal":b.name,url:CB.url,key:CB.key,owner:true,ikey:b.key||""};if(ex)Object.assign(ex,nb);else BOOKS.push(nb)}}
+  else if(Array.isArray(j.books)&&j.books[0]){CB.name=j.books[0].name}
+  saveBooks();renderChip()}
+function renderChip(){const c=$("bookchip");c.hidden=BOOKS.length<2;if(CB)c.textContent=CB.name+" ▾"}
+const inviteLink=b=>APPURL+"#join="+[b.url,b.ikey,b.id,b.name].map(encodeURIComponent).join("~");
+async function shareInvite(b){const link=inviteLink(b),text="Join my Pocket book “"+b.name+"”";try{if(navigator.share){await navigator.share({title:"Pocket",text,url:link});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(link);showToast("Invite link copied. Send it on WhatsApp.")}catch(e){$("bknote").textContent=link}}
+let delArm="";
+function renderBooks(){const L=$("bklist");
+  if(!BOOKS.length){L.innerHTML="";$("bknew").hidden=true;$("bknote").textContent="Books need a Pocket server. Your data is on this phone only.";return}
+  L.innerHTML=BOOKS.map((b,i)=>{const u=uidOf(b),cur=u===CUR,shared=b.id!=="main";return `<div class="bkrow"><div><b>${esc(b.name)}</b>${cur?'<span class="tagon">Current</span>':""}<small>${b.owner?(shared?"Shared book · you own it":"Your personal book"):"Shared with you"}</small></div>${cur?"":`<button type="button" class="sbtn" data-sw="${i}">Open</button>`}${b.owner&&shared?`<div class="acts"><button type="button" class="sbtn" data-inv="${i}">Invite</button><button type="button" class="lnk" data-rst="${i}">New invite link</button><button type="button" class="lnk" data-del="${i}">${delArm===u?"Tap again to delete":"Delete"}</button></div>`:""}${!b.owner?`<div class="acts"><button type="button" class="lnk" data-lv="${i}">Leave this book</button></div>`:""}</div>`}).join("");
+  const own=CB&&CB.owner;$("bknew").hidden=!own;
+  $("bknote").textContent=own?"Invite someone with a link: they open it, Pocket installs, and they see only that book. Anyone with the link can join, so send it privately.":"Ask the book owner for an invite link to join another book.";
+  L.querySelectorAll("[data-sw]").forEach(x=>x.onclick=()=>switchBook(uidOf(BOOKS[+x.dataset.sw])));
+  L.querySelectorAll("[data-inv]").forEach(x=>x.onclick=()=>shareInvite(BOOKS[+x.dataset.inv]));
+  L.querySelectorAll("[data-rst]").forEach(x=>x.onclick=async()=>{const b=BOOKS[+x.dataset.rst];try{const j=await srvAs(b,{a:"resetinvite",id:b.id});b.ikey=j.key;saveBooks();showToast("New invite link made. Old links stop working.");shareInvite(b)}catch(e){showToast("Couldn't reach your server.")}});
+  L.querySelectorAll("[data-del]").forEach(x=>x.onclick=async()=>{const b=BOOKS[+x.dataset.del],u=uidOf(b);if(delArm!==u){delArm=u;renderBooks();return}delArm="";try{await srvAs(b,{a:"delbook",id:b.id});BOOKS=BOOKS.filter(y=>uidOf(y)!==u);saveBooks();if(u===CUR)switchBook(uidOf(BOOKS[0]));else{renderBooks();renderChip();showToast("Book deleted from the list. Its sheet stays in your Google Sheet.")}}catch(e){showToast("Couldn't reach your server.")}});
+  L.querySelectorAll("[data-lv]").forEach(x=>x.onclick=()=>{const u=uidOf(BOOKS[+x.dataset.lv]);BOOKS=BOOKS.filter(y=>uidOf(y)!==u);saveBooks();if(u===CUR){if(BOOKS.length)switchBook(uidOf(BOOKS[0]));else{CUR="";saveBooks();location.reload()}}else{renderBooks();renderChip()}});}
+async function srvAs(b,body){const r=await fetch(b.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:b.key,book:b.id,...body})});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.err),{code:j.err});return j}
+$("bknew").addEventListener("submit",async e=>{e.preventDefault();const n=$("bkname").value.trim();if(!n){$("bkname").focus();return}try{const j=await srvAs(CB,{a:"newbook",name:n});const b={id:j.id,name:j.name,url:CB.url,key:CB.key,owner:true,ikey:j.key};upsertBook(b,false);$("bkname").value="";renderBooks();renderChip();showToast("“"+j.name+"” created. Tap Invite to share it.")}catch(x){showToast(x.code==="owner_only"?"Only the server owner can create books.":"Couldn't reach your server.")}});
+$("bookchip").onclick=()=>openSec("books");
+// ---- settings page
+function renderSettings(){const nb=CATS.filter(c=>+cb[c.k]).length;
+  $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("myname").value=myName()}
+function openSettings(){renderSettings();$("spage").hidden=false;$("spage").scrollTop=0}
+function closeSettings(){$("spage").hidden=true}
+$("spback").onclick=closeSettings;
+$("myname").addEventListener("change",()=>{try{localStorage.setItem("pk_name",$("myname").value.trim())}catch(e){}showToast("Name saved");render()});
+document.querySelectorAll("#spage [data-open]").forEach(b=>b.onclick=()=>{const k=b.dataset.open;
+  if(k==="budget"){closeSettings();setView("home");$("editb").click();return}
+  if(k==="export"){$("xport").click();return}
+  openSec(k)});
+$("planb").onclick=e=>{e.stopPropagation();closeMenu();openSettings()};
+$("planb").setAttribute("aria-label","Settings");$("planb").removeAttribute("aria-haspopup");
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.body.classList.contains("plan")&&!$("spage").hidden)closeSettings()});
+
 async function boot(){
   $("ask").hidden=false;$("bcam").hidden=false;$("qcam").hidden=false;$("xport").hidden=false;
+  renderChip();
   if(!CFG){
     mode="local";
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1199,16 +1312,16 @@ async function boot(){
     if(location.hash.startsWith("#seed=")){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));if(!has){localStorage.setItem(LKEY,JSON.stringify({...d,items:d.items||[]}))}}catch(e){}history.replaceState(null,"",location.pathname)}
     lload();applyProf({...profObj()});goNow();api=localApi;hasAI=!!gkey();itemsReady=profReady=true;$("status").textContent="";render();renderPlan();runRecur();autoBackup();return}
   mode="srv";api=srvApi;
-  try{const c=JSON.parse(localStorage.getItem("pk_cache")||"null");if(c){items=c.items||[];applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem("pk_cache_"+BH)||"null");if(c){items=c.items||[];applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
   if(!itemsReady)$("status").textContent="Loading…";
   try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;
     {let loc=null;try{loc=JSON.parse(localStorage.getItem(LKEY)||"null")}catch(e){}
-     if(loc&&!localStorage.getItem("pk_migrated")){const li=Array.isArray(loc.items)?loc.items:[];const have=new Set(items.map(i=>i.id));
+     if(loc&&CFG.book==="main"&&!localStorage.getItem("pk_migrated")){const li=Array.isArray(loc.items)?loc.items:[];const have=new Set(items.map(i=>i.id));
        for(const i of li)if(!have.has(i.id)){const {id,...d}=i;Q.push({t:"set",id,d:enrich(d)})}
        if(!items.length){applyProf(loc);Q=Q.filter(x=>x.t!=="prof");Q.push({t:"prof",d:profObj()})}saveQ();
        const g=localStorage.getItem("pk_gkey");if(g&&!j.ai){srv({a:"setkey",key:g}).then(()=>{hasAI=true}).catch(()=>{})}
        localStorage.setItem("pk_migrated","1");if(li.length)setTimeout(()=>showToast("Moved "+li.length+" entries from this phone to your Google Sheet"),800)}}
-    applyOpsLocal(Q);itemsReady=profReady=true;$("status").textContent="";goNow();cacheAll();render();renderPlan();runRecur();flush()}
+    syncBooks(j);applyOpsLocal(Q);itemsReady=profReady=true;$("status").textContent="";goNow();cacheAll();render();renderPlan();runRecur();flush()}
   catch(e){$("status").textContent=e.code==="bad_key"?"Server key changed. Reconnect in ⋮ → Pocket server.":"Offline. Showing your last saved data.";if(itemsReady){render();runRecur()}}
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
