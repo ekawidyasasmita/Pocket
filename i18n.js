@@ -170,10 +170,16 @@ var D={
 "Day of month":"Tanggal","Recurring expense and amount":"Tagihan rutin dan jumlahnya",
 "Sections":"Bagian","Wallet name":"Nama dompet","Balance 0":"Saldo 0","Starting balance":"Saldo awal",
 "Enter PIN to show balances":"Masukkan PIN untuk melihat saldo","Connect link":"Link connect",
-"Type an expense like":"Ketik pengeluaran seperti","to save it, or ask anything about your money.":"untuk mencatat, atau tanya apa saja soal keuanganmu.","gojek 200k or a question":"gojek 200k atau pertanyaan","Type an expense or a question":"Ketik pengeluaran atau pertanyaan","Send":"Kirim","Thinking…":"Sedang berpikir…","Pull to sync":"Tarik untuk sinkron","Release to sync":"Lepas untuk sinkron","Syncing…":"Menyinkron…","Saved on this phone":"Tersimpan di HP ini","Synced":"Tersinkron","lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
+"Type an expense like":"Ketik pengeluaran seperti","to save it, or ask anything about your money.":"untuk mencatat, atau tanya apa saja soal keuanganmu.","gojek 200k or a question":"gojek 200k atau pertanyaan","Type an expense or a question":"Ketik pengeluaran atau pertanyaan","Send":"Kirim","Thinking…":"Sedang berpikir…","Pull to sync":"Tarik untuk sinkron","Release to sync":"Lepas untuk sinkron","Syncing…":"Menyinkron…","Saved on this phone":"Tersimpan di HP ini","Synced":"Tersinkron","Save image":"Simpan gambar","Recap image saved to Downloads":"Gambar rekap disimpan ke Download","Help":"Bantuan","Help & troubleshooting":"Bantuan & solusi masalah","What to do when something looks wrong":"Yang harus dilakukan kalau ada yang aneh","Overspent":"Lebih belanja","due today":"jatuh tempo hari ini","due tomorrow":"jatuh tempo besok","lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
 };
 
 var P=[
+[/^due in (\d+) days$/,"jatuh tempo $1 hari lagi"],
+[/^(.+) is at (Rp [\d.]+), about ([\d,]+)× your usual pace\.$/,function(m,a,b,c){return inner(a)+" sudah "+b+", sekitar "+c+"× dari biasanya."}],
+[/^(.+) recap$/,"Rekap $1"],
+[/^Biggest day: (.+), (Rp [\d.]+)$/,"Hari terboros: $1, $2"],
+[/^Biggest expense: (.+), (Rp [\d.]+)$/,"Pengeluaran terbesar: $1, $2"],
+[/^Daily average: (Rp [\d.]+)$/,"Rata-rata harian: $1"],
 [/^✓ Saved: (.+)$/,"✓ Tersimpan: $1"],
 [/^e\.g\. (.+)$/,"mis. $1"],
 [/^(\d+)(?:st|nd|rd|th)$/,"Tgl $1"],

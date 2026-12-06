@@ -364,6 +364,12 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .ptr.on{transition:none}
 html,body{overscroll-behavior-y:contain}
 @media(max-width:700px){.txw .acts{display:none}.txw>.tx{grid-template-columns:42px minmax(0,1fr) auto}}
+.hnotes{display:grid;gap:8px;margin:0 0 16px}.hnotes:empty{display:none}
+.hnote{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.45;color:var(--hink)}
+.hnote i{font-style:normal;font-size:16px;line-height:1.3}.hnote.warn{background:rgba(255,138,91,.14);border-color:rgba(255,138,91,.25)}
+.rsave{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px;white-space:nowrap}
+.rbtns{display:flex;gap:8px;align-items:center}
+.help h3{font-size:15px;margin:16px 0 4px}.help p,.help li{font-size:14px;line-height:1.55;color:var(--ink)}.help ol,.help ul{padding-left:20px;margin:4px 0}.help .muted{color:var(--mute)}
 .sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;min-height:34px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sgrp .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -487,6 +493,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div>
         <form class="budgetf" id="budgetf" hidden><input id="budgetin" inputmode="numeric" placeholder="Optional. Empty means no budget" aria-label="Monthly budget"><button class="linkb" style="margin:0;min-height:46px;background:var(--lime);color:var(--on)">Save</button><button type="button" class="linkb" id="budgetx" style="margin:0;min-height:46px">Cancel</button></form>
         <p class="pace" id="pace"></p>
+        <div class="hnotes" id="hnotes"></div>
         <div class="brk" id="brk"></div>
       </div>
     </div>
@@ -619,11 +626,38 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <button type="button" class="srow" data-open="server"><span>Sync &amp; backup</span><span class="v" id="sv_sv"></span></button>
       <button type="button" class="srow" data-open="export"><span>Export to Excel</span><span class="v"></span></button>
     </div></div>
+    <div class="sgrp"><h4>Help</h4><div class="card">
+      <button type="button" class="srow" data-open="help"><span>Help &amp; troubleshooting<small>What to do when something looks wrong</small></span><span class="v"></span></button>
+    </div></div>
     <p class="sver">Pocket 2.0</p>
   </div>
 </section>
 <section class="panel planp" id="plan" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="fhead"><h2 style="margin:0" id="ptitle">Settings</h2><button type="button" class="pclose" id="planx" aria-label="Close">×</button></div>
+  <div class="psec" data-sec="help">
+<div class="help" id="help_en">
+<h3>Settings look empty, or Sync says "On this phone"</h3><p>Pocket lost its link to your server (usually after phone cleaning or clearing Chrome data). Your data is safe in the Google Sheet. Open your saved <b>connect link</b> on this phone, then close and reopen Pocket. Everything comes back.</p>
+<h3>Balances show Rp ••••••</h3><p>That's the Balance PIN. Open Balances, tap the eye, and use your fingerprint or PIN.</p>
+<h3>A balance doesn't match the bank</h3><p>Balances → tap <b>Fix</b> on that wallet → type the real balance. Pocket records the difference so it matches.</p>
+<h3>Ask Pocket or receipt scan says the key isn't valid</h3><p>Get a new free key at aistudio.google.com (Get API key), then Settings → Gemini key → paste it.</p>
+<h3>"Free limit reached"</h3><p>Gemini's free quota is used up for now. Wait an hour or until tomorrow. Typing entries still works, since it doesn't use AI.</p>
+<h3>Offline</h3><p>Keep using Pocket. Entries wait on the phone and sync by themselves when you're back online. Pull down on Home to sync now.</p>
+<h3>The app looks old after an update</h3><p>Close Pocket from recent apps and open it again (sometimes twice).</p>
+<h3>New phone</h3><p>Install Pocket from Chrome (⋮ → Install app), then open your connect link. All data comes from the Google Sheet.</p>
+<h3>Changing the server code</h3><p class="muted">Only needed if told to. On a laptop: Apps Script → paste code → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Never "New deployment", or the link changes.</p>
+</div>
+<div class="help" id="help_id" data-noi18n hidden>
+<h3>Pengaturan kosong, atau Sync tertulis "On this phone"</h3><p>Pocket kehilangan sambungan ke server (biasanya setelah HP dibersihkan atau data Chrome dihapus). Datamu aman di Google Sheet. Buka <b>link connect</b> yang kamu simpan di HP ini, lalu tutup dan buka lagi Pocket. Semua kembali.</p>
+<h3>Saldo tampil Rp ••••••</h3><p>Itu PIN saldo. Buka Saldo, ketuk ikon mata, lalu pakai sidik jari atau PIN.</p>
+<h3>Saldo tidak sama dengan di bank</h3><p>Saldo → ketuk <b>Sesuaikan</b> di dompet itu → ketik saldo yang sebenarnya. Pocket mencatat selisihnya supaya sama.</p>
+<h3>Tanya Pocket atau scan struk bilang kunci tidak valid</h3><p>Ambil kunci gratis baru di aistudio.google.com (Get API key), lalu Pengaturan → Kunci Gemini → tempel.</p>
+<h3>"Batas gratis habis"</h3><p>Kuota gratis Gemini sedang habis. Tunggu sejam atau sampai besok. Mencatat dengan mengetik tetap bisa, karena tidak memakai AI.</p>
+<h3>Offline</h3><p>Pakai saja seperti biasa. Catatan menunggu di HP dan tersinkron sendiri saat online lagi. Tarik layar Beranda ke bawah untuk sinkron sekarang.</p>
+<h3>Tampilan belum berubah setelah update</h3><p>Tutup Pocket dari daftar aplikasi terakhir, lalu buka lagi (kadang perlu dua kali).</p>
+<h3>Ganti HP</h3><p>Pasang Pocket dari Chrome (⋮ → Install app), lalu buka link connect-mu. Semua data diambil dari Google Sheet.</p>
+<h3>Mengganti kode server</h3><p class="muted">Hanya kalau memang diminta. Di laptop: Apps Script → tempel kode → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Jangan pilih "New deployment", karena link-nya akan berubah.</p>
+</div>
+  </div>
   <div class="psec" data-sec="bal">
     <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button>Spendable</span><b id="wtot" style="font-size:22px">Rp 0</b></div>
     <div id="wl"></div>
@@ -811,6 +845,7 @@ function render(){
   $("list").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>remove(b.dataset.d));
   renderFavs();
   renderRecap(P,isNow,tDay);
+  renderNotes(P,isNow,tDay);
   renderMoney();
   renderCompare();
 }
@@ -961,8 +996,8 @@ function renderPlan(){
   $("rl").querySelectorAll("[data-rd]").forEach(b=>b.onclick=async()=>{const r=recur.find(x=>x.id===b.dataset.rd);if(!r)return;const prev=recur;try{await api.prof({recur:recur.filter(x=>x!==r)});showToast("Removed "+(r.note||"recurring expense"),()=>api.prof({recur:prev}))}catch(e){showToast("Couldn't remove. Try again.")}});
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
-const SECT={bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
-function openSec(sec){if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
+const SECT={help:"Help & troubleshooting",bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
+function openSec(sec){if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
 $("planb").onclick=e=>{e.stopPropagation();const m=$("pmenu");if(!m.hidden){closeMenu();return}
@@ -1195,6 +1230,8 @@ function renderRecap(P,isNow,tDay){
   ${line?`<p class="rline">${line}</p>`:""}
   <div class="rcols"><div><h3>Where it went</h3>${top.map(([k,v])=>{const c=CAT[k]||CAT.lain,o=B.cats[k]||0,d=v-o;return `<div class="rcat"><i style="background:${c.c}"></i><span>${esc(c.n)}</span><b>${rp(v)}</b>${B.spent?`<small class="${!o?"same":d>0?"up":d<0?"down":"same"}">${!o?"New this period":d===0?"Same as before":(d>0?"↑ ":"↓ ")+rp(Math.abs(d))+" vs "+esc(BL)}</small>`:""}</div>`}).join("")}</div>
   <div class="rbig"><h3>Highlights</h3>${bd?`Biggest day: <strong>${fd(bd[0])}</strong>, ${rp(bd[1])}<br>`:""}${big?`Biggest expense: <strong>${esc(big.note||CAT[big.cat]?.n||"")}</strong>, ${rp(+big.amt||0)}<br>`:""}Daily average: <strong>${rp(S.spent/T.len)}</strong></div></div>`;
+  lastRecap={TL,inc:S.inc,spent:S.spent,net,top,lines:[bd?`Biggest day: ${fd(bd[0])}, ${rp(bd[1])}`:"",big?`Biggest expense: ${big.note||CAT[big.cat]?.n||""}, ${rp(+big.amt||0)}`:"",`Daily average: ${rp(S.spent/T.len)}`].filter(Boolean),range:sh(T.sd)+" – "+sh(new Date(T.ed.getTime()-864e5))+" "+T.sd.getFullYear()};
+  const hb=box.querySelector(".rhead");const bw=document.createElement("div");bw.className="rbtns";const sb=document.createElement("button");sb.type="button";sb.className="rsave";sb.textContent="Save image";sb.onclick=recapImage;bw.appendChild(sb);const rcl=box.querySelector("#rclose");if(rcl)bw.appendChild(rcl);hb.appendChild(bw);
   box.hidden=false;
   let moved=false;try{moved=localStorage.getItem("pk_moved_"+T.s)==="1"}catch(e){}
   if(closable&&net>0&&goals.length&&!moved){box.insertAdjacentHTML("beforeend",`<div class="rmove"><span>Put the <strong>${rp(net)}</strong> you saved into</span><select id="rgoal" aria-label="Savings goal">${goals.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}</select><button type="button" class="sbtn" id="rgo">Add to goal</button></div>`);
@@ -1389,7 +1426,7 @@ async function boot(){
   renderChip();
   if(DEMO){mode="local";cut=1;budget=4000000;dw="bank";
     wallets=[{id:"cash",name:"Cash",start:600000},{id:"bank",name:"Bank",start:9500000},{id:"ewallet",name:"E-wallet",start:350000},{id:"save",name:"Savings",start:2000000,sv:true}];
-    recur=[{id:"r1",day:5,amt:350000,cat:"tagihan",note:"Wifi"},{id:"r2",day:20,amt:100000,cat:"tagihan",note:"Phone credit"}];
+    recur=[{id:"r1",day:5,amt:350000,cat:"tagihan",note:"Wifi"},{id:"r2",day:20,amt:100000,cat:"tagihan",note:"Phone credit"},{id:"r3",day:Math.min(28,new Date().getDate()+2),amt:194500,cat:"tagihan",note:"Mobile data"}];
     const S=[["Salary",7500000,"income","bank",1],["Groceries",412000,"belanja","bank",2],["Gojek",38000,"transport","ewallet",2],["Coffee",32000,"makan","ewallet",3],["Lunch",45000,"makan","cash",4],["Electricity",280000,"tagihan","bank",5],["Pharmacy",86000,"kesehatan","bank",6],["Movie",100000,"hiburan","ewallet",7],["Dinner out",235000,"makan","bank",8],["Grab",27000,"transport","ewallet",9],["Snacks",18000,"makan","cash",10],["Gift for mum",300000,"keluarga","bank",11],["Shoes",459000,"hiburan","bank",12],["Market",126000,"belanja","cash",13],["Fuel",50000,"transport","cash",14]];
     const n=new Date(),td=n.getDate();items=[];let t=1;
     S.forEach(([note,amt,cat,w,d])=>{for(const m of [0,-1]){const day=m?d:Math.min(d,td);if(!m&&d>td)continue;const dt=new Date(n.getFullYear(),n.getMonth()+m,day);items.push({id:"d"+t,note,amt:m&&cat!=="income"?Math.round(amt*(0.7+((t*37)%60)/100)/1000)*1000:amt,cat,w,date:ymd(dt),ts:t++})}});
@@ -1450,6 +1487,34 @@ addEventListener("popstate",()=>{if(backStep()){try{history.pushState({pk:1},"")
   addEventListener("touchmove",e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d<=0||scrollY>0){P.style.transform="";return}P.classList.add("on");P.textContent=d>80?(CFG?"Release to sync":"Saved on this phone"):"Pull to sync";P.style.transform=`translate(-50%,${Math.min(d,110)*.5-20}px)`},{passive:true});
   addEventListener("touchend",async()=>{if(y0===null)return;y0=null;P.classList.remove("on");if(d>80&&CFG){P.textContent="Syncing…";P.style.transform="translate(-50%,24px)";try{await $("svsync").onclick()}catch(e){}}P.style.transform=""},{passive:true});
 })();
+
+// Home notes: bills due soon + unusual spending
+function renderNotes(P,isNow,tDay){const box=$("hnotes");box.innerHTML="";if(!isNow)return;
+  const add=(ico,text,cls)=>{const d=document.createElement("div");d.className="hnote"+(cls?" "+cls:"");const i=document.createElement("i");i.textContent=ico;const sp=document.createElement("span");sp.textContent=text;d.append(i,sp);box.appendChild(d)};
+  const t0=new Date(today()+"T00:00:00");
+  recur.map(r=>({r,n:nextOf(r)})).filter(x=>x.n).map(x=>({...x,dd:Math.round((new Date(x.n+"T00:00:00")-t0)/864e5)})).filter(x=>x.dd>=0&&x.dd<=3).sort((a,b)=>a.dd-b.dd)
+    .forEach(({r,dd})=>add("📅",`${String(r.note||(CAT[r.cat]||CAT.lain).n)} · ${rp(+r.amt||0)} · ${dd===0?"due today":dd===1?"due tomorrow":"due in "+dd+" days"}`));
+  if(tDay>=3){let Pp=P,prev=[];for(let k=0;k<3;k++){Pp=prevPeriod(Pp);const S=sumP(Pp);if(S.n)prev.push(S)}
+    if(prev.length){const cur=sumP(P),frac=Math.min(1,tDay/P.len);let best=null;
+      for(const [k,v] of Object.entries(cur.cats)){if(k==="tagihan")continue;const avg=prev.reduce((s,S)=>s+(S.cats[k]||0),0)/prev.length;if(!avg)continue;const exp=avg*frac,ratio=v/exp;if(ratio>=1.5&&v-exp>=100000&&(!best||ratio>best.ratio))best={k,v,ratio}}
+      if(best)add("🔥",`${(CAT[best.k]||CAT.lain).n} is at ${rp(best.v)}, about ${String(Math.round(best.ratio*10)/10).replace(".",",")}× your usual pace.`,"warn")}}}
+// Recap as an image
+let lastRecap=null;
+function recapImage(){const R=lastRecap;if(!R)return;const T=s=>window.pkT?window.pkT(s):s;
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,"#18305f");grd.addColorStop(1,"#0b1631");g.fillStyle=grd;g.fillRect(0,0,W,H);
+  const F=(w,sz)=>w+" "+sz+"px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+  g.fillStyle="#9fd6ff";g.font=F(700,36);g.fillText("Pocket.",80,110);
+  g.fillStyle="#f3f7ff";g.font=F(800,64);g.fillText(T(R.TL+" recap").replace(/ recap$/," recap"),80,200);
+  const figs=[[T("Money in"),R.inc?"+"+rp(R.inc):"–","#6be3b5"],[T("Spent"),rp(R.spent),"#f3f7ff"],[T(R.net>=0?"Saved":"Overspent"),rp(Math.abs(R.net)),R.net>=0?"#6be3b5":"#ff8a6b"]];
+  figs.forEach(([l,v,col],i)=>{const x=80+i*320;g.fillStyle="rgba(255,255,255,.08)";g.beginPath();g.roundRect(x,250,296,170,28);g.fill();g.fillStyle="#b3c1de";g.font=F(600,30);g.fillText(l,x+28,305);g.fillStyle=col;let fs=40;g.font=F(800,fs);while(g.measureText(v).width>250&&fs>22){fs-=2;g.font=F(800,fs)}g.fillText(v,x+28,375)});
+  g.fillStyle="#f3f7ff";g.font=F(700,42);g.fillText(T("Where it went"),80,510);
+  const mx=Math.max(1,...R.top.map(x=>x[1]));
+  R.top.forEach(([k,v],i)=>{const cc=CAT[k]||CAT.lain,y=570+i*110;g.font=F(600,34);g.fillStyle="#f3f7ff";g.fillText((ICO[k]||"")+"  "+T(cc.n),80,y);g.textAlign="right";g.fillText(rp(v),W-80,y);g.textAlign="left";g.fillStyle="rgba(255,255,255,.1)";g.beginPath();g.roundRect(80,y+22,W-160,16,8);g.fill();g.fillStyle=cc.c;g.beginPath();g.roundRect(80,y+22,Math.max(16,(W-160)*v/mx),16,8);g.fill()});
+  let y=570+R.top.length*110+40;g.fillStyle="#f3f7ff";g.font=F(700,42);g.fillText(T("Highlights"),80,y);g.font=F(500,32);g.fillStyle="#d5def0";
+  R.lines.forEach((l,i)=>g.fillText(T(l),80,y+60+i*52));
+  g.fillStyle="#7486a8";g.font=F(500,26);g.fillText(R.range,80,H-70);
+  c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="Pocket recap "+R.TL.replace(/[^\w\s-]/g,"").trim()+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);showToast("Recap image saved to Downloads")},"image/png")}
 
 // launched from an icon shortcut or a share
 async function launchAction(){const a=new URLSearchParams(location.search).get("a");if(!a)return;try{history.replaceState(history.state,"",location.pathname)}catch(e){}
