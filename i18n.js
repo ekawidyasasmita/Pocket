@@ -1,0 +1,263 @@
+// Pocket: Indonesian translation layer + theme. English is the source; when the
+// language is "id", every text node and label is translated as it appears.
+(function(){
+var LANG="en",THEME="auto";
+try{LANG=localStorage.getItem("pk_lang")||"en";THEME=localStorage.getItem("pk_theme")||"auto"}catch(e){}
+var R=document.documentElement;
+if(THEME==="light"||THEME==="dark")R.setAttribute("data-theme",THEME);
+window.PK_LANG=LANG;window.PK_THEME=THEME;
+window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}location.reload()};
+window.pkSetTheme=function(t){try{localStorage.setItem("pk_theme",t)}catch(e){}window.PK_THEME=t;if(t==="auto")R.removeAttribute("data-theme");else R.setAttribute("data-theme",t)};
+if(LANG!=="id")return;
+R.lang="id";
+
+var D={
+// app shell
+"Connect Pocket to your server to start. Open your":"Sambungkan Pocket ke servermu untuk mulai. Buka link",
+"link (from your Apps Script deployment) and tap":"(dari deployment Apps Script) lalu ketuk",
+"Or paste the connect link here:":"Atau tempel link connect di sini:",
+"Connect":"Sambungkan",
+"Enter your PIN":"Masukkan PIN",
+"Clear":"Hapus","Use fingerprint":"Pakai sidik jari","Cancel":"Batal",
+"Forgot your PIN? Ask Claude in your chat to reset it.":"Lupa PIN? Minta Claude di chat untuk meresetnya.",
+"Demo · sample data, nothing is saved":"Demo · data contoh, tidak ada yang disimpan",
+"Loading…":"Memuat…",
+"Left to spend":"Sisa untuk belanja","Left from income":"Sisa dari pemasukan",
+"Over budget":"Lewat budget","Over your income":"Melebihi pemasukan",
+"Edit budget":"Ubah budget","Add a budget (optional)":"Tambah budget (opsional)","Set total budget":"Atur total budget",
+"Save":"Simpan","Update":"Perbarui","Salary":"Gaji",
+"You can spend":"Kamu bisa belanja",
+"Where it went":"Ke mana uangnya","Highlights":"Sorotan",
+"Biggest day:":"Hari terboros:","Biggest expense:":"Pengeluaran terbesar:","Daily average:":"Rata-rata harian:",
+"Money in":"Uang masuk","Spent":"Terpakai","Saved":"Tersisa",
+"Export to Excel":"Ekspor ke Excel",
+"Today":"Hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
+"This period":"Periode ini","Daily average":"Rata-rata harian","Month-end forecast":"Perkiraan akhir bulan",
+"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Transactions":"Transaksi",
+"Compare by month":"Bandingkan per bulan","Compare by year":"Bandingkan per tahun",
+"By month":"Per bulan","By year":"Per tahun","Period":"Periode","vs before":"vs sebelumnya","now":"sekarang",
+"Average":"Rata-rata","Category":"Kategori","Change":"Perubahan","Total":"Total",
+"Spending by category per year":"Pengeluaran per kategori per tahun",
+"Nothing to compare yet. Come back after a period or two.":"Belum ada yang bisa dibandingkan. Cek lagi setelah satu-dua periode.",
+"Categories show up here once you add expenses.":"Kategori muncul di sini setelah kamu mencatat pengeluaran.",
+"Nothing matches this search or filter.":"Tidak ada yang cocok dengan pencarian atau filter ini.",
+"Ask Pocket":"Tanya Pocket","Answers by Gemini, from your own expenses":"Dijawab Gemini, dari pengeluaranmu sendiri",
+"Ask":"Tanya",
+"Where did most of my money go this month?":"Uangku paling banyak habis ke mana bulan ini?",
+"How much did I spend on Gojek this month?":"Berapa pengeluaranku untuk Gojek bulan ini?",
+"Am I spending more than last month?":"Apa pengeluaranku lebih banyak dari bulan lalu?",
+"What was my biggest expense this month?":"Apa pengeluaran terbesarku bulan ini?",
+"Pocket says":"Kata Pocket",
+"Savings goals":"Target tabungan","Savings goal":"Target tabungan",
+"No goals yet. Give your savings a name and a target.":"Belum ada target. Beri nama dan target untuk tabunganmu.",
+"New goal":"Target baru","Add goal":"Tambah target","Goal reached":"Target tercapai",
+"Debts":"Utang piutang","Tracked apart from wallets":"Dicatat terpisah dari dompet",
+"Owed to you":"Piutang (orang utang ke kamu)","You owe":"Utangmu",
+"All clear. Nobody owes anybody.":"Beres. Tidak ada utang piutang.",
+"New debt":"Catat utang","I lent money":"Aku meminjamkan","I borrowed":"Aku meminjam","Save debt":"Simpan",
+"Or just type in the bar:":"Atau langsung ketik di kolom input:",
+"owes you":"utang ke kamu","paid you back":"sudah bayar ke kamu","You paid":"Kamu bayar",
+"debt · not counted as spending":"utang · tidak dihitung pengeluaran",
+"savings · not counted as spending":"tabungan · tidak dihitung pengeluaran",
+"Add expense":"Tambah pengeluaran","Quick type":"Ketik cepat","Detailed":"Detail",
+"Type what and how much; the category fills itself. Add several at once with commas:":"Ketik apa dan berapa, kategorinya terisi sendiri. Bisa sekaligus banyak, pisahkan dengan koma:",
+". Add":". Tambahkan","yesterday":"kemarin",
+"if it wasn't today. Money in?":"kalau bukan hari ini. Uang masuk?",
+"or":"atau","is saved as income. Putting money aside?":"dicatat sebagai pemasukan. Mau menyisihkan uang?",
+". Wrong category? Change it in the preview and Pocket will remember.":". Kategori salah? Ganti di pratinjau, Pocket akan mengingatnya.",
+"Scan a receipt":"Scan struk","Camera":"Kamera","Gallery":"Galeri",
+"Reading your receipt…":"Membaca struk…",
+"Receipt read. Check the details, then tap Save.":"Struk terbaca. Cek detailnya, lalu ketuk Simpan.",
+"Couldn't find a total on that photo. Try a sharper one.":"Total tidak ketemu di foto itu. Coba foto yang lebih jelas.",
+"Receipt scanning is turned off.":"Scan struk sedang mati.",
+"Amount":"Jumlah","Note":"Catatan","Date":"Tanggal","Wallet":"Dompet","Cancel edit":"Batal ubah",
+"Income":"Pemasukan","Other":"Lainnya",
+"Food & drinks":"Makan & minum","Groceries":"Belanja harian","Transport":"Transportasi",
+"Bills & top-ups":"Tagihan & isi ulang","Health":"Kesehatan","Fun & shopping":"Hiburan & belanja",
+"Family & giving":"Keluarga & sedekah","Savings":"Tabungan",
+"Undo":"Urungkan",
+// settings page
+"Settings":"Pengaturan","Account":"Akun","Your name":"Namamu","Books":"Buku",
+"Wallets":"Dompet","Balances":"Saldo","See and fix wallet balances":"Lihat dan sesuaikan saldo dompet",
+"Wallet setup":"Atur dompet","Default wallet":"Dompet utama",
+"Money":"Keuangan","Cut-off date":"Tanggal cut-off","When your month starts":"Awal bulanmu",
+"Monthly budget":"Budget bulanan","Category budgets":"Budget per kategori","Recurring bills":"Tagihan rutin",
+"Security":"Keamanan","Balance PIN & fingerprint":"PIN saldo & sidik jari","Balance PIN":"PIN saldo",
+"AI":"AI","Gemini key":"Kunci Gemini","For receipt scanning and Ask Pocket":"Untuk scan struk dan Tanya Pocket",
+"AI key":"Kunci AI","AI key (Gemini)":"Kunci AI (Gemini)",
+"Data":"Data","Sync & backup":"Sinkron & backup","Data & backup":"Data & backup",
+"Appearance":"Tampilan","Language":"Bahasa","Theme":"Tema","Auto":"Otomatis","Light":"Terang","Dark":"Gelap",
+"Follows your phone":"Mengikuti HP",
+"Off":"Mati","On":"Aktif","Set":"Sudah diisi","Not set":"Belum diisi","None":"Tidak ada",
+"Synced":"Tersinkron","On this phone":"Di HP ini","This phone":"HP ini","Lock now":"Kunci sekarang",
+// sections
+"Spendable":"Bisa dipakai","Fix":"Sesuaikan","Move money":"Pindah uang","Move":"Pindahkan",
+"Show balances":"Tampilkan saldo","Hide balances":"Sembunyikan saldo",
+"Actual balance":"Saldo sebenarnya","Match balance":"Samakan saldo","Check and save":"Cek dan simpan",
+"Already matches. Nothing to fix.":"Sudah sama. Tidak ada yang perlu disesuaikan.",
+"Wallet balances now:":"Saldo dompet sekarang:","Unrecorded money in":"Uang masuk tak tercatat",
+"What was it probably?":"Kira-kira untuk apa?","What was it probably":"Kira-kira untuk apa",
+"Your cut-off or payday. Each month runs from this day until the day before it next month.":"Tanggal cut-off atau gajian. Tiap bulan berjalan dari tanggal ini sampai sehari sebelumnya di bulan berikutnya.",
+"1st (calendar month)":"Tanggal 1 (bulan kalender)",
+"Used when you don't name a wallet, e.g. plain":"Dipakai kalau kamu tidak menyebut dompet, misalnya cukup",
+"Each place you keep money, with its balance before you started using Pocket. Tick":"Setiap tempat kamu menyimpan uang, dengan saldonya sebelum mulai memakai Pocket. Centang",
+"for money you keep aside and don't spend. Removing a wallet moves its entries to your default wallet.":"untuk uang yang disisihkan dan tidak dipakai. Menghapus dompet memindahkan catatannya ke dompet utama.",
+"Add":"Tambah","Save wallets":"Simpan dompet","Wallets saved":"Dompet disimpan",
+"Keep at least one everyday wallet.":"Sisakan minimal satu dompet harian.",
+"Optional. Empty or 0 means no limit, so you can spend freely there.":"Opsional. Kosong atau 0 berarti tanpa batas, jadi bebas belanja di situ.",
+"Total of limits":"Total batas","Save budgets":"Simpan budget","Category budgets saved":"Budget kategori disimpan",
+"Set PIN":"Atur PIN","Turn off PIN":"Matikan PIN","Change PIN":"Ganti PIN","Balance PIN saved":"PIN saldo disimpan",
+"Balance PIN is off. Anyone can tap the eye to see your balances. Set a 6-digit PIN to protect them.":"PIN saldo mati. Siapa pun bisa mengetuk ikon mata untuk melihat saldomu. Atur PIN 6 angka untuk melindunginya.",
+"Balance PIN is on. Your wallet balances stay hidden until you tap the eye and enter this PIN. They hide again when you close Balances or leave Pocket.":"PIN saldo aktif. Saldo dompet tersembunyi sampai kamu mengetuk ikon mata dan memasukkan PIN. Saldo tersembunyi lagi saat kamu menutup Saldo atau keluar dari Pocket.",
+"To change or turn off your PIN, open Balances, tap the eye and enter your current PIN first.":"Untuk mengganti atau mematikan PIN, buka Saldo, ketuk ikon mata, lalu masukkan PIN-mu dulu.",
+"Use exactly 6 digits.":"Harus tepat 6 angka.","The two PINs don't match.":"Kedua PIN tidak sama.",
+"Use fingerprint to show balances":"Pakai sidik jari untuk melihat saldo",
+"Fingerprint is on":"Sidik jari aktif","Fingerprint is on · tap to turn off":"Sidik jari aktif · ketuk untuk mematikan",
+"Fingerprint setup was cancelled.":"Pengaturan sidik jari dibatalkan.","Fingerprint turned off":"Sidik jari dimatikan",
+"Fingerprint didn't work. Enter your PIN.":"Sidik jari gagal. Masukkan PIN.",
+"Receipt scanning and Ask Pocket use Google Gemini. Get a free key at":"Scan struk dan Tanya Pocket memakai Google Gemini. Ambil kunci gratis di",
+"Get API key":"Get API key",
+", then paste it here. It stays on your phone (or your Pocket server, if you connected one).":", lalu tempel di sini. Kuncinya tersimpan di HP-mu (atau di server Pocket kalau tersambung).",
+"That doesn't look like a Gemini key.":"Itu sepertinya bukan kunci Gemini.","AI key saved":"Kunci AI disimpan",
+"Add your free Gemini key first: ⋮ → AI key.":"Isi dulu kunci Gemini gratismu: ⋮ → Kunci AI.",
+"Your Gemini key isn't valid. Check it in ⋮ → AI key.":"Kunci Gemini tidak valid. Cek di ⋮ → Kunci AI.",
+"Gemini's free limit is reached for now. Try again later.":"Batas gratis Gemini sedang habis. Coba lagi nanti.",
+"Couldn't reach the AI. Check your connection and try again.":"AI tidak bisa dihubungi. Cek koneksi lalu coba lagi.",
+"Sync now":"Sinkron sekarang","Download backup":"Unduh backup","Restore from backup":"Pulihkan dari backup",
+"Moved your server? Paste the new connect link:":"Server pindah? Tempel link connect yang baru:",
+"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":"Datamu tersimpan di HP ini. Pocket otomatis menyimpan backup ke folder Download saat pertama dibuka setelah tiap cut-off. Simpan yang terbaru, yang lama boleh dihapus.",
+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Datamu ada di Google Sheet “Pocket data” di Drive-mu.",
+"Everything is synced.":"Semua sudah tersinkron.","Not connected.":"Belum tersambung.",
+"Backup downloaded":"Backup diunduh","Backup restored":"Backup dipulihkan",
+"Monthly backup saved to Downloads":"Backup bulanan disimpan ke Download",
+"That file isn't a Pocket backup.":"File itu bukan backup Pocket.","That isn't a Pocket link.":"Itu bukan link Pocket.",
+"Bills that repeat every month. Each one only counts once its day arrives, never early.":"Tagihan yang berulang tiap bulan. Baru dihitung saat tanggalnya tiba, tidak pernah lebih awal.",
+"Remove":"Hapus","Add recurring":"Tambah tagihan rutin",
+// nav
+"Home":"Beranda","Activity":"Aktivitas","Insights":"Analisis","Goals":"Target",
+// toasts & errors
+"Category updated":"Kategori diperbarui","Cleared settled debts":"Utang lunas dibersihkan",
+"Couldn't delete. Try again.":"Gagal menghapus. Coba lagi.","Couldn't export. Try again.":"Gagal ekspor. Coba lagi.",
+"Couldn't reach your server.":"Server tidak bisa dihubungi.","Couldn't reach your server. Try again later.":"Server tidak bisa dihubungi. Coba lagi nanti.",
+"Couldn't save the budget.":"Gagal menyimpan budget.","Couldn't save. Try again.":"Gagal menyimpan. Coba lagi.",
+"Couldn't update. Try again.":"Gagal memperbarui. Coba lagi.","Couldn't save. Check your connection.":"Gagal menyimpan. Cek koneksi.",
+"Enter an amount first.":"Isi jumlahnya dulu.","Enter an amount.":"Isi jumlahnya.","Pick a date.":"Pilih tanggal.",
+"Pick two different wallets.":"Pilih dua dompet yang berbeda.","Some lines are missing an amount.":"Ada baris yang belum ada jumlahnya.",
+"Add a name and a target.":"Isi nama dan targetnya.","Add a name and an amount.":"Isi nama dan jumlahnya.",
+"A download is already waiting. Try again in a moment.":"Masih ada unduhan yang menunggu. Coba lagi sebentar lagi.",
+"Offline. Showing your last saved data.":"Offline. Menampilkan data terakhir yang tersimpan.",
+"Offline. Your changes will sync when you're back online.":"Offline. Perubahanmu akan tersinkron saat online lagi.",
+"Still loading, one moment.":"Masih memuat, sebentar.","Still opening… check your connection.":"Masih membuka… cek koneksimu.",
+"This app can't save files. Open Pocket in a browser to export.":"Aplikasi ini tidak bisa menyimpan file. Buka Pocket di browser untuk ekspor.",
+"This period is complete.":"Periode ini sudah selesai.","This month's spending":"Pengeluaran bulan ini",
+"Server key changed. Reconnect in ⋮ → Pocket server.":"Kunci server berubah. Sambungkan ulang di Pengaturan → Sinkron & backup.",
+"Close recap":"Tutup rekap","last period":"periode lalu",
+// aria / placeholders
+"Previous month":"Bulan sebelumnya","Next month":"Bulan berikutnya","Detailed form":"Form detail",
+"Type an expense":"Ketik pengeluaran","Optional. Empty means no budget":"Opsional. Kosong berarti tanpa budget",
+"Period recap":"Rekap periode","Search notes…":"Cari catatan…","Search notes":"Cari catatan",
+"Spending per day":"Pengeluaran per hari","Compare":"Bandingkan","Ask about your spending":"Tanya soal pengeluaranmu",
+"e.g. how much on Gojek this month?":"mis. berapa untuk Gojek bulan ini?","Ask a question":"Ajukan pertanyaan",
+"Goal, e.g. Holiday to Bali":"Target, mis. Liburan ke Bali","Goal name":"Nama target",
+"Target, e.g. 5.000.000":"Target, mis. 5.000.000","Target amount":"Jumlah target","Direction":"Arah",
+"Who, e.g. Rina":"Siapa, mis. Rina","Person":"Orang","Note (optional)":"Catatan (opsional)",
+"Close":"Tutup","e.g. Lunch at the canteen":"mis. Makan siang di kantin","Back":"Kembali",
+"From wallet":"Dari dompet","To wallet":"Ke dompet","Amount, e.g. 100.000":"Jumlah, mis. 100.000",
+"Amount to move":"Jumlah yang dipindah","Day the month starts":"Tanggal awal bulan",
+"Add a wallet, e.g. Jago":"Tambah dompet, mis. Jago","New wallet name":"Nama dompet baru","No limit":"Tanpa batas",
+"New 6-digit PIN":"PIN baru 6 angka","New PIN":"PIN baru","Repeat PIN":"Ulangi PIN",
+"Paste your Gemini API key":"Tempel kunci API Gemini","Gemini API key":"Kunci API Gemini",
+"Day of month":"Tanggal","Recurring expense and amount":"Tagihan rutin dan jumlahnya",
+"Sections":"Bagian","Wallet name":"Nama dompet","Balance 0":"Saldo 0","Starting balance":"Saldo awal",
+"Enter PIN to show balances":"Masukkan PIN untuk melihat saldo","Connect link":"Link connect",
+"lunch 25k, coffee 18k":"makan 25k, kopi 18k","Shared with you":"Dibagikan ke kamu","Your personal book":"Buku pribadimu"
+};
+
+var P=[
+[/^e\.g\. (.+)$/,"mis. $1"],
+[/^(\d+)(?:st|nd|rd|th)$/,"Tgl $1"],
+[/^The (\d+)(?:st|nd|rd|th)$/,"Tanggal $1"],
+[/^Cut-off: (\d+)(?:st|nd|rd|th)$/,"Cut-off: tgl $1"],
+[/^Every (\d+)(?:st|nd|rd|th)(?: · next (.+))?$/,function(m,d,n){return "Setiap tgl "+d+(n?" · berikutnya "+n:"")}],
+[/^Cut-off set to the (\d+)(?:st|nd|rd|th)(.*)$/,"Cut-off diatur ke tanggal $1$2"],
+[/^Now every (\d+)(?:st|nd|rd|th)(.*)$/,"Sekarang setiap tgl $1$2"],
+[/^(Rp [\d.]+) of (Rp [\d.]+) spent(?: · (Rp [\d.]+) in)?$/,function(m,a,b,c){return a+" dari "+b+" terpakai"+(c?" · "+c+" masuk":"")}],
+[/^(Rp [\d.]+) spent of (Rp [\d.]+) in$/,"$1 terpakai dari $2 pemasukan"],
+[/^a day for the next (\d+) days?\.$/,"per hari selama $1 hari ke depan."],
+[/^You're$/,"Kamu sudah"],[/^over\. Time to slow down\.$/,"lewat. Saatnya mengerem."],
+[/^(\d+)% of your income used this month\.$/,"$1% pemasukan terpakai bulan ini."],
+[/^(\d+)% of the budget used this month\.$/,"$1% budget terpakai bulan ini."],
+[/^How (.+) went$/,"Rekap $1"],
+[/^Your last period ended on (.+?)\. Here's how it went\.$/,"Periode terakhirmu berakhir $1. Begini hasilnya."],
+[/^Transactions · (.+)$/,"Transaksi · $1"],
+[/^Forecast to (.+)$/,"Perkiraan s.d. $1"],
+[/^Biggest day: (Rp [\d.]+) on (.+)$/,"Hari terboros: $1 pada $2"],
+[/^(Rp [\d.]+)\/day$/,"$1/hari"],
+[/^(\d+) entries$/,"$1 catatan"],[/^(\d+) entry$/,"$1 catatan"],
+[/^Default · (\d+) entr(?:y|ies)$/,"Utama · $1 catatan"],
+[/^Savings · kept aside, not for spending$/,"Tabungan · disisihkan, bukan untuk belanja"],
+[/^(.+) \(savings\)$/,"$1 (tabungan)"],
+[/^(.+) \(savings, kept aside\)$/,"$1 (tabungan, disisihkan)"],
+[/^(Rp [\d.]+) spent this month$/,"$1 terpakai bulan ini"],
+[/^(Rp [\d.]+) (over|left) of (Rp [\d.]+)$/,function(m,a,k,b){return a+(k==="over"?" lewat":" sisa")+" dari "+b}],
+[/^Spending by category, last (\d+) periods$/,"Pengeluaran per kategori, $1 periode terakhir"],
+[/^(\d+) set$/,"$1 diatur"],[/^(\d+) waiting$/,"$1 menunggu"],
+[/^Saved (\d+) entries$/,"Tersimpan $1 catatan"],
+[/^Saved (.+) · (Rp [\d.]+)$/,"Tersimpan $1 · $2"],
+[/^Default wallet: (.+)$/,"Dompet utama: $1"],
+[/^No expenses in (.+) yet\. Type your first one, like “lunch 25k”\.$/,"Belum ada pengeluaran di $1. Coba ketik yang pertama, misalnya “makan 25k”."],
+[/^Add (.+) (Rp [\d.]+) (today|yesterday)$/,function(m,a,b,c){return "Tambah "+a+" "+b+(c==="today"?" hari ini":" kemarin")}],
+[/^You spent about the same as (.+)\.$/,"Pengeluaranmu kurang lebih sama dengan $1."],
+[/^You spent$/,"Pengeluaranmu"],[/^(\d+)% less$/,"$1% lebih sedikit"],[/^(\d+)% more$/,"$1% lebih banyak"],
+[/^than (.+?)\.( Nice\.)?$/,function(m,a,n){return "dibanding "+a+"."+(n?" Mantap.":"")}],
+[/^less than Pocket\. It will be saved as unrecorded spending today\. What was it probably\?$/,"lebih sedikit dari catatan Pocket. Selisihnya dicatat sebagai pengeluaran tak tercatat hari ini. Kira-kira untuk apa?"],
+[/^more than Pocket\. It will be saved as unrecorded money in today\.$/,"lebih banyak dari catatan Pocket. Selisihnya dicatat sebagai uang masuk tak tercatat hari ini."],
+[/^“(.+)” needs an amount, e\.g\. (\S+)$/,"“$1” belum ada jumlahnya, mis. $2"],
+[/^Payment recorded · (.+)$/,"Pembayaran dicatat · $1"],
+[/^Moved (\d+) entries from this phone to your Google Sheet$/,"$1 catatan dipindah dari HP ini ke Google Sheet-mu"],
+[/^Everything is synced\. (.*)$/,"Semua sudah tersinkron. $1"]
+];
+var F=[
+["spent this month","terpakai bulan ini"],["this month","bulan ini"],["last period","periode lalu"],
+[" · next "," · berikutnya "],["they owe ","dia utang "],[" owes you "," utang ke kamu "],
+["Biggest day: ","Hari terboros: "],[" per day"," per hari"],[" yet. Type your first one"," belum ada. Ketik yang pertama"]
+];
+var MF={January:"Januari",February:"Februari",March:"Maret",June:"Juni",July:"Juli",August:"Agustus",October:"Oktober",December:"Desember"};
+var MS={May:"Mei",Aug:"Agu",Oct:"Okt",Dec:"Des"};
+var WD={Mon:"Sen",Tue:"Sel",Wed:"Rab",Thu:"Kam",Fri:"Jum",Sat:"Sab",Sun:"Min"};
+function dates(s){
+  s=s.replace(/\b(January|February|March|June|July|August|October|December)\b/g,function(m){return MF[m]}).replace(/\bMay (\d{4})\b/g,"Mei $1");
+  s=s.replace(/\b(\d{1,2}) (May|Aug|Oct|Dec)\b/g,function(m,d,mo){return d+" "+MS[mo]});
+  s=s.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /g,function(m,w){return WD[w]+", "});
+  return s}
+function inner(t){if(D.hasOwnProperty(t))return D[t];for(var i=0;i<P.length;i++)if(P[i][0].test(t))return t.replace(P[i][0],P[i][1]);return t}
+function tr(s){
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),t=m[2];
+  if(!t||!/[A-Za-z]/.test(t))return s;
+  var r=D.hasOwnProperty(t)?D[t]:null;
+  if(r==null)for(var i=0;i<P.length;i++){if(P[i][0].test(t)){if(P[i][1]!=null)r=t.replace(P[i][0],P[i][1]);break}}
+  if(r==null&&t.indexOf(" · ")>0){var ps=t.split(" · "),ch=false;for(var q=0;q<ps.length;q++){var u=inner(ps[q]);if(u!==ps[q]){ps[q]=u;ch=true}}if(ch)r=ps.join(" · ")}
+  if(r==null){r=t;for(var j=0;j<F.length;j++)if(r.indexOf(F[j][0])>=0)r=r.split(F[j][0]).join(F[j][1])}
+  r=dates(r);
+  return r===t?s:m[1]+r+m[3]}
+window.pkT=tr;
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1};
+var ATTR=["placeholder","aria-label","title"];
+function doEl(el){for(var i=0;i<ATTR.length;i++){var v=el.getAttribute(ATTR[i]);if(v){var n=tr(v);if(n!==v)el.setAttribute(ATTR[i],n)}}}
+function walk(root){
+  if(root.nodeType===3){var p=root.parentNode;if(p&&!SKIP[p.nodeName]&&!(p.closest&&p.closest("[data-noi18n]"))){var n=tr(root.nodeValue);if(n!==root.nodeValue)root.nodeValue=n}return}
+  if(root.nodeType!==1||SKIP[root.nodeName]&&root.nodeName!=="INPUT"&&root.nodeName!=="TEXTAREA")return;
+  if(root.closest&&root.closest("[data-noi18n]"))return;
+  doEl(root);
+  var els=root.querySelectorAll("[placeholder],[aria-label],[title]");for(var i=0;i<els.length;i++)doEl(els[i]);
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),x,list=[];while(x=w.nextNode())list.push(x);
+  for(var k=0;k<list.length;k++)walk(list[k])}
+function start(){
+  walk(document.body);
+  new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var mu=ms[i];
+    if(mu.type==="characterData")walk(mu.target);
+    else if(mu.type==="attributes")doEl(mu.target);
+    else for(var j=0;j<mu.addedNodes.length;j++)walk(mu.addedNodes[j])}})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
+if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();

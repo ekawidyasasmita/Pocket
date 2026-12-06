@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pocket</title>
 <meta name="theme-color" content="#142a57">
+<script src="i18n.js"></script>
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -332,6 +333,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .spback{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--hink);font-size:22px;display:grid;place-items:center}
 .spbody{max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 0}
 .sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;min-height:34px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sgrp .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:14px 16px;min-height:58px;font-size:16px;font-weight:600;border-top:1px solid var(--line)}
 .card>.srow:first-child{border-top:0}
@@ -408,7 +410,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .hero{border-radius:0 0 24px 24px;padding-bottom:28px}
 .logo{font-size:26px}
 .month b{min-width:7.5em;font-size:14px}
-.stats b{font-size:16px}
+.stats b{font-size:15px;white-space:normal;overflow-wrap:anywhere}
 .stats div{padding:10px}
 .chart{height:150px;gap:2px}
 .chart .b{border-radius:2px 2px 0 0}
@@ -559,6 +561,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="sgrp" hidden><h4>Account</h4><div class="card">
       <label class="srow"><span>Your name<small>Shown on entries in shared books</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
       <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
+    </div></div>
+    <div class="sgrp"><h4>Appearance</h4><div class="card">
+      <div class="srow"><span>Language</span><span class="seg" id="seglang" data-noi18n><button type="button" data-l="en">English</button><button type="button" data-l="id">Indonesia</button></span></div>
+      <div class="srow"><span>Theme</span><span class="seg" id="segtheme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
       <button type="button" class="srow" data-open="bal"><span>Balances<small>See and fix wallet balances</small></span><span class="v"></span></button>
@@ -1292,6 +1298,11 @@ $("bookchip").onclick=()=>openSec("books");
 function renderSettings(){const nb=CATS.filter(c=>+cb[c.k]).length;
   $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("myname").value=myName()}
 function openSettings(){renderSettings();$("spage").hidden=false;$("spage").scrollTop=0}
+function renderSeg(){document.querySelectorAll("#seglang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(window.PK_LANG||"en")));document.querySelectorAll("#segtheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(window.PK_THEME||"auto")))}
+document.querySelectorAll("#seglang button").forEach(b=>b.onclick=()=>{if(b.dataset.l!==(window.PK_LANG||"en")&&window.pkSetLang){try{sessionStorage.setItem("pk_reopen","settings")}catch(e){}pkSetLang(b.dataset.l)}});
+document.querySelectorAll("#segtheme button").forEach(b=>b.onclick=()=>{window.pkSetTheme&&pkSetTheme(b.dataset.t);renderSeg()});
+renderSeg();
+try{if(sessionStorage.getItem("pk_reopen")){sessionStorage.removeItem("pk_reopen");setTimeout(openSettings,700)}}catch(e){}
 function closeSettings(){$("spage").hidden=true}
 $("spback").onclick=closeSettings;
 $("myname").addEventListener("change",()=>{try{localStorage.setItem("pk_name",$("myname").value.trim())}catch(e){}showToast("Name saved");render()});
