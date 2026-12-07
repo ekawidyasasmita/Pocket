@@ -388,6 +388,7 @@ html,body{overscroll-behavior-y:contain}
 .sgrp h4{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;min-height:34px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sgrp .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.nmrow{border-bottom:0;padding-bottom:4px}.nmbox{padding:0 16px 14px}.nmbox textarea{width:100%;font:inherit;font-size:15px;line-height:1.45;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);resize:vertical;box-sizing:border-box}.nmact{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}#mynst{font-size:13px;color:var(--mute)}#mynst.ok{color:var(--inc)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:14px 16px;min-height:58px;font-size:16px;font-weight:600;border-top:1px solid var(--line)}
 .card>.srow:first-child{border-top:0}
 button.srow:hover{background:var(--soft)}
@@ -637,8 +638,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="sphead"><button type="button" class="spback" id="spback" aria-label="Back">‹</button><h2>Settings</h2></div>
   <div class="spbody">
     <div class="sgrp"><h4>Account</h4><div class="card">
-      <label class="srow"><span>Your name<small>Used to find your items in group orders. Add nicknames too, separated by commas.</small></span><input id="myname" maxlength="200" placeholder="e.g. Eka, Eka W S, Aling" autocomplete="off"></label>
-      <button type="button" class="sbtn" id="mynames" style="margin:-4px 0 10px auto;display:block">Save name</button>
+      <label class="srow nmrow" for="myname"><span>Your name<small>Used to find your items in group orders. Add nicknames too, separated by commas.</small></span></label>
+      <div class="nmbox"><textarea id="myname" rows="3" maxlength="200" placeholder="e.g. Eka, Eka W S, Aling" autocomplete="off"></textarea><div class="nmact"><span id="mynst"></span><button type="button" class="sbtn" id="mynames">Save name</button></div></div>
       <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
     </div></div>
     <div class="sgrp"><h4>Appearance</h4><div class="card">
@@ -1584,7 +1585,7 @@ $("bknew").addEventListener("submit",async e=>{e.preventDefault();const n=$("bkn
 $("bookchip").onclick=()=>openSec("books");
 // ---- settings page
 function renderSettings(){const nb=CATS.filter(c=>+cb[c.k]).length;
-  $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("myname").value=myNameRaw()}
+  $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";if(document.activeElement!==$("myname"))$("myname").value=myNameRaw();nmStatus()}
 function openSettings(){renderSettings();$("spage").hidden=false;$("spage").scrollTop=0}
 function renderSeg(){document.querySelectorAll("#seglang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(window.PK_LANG||"en")));document.querySelectorAll("#segtheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(window.PK_THEME||"auto")))}
 document.querySelectorAll("#seglang button").forEach(b=>b.onclick=()=>{if(b.dataset.l!==(window.PK_LANG||"en")&&window.pkSetLang){try{sessionStorage.setItem("pk_reopen","settings")}catch(e){}pkSetLang(b.dataset.l)}});
@@ -1593,9 +1594,10 @@ renderSeg();
 try{if(sessionStorage.getItem("pk_reopen")){sessionStorage.removeItem("pk_reopen");setTimeout(openSettings,700)}}catch(e){}
 function closeSettings(){$("spage").hidden=true}
 $("spback").onclick=closeSettings;
-const saveName=()=>{const v=$("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ");if(v===myNameRaw())return;try{localStorage.setItem("pk_name",v)}catch(e){}$("myname").value=v;showToast(v?"Name saved":"Name cleared");render()};
-$("myname").addEventListener("change",saveName);$("mynames").onclick=()=>{if($("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ")===myNameRaw())showToast("Name saved");else saveName()};
-$("myname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("myname").blur()}});
+function nmStatus(ok){const n=myNames().length,el=$("mynst");if(!el)return;el.textContent=ok?"✓ Saved · "+n+(n===1?" name":" names"):n?n+(n===1?" name saved":" names saved"):"Not set yet";el.className=ok?"ok":""}
+const saveName=()=>{const v=$("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ");if(v===myNameRaw())return;try{localStorage.setItem("pk_name",v)}catch(e){}$("myname").value=v;showToast(v?"Name saved":"Name cleared");nmStatus(true);render()};
+$("myname").addEventListener("change",saveName);$("mynames").onclick=()=>{if($("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ")===myNameRaw()){showToast("Name saved");nmStatus(true)}else saveName()};
+$("myname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("myname").blur()}});$("myname").addEventListener("input",()=>{const el=$("mynst");if(el){el.textContent="Not saved yet";el.className=""}});
 document.querySelectorAll("#spage [data-open]").forEach(b=>b.onclick=()=>{const k=b.dataset.open;
   if(k==="budget"){closeSettings();setView("home");$("editb").click();return}
   if(k==="export"){$("xport").click();return}
