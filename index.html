@@ -637,7 +637,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="sphead"><button type="button" class="spback" id="spback" aria-label="Back">‹</button><h2>Settings</h2></div>
   <div class="spbody">
     <div class="sgrp"><h4>Account</h4><div class="card">
-      <label class="srow"><span>Your name<small>Used to find your items in group orders</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
+      <label class="srow"><span>Your name<small>Used to find your items in group orders. Add nicknames too, separated by commas.</small></span><input id="myname" maxlength="200" placeholder="e.g. Eka, Eka W S, Aling" autocomplete="off"></label>
       <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
     </div></div>
     <div class="sgrp"><h4>Appearance</h4><div class="card">
@@ -1493,7 +1493,10 @@ setView("home");
 
 function parseConnect(v){const m=String(v).match(/#connect=(.+)$/);if(!m)return null;const t=m[1],k=t.lastIndexOf("~");return k>0?{url:decodeURIComponent(t.slice(0,k)),key:decodeURIComponent(t.slice(k+1))}:null}
 const APPURL=location.origin+location.pathname;
-const myName=()=>{try{return localStorage.getItem("pk_name")||""}catch(e){return ""}};
+const myNameRaw=()=>{try{return localStorage.getItem("pk_name")||""}catch(e){return ""}};
+const nmNorm=x=>" "+String(x||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim()+" ";
+const myNames=()=>myNameRaw().split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+const myName=()=>myNames()[0]||"";
 const hk=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 let BOOKS=[],CUR="";try{BOOKS=JSON.parse(localStorage.getItem("pk_books")||"[]");CUR=localStorage.getItem("pk_book")||""}catch(e){}
 const uidOf=b=>b.id+"@"+b.url;
@@ -1557,7 +1560,7 @@ $("bknew").addEventListener("submit",async e=>{e.preventDefault();const n=$("bkn
 $("bookchip").onclick=()=>openSec("books");
 // ---- settings page
 function renderSettings(){const nb=CATS.filter(c=>+cb[c.k]).length;
-  $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("myname").value=myName()}
+  $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";$("myname").value=myNameRaw()}
 function openSettings(){renderSettings();$("spage").hidden=false;$("spage").scrollTop=0}
 function renderSeg(){document.querySelectorAll("#seglang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(window.PK_LANG||"en")));document.querySelectorAll("#segtheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(window.PK_THEME||"auto")))}
 document.querySelectorAll("#seglang button").forEach(b=>b.onclick=()=>{if(b.dataset.l!==(window.PK_LANG||"en")&&window.pkSetLang){try{sessionStorage.setItem("pk_reopen","settings")}catch(e){}pkSetLang(b.dataset.l)}});
@@ -1686,7 +1689,7 @@ $("splitb").onclick=()=>{const L=detLines();if(!L.every(Boolean))return;const to
   $("bin").value=txt;preview($("bin"),$("bprev"));$("bin").scrollIntoView({block:"center"});showToast("Pick a category for each item, then tap Save.")};
 
 // group orders: pick your own items, fees shared by your portion
-const isMe=p=>{p=String(p||"").trim().toLowerCase();if(!p)return false;if(/^(you|kamu|anda|saya|aku|me)\b/.test(p)||/\((you|kamu|anda|saya|aku)\)/.test(p))return true;const me=myName().trim().toLowerCase();return !!me&&p.includes(me)};
+const isMe=p=>{p=String(p||"").trim().toLowerCase();if(!p)return false;if(/^(you|kamu|anda|saya|aku|me)\b/.test(p)||/\((you|kamu|anda|saya|aku)\)/.test(p))return true;const P=nmNorm(p);return myNames().some(n=>{const q=nmNorm(n);return q.trim()&&P.includes(q)})};
 function sharesSetup(r){const sh=(Array.isArray(r.shares)?r.shares:[]).map(x=>({name:String(x&&x.person||"").trim().slice(0,40),qty:1,price:Math.round(+(x&&x.amount)||0),person:""})).filter(x=>x.name&&x.price>0);
   if(sh.length<2)return false;
   const anyMine=sh.some(x=>isMe(x.name));sh.forEach(x=>x.on=anyMine&&isMe(x.name));
