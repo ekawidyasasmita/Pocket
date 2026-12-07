@@ -460,7 +460,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .pk input{width:20px;height:20px;margin:0}.pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pk small{display:block;color:var(--mute);font-size:12px}.pk b{font-size:14px}
 .pk:has(input:not(:checked)){opacity:.55}
-.help .cheat{line-height:1.9}.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
+.help h4{margin:14px 0 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.help .csi{margin-top:0}.cs{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.cs code{font-family:inherit;font-weight:600;font-size:15px;line-height:1.35;color:var(--ink);background:none;padding:0}.cs span{font-size:14px;color:var(--mute);line-height:1.45}.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
 .tx.dbt{cursor:pointer}.pkl{color:var(--ink);font-weight:600}.pkw{display:grid;gap:4px}.pkm{width:auto;min-height:34px;padding:2px 8px;font-size:13px;margin-left:34px}
 .opt{font-weight:500;color:var(--mute);font-size:12px}
 .tx .det{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -676,17 +676,28 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="fhead"><h2 style="margin:0" id="ptitle">Settings</h2><button type="button" class="pclose" id="planx" aria-label="Close">×</button></div>
   <div class="psec" data-sec="help">
 <div class="help" id="help_en">
-<h3>Typing shortcuts</h3><p class="cheat">
-<b>gojek 20k</b> · expense (add a wallet name to pick it: <b>kopi 18k gopay</b>)<br>
-<b>gaji 8jt</b> · income<br>
-<b>nasi 15k (ayam, es teh)</b> · items in brackets are saved as details<br>
-<b>gopay ke bank 100k</b> · transfer · <b>tarik tunai 200k</b> · <b>nabung 500k</b><br>
-<b>refund 25k</b> / <b>cashback 5k</b> · money back<br>
-<b>nasi kemarin jadi 5k</b> · fix an entry · <b>hapus nasi kemarin</b> · delete it<br>
-<b>i pay first for jeslyn es jeruk 10k</b> / <b>aku bayar dulu jeslyn …</b> · Jeslyn owes you<br>
-<b>i pay for jeslyn es jeruk 10k</b> / <b>aku bayarin jeslyn …</b> / <b>traktir jeslyn …</b> · your spending (a treat)<br>
-<b>jeslyn bayar</b> · she paid it all back · <b>jeslyn bayar 5k</b> · part of it · <b>jeslyn bayar bank</b> · into Bank<br>
-<b>pinjam ke budi 100k</b> · you owe Budi · <b>bayar budi</b> · you paid him back</p>
+<h3>Typing shortcuts</h3>
+<p class="csi">Type in the box on Home, then tap Save. Each example shows what Pocket does.</p>
+<h4>Spending and income</h4>
+<div class="cs"><code>gojek 20k</code><span>Spent Rp20.000 from your main wallet.</span></div>
+<div class="cs"><code>kopi 18k gopay</code><span>Spent Rp18.000, paid with GoPay. Add a wallet name to choose the wallet.</span></div>
+<div class="cs"><code>nasi 15k (ayam, es teh)</code><span>What is inside the brackets is saved as the item list.</span></div>
+<div class="cs"><code>gaji 8jt</code><span>Money in: Rp8.000.000.</span></div>
+<div class="cs"><code>refund 25k</code><span>Money back. Lowers your spending.</span></div>
+<h4>Moving your own money (not spending)</h4>
+<div class="cs"><code>gopay ke bank 100k</code><span>GoPay goes down Rp100.000, Bank goes up Rp100.000.</span></div>
+<div class="cs"><code>tarik tunai 200k</code><span>Cash from the ATM: Bank goes down, Cash goes up.</span></div>
+<div class="cs"><code>nabung 500k</code><span>Puts money into your savings wallet.</span></div>
+<h4>Fixing a mistake</h4>
+<div class="cs"><code>nasi kemarin jadi 5k</code><span>Changes yesterday's "nasi" to Rp5.000.</span></div>
+<div class="cs"><code>hapus nasi kemarin</code><span>Deletes yesterday's "nasi".</span></div>
+<h4>Paying for friends</h4>
+<div class="cs"><code>i pay first for jeslyn es jeruk 10k</code><span>You paid first. Jeslyn owes you Rp10.000. Not your spending.</span></div>
+<div class="cs"><code>i pay for jeslyn es jeruk 10k</code><span>You treated Jeslyn. Counts as your spending.</span></div>
+<div class="cs"><code>jeslyn bayar</code><span>Jeslyn paid back everything she owes you.</span></div>
+<div class="cs"><code>jeslyn bayar 5k</code><span>Jeslyn paid back Rp5.000. The rest is still owed.</span></div>
+<div class="cs"><code>pinjam ke budi 100k</code><span>You borrowed Rp100.000 from Budi.</span></div>
+<div class="cs"><code>bayar budi</code><span>You paid Budi back in full.</span></div>
 <h3>Group orders (GoFood, GrabFood, ShopeeFood)</h3><p>Scan the screenshot. Your name (or "You") is ticked and fees and discounts are already split. Tick a friend too, then choose <b>I treat</b> (added to your spending) or <b>Paid first</b> (they owe you, from the same wallet).</p>
 <h3>Settings look empty, or Sync says "On this phone"</h3><p>Pocket lost its link to your server (usually after phone cleaning or clearing Chrome data). Your data is safe in the Google Sheet. Open your saved <b>connect link</b> on this phone, then close and reopen Pocket. Everything comes back.</p>
 <h3>Balances show Rp ••••••</h3><p>That's the Balance PIN. Open Balances, tap the eye, and use your fingerprint or PIN.</p>
@@ -699,17 +710,28 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <h3>Changing the server code</h3><p class="muted">Only needed if told to. On a laptop: Apps Script → paste code → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Never "New deployment", or the link changes.</p>
 </div>
 <div class="help" id="help_id" data-noi18n hidden>
-<h3>Contekan ketik cepat</h3><p class="cheat">
-<b>gojek 20k</b> · pengeluaran (sebut nama dompet untuk memilihnya: <b>kopi 18k gopay</b>)<br>
-<b>gaji 8jt</b> · pemasukan<br>
-<b>nasi 15k (ayam, es teh)</b> · isi kurung disimpan sebagai rincian<br>
-<b>gopay ke bank 100k</b> · pindah dana · <b>tarik tunai 200k</b> · <b>nabung 500k</b><br>
-<b>refund 25k</b> / <b>cashback 5k</b> · uang kembali<br>
-<b>nasi kemarin jadi 5k</b> · koreksi · <b>hapus nasi kemarin</b> · hapus<br>
-<b>i pay first for jeslyn es jeruk 10k</b> / <b>aku bayar dulu jeslyn …</b> · Jeslyn utang ke kamu<br>
-<b>i pay for jeslyn es jeruk 10k</b> / <b>aku bayarin jeslyn …</b> / <b>traktir jeslyn …</b> · pengeluaranmu (traktir)<br>
-<b>jeslyn bayar</b> · lunas semua · <b>jeslyn bayar 5k</b> · cicil · <b>jeslyn bayar bank</b> · masuk ke Bank<br>
-<b>pinjam ke budi 100k</b> · kamu utang ke Budi · <b>bayar budi</b> · kamu sudah melunasi</p>
+<h3>Contekan ketik cepat</h3>
+<p class="csi">Ketik di kotak di Beranda, lalu ketuk Simpan. Di samping tiap contoh ada penjelasan apa yang terjadi.</p>
+<h4>Pengeluaran dan pemasukan</h4>
+<div class="cs"><code>gojek 20k</code><span>Keluar Rp20.000 dari dompet utama.</span></div>
+<div class="cs"><code>kopi 18k gopay</code><span>Keluar Rp18.000, dibayar pakai GoPay. Sebut nama dompet untuk memilih dompetnya.</span></div>
+<div class="cs"><code>nasi 15k (ayam, es teh)</code><span>Isi dalam kurung disimpan sebagai daftar barang.</span></div>
+<div class="cs"><code>gaji 8jt</code><span>Uang masuk Rp8.000.000.</span></div>
+<div class="cs"><code>refund 25k</code><span>Uang kembali. Mengurangi total pengeluaran.</span></div>
+<h4>Pindah uang antar dompetmu (bukan pengeluaran)</h4>
+<div class="cs"><code>gopay ke bank 100k</code><span>Saldo GoPay berkurang Rp100.000, saldo Bank bertambah Rp100.000.</span></div>
+<div class="cs"><code>tarik tunai 200k</code><span>Ambil uang di ATM: Bank berkurang, Cash bertambah.</span></div>
+<div class="cs"><code>nabung 500k</code><span>Menyisihkan uang ke dompet tabungan.</span></div>
+<h4>Salah catat</h4>
+<div class="cs"><code>nasi kemarin jadi 5k</code><span>Mengubah catatan "nasi" kemarin jadi Rp5.000.</span></div>
+<div class="cs"><code>hapus nasi kemarin</code><span>Menghapus catatan "nasi" kemarin.</span></div>
+<h4>Bayarin teman</h4>
+<div class="cs"><code>i pay first for jeslyn es jeruk 10k</code><span>Kamu bayarin dulu. Jeslyn utang Rp10.000 ke kamu. Tidak dihitung pengeluaranmu.</span></div>
+<div class="cs"><code>i pay for jeslyn es jeruk 10k</code><span>Kamu traktir Jeslyn. Dihitung pengeluaranmu.</span></div>
+<div class="cs"><code>jeslyn bayar</code><span>Jeslyn melunasi semua utangnya ke kamu.</span></div>
+<div class="cs"><code>jeslyn bayar 5k</code><span>Jeslyn mencicil Rp5.000. Sisanya masih tercatat.</span></div>
+<div class="cs"><code>pinjam ke budi 100k</code><span>Kamu pinjam Rp100.000 dari Budi.</span></div>
+<div class="cs"><code>bayar budi</code><span>Kamu melunasi utangmu ke Budi.</span></div>
 <h3>Pesanan grup (GoFood, GrabFood, ShopeeFood)</h3><p>Scan screenshot-nya. Namamu (atau "You") otomatis dicentang, ongkir dan diskon sudah dibagi. Centang teman juga, lalu pilih <b>Aku traktir</b> (masuk pengeluaranmu) atau <b>Aku bayarin dulu</b> (dia utang ke kamu, dari dompet yang sama).</p>
 <h3>Pengaturan kosong, atau Sync tertulis "On this phone"</h3><p>Pocket kehilangan sambungan ke server (biasanya setelah HP dibersihkan atau data Chrome dihapus). Datamu aman di Google Sheet. Buka <b>link connect</b> yang kamu simpan di HP ini, lalu tutup dan buka lagi Pocket. Semua kembali.</p>
 <h3>Saldo tampil Rp ••••••</h3><p>Itu PIN saldo. Buka Saldo, ketuk ikon mata, lalu pakai sidik jari atau PIN.</p>
