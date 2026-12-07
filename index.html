@@ -1362,7 +1362,7 @@ async function scanReceipt(file){
   showToast("Reading your receipt…");clearTimeout(toastT);
   const cats=ALL.filter(c=>c.k!=="income").map(c=>`"${c.k}" (${c.n})`).join(", ");
   const prompt=`The image is a photo or screenshot of a receipt, bill, invoice or payment confirmation, most likely from Indonesia. Reply with only a JSON object, nothing else:
-{"is_receipt": true or false, "merchant": short store or payee name (max 30 characters), "total": the final amount paid as a whole number of rupiah after discounts and including tax, "date": "YYYY-MM-DD" if a transaction date is visible else null, "items": array of the purchased lines as {"name": short item name in the receipt language, "qty": number or null, "price": line total in whole rupiah before order-level fees and discounts or null, "person": name of the participant this line belongs to if the receipt is a group order (GoFood/GrabFood/ShopeeFood group order, patungan, split bill) else null}, empty array if none are listed, "group": true if this is a group order shared by several people else false, "fees": total of delivery, service, platform, packaging and other order-level fees in whole rupiah (0 if none), "discount": total of order-level discounts, vouchers and promos in whole rupiah as a positive number (0 if none), "category": one of ${cats}, "wallet": one of ${JSON.stringify(wallets.map(w=>w.name))} only if the payment method clearly matches (GoPay, OVO, ShopeePay, DANA; GrabPay in Indonesia is OVO; debit, card or bank transfer means the bank wallet; cash or tunai means cash), else null}
+{"is_receipt": true or false, "merchant": short store or payee name (max 30 characters), "total": the final amount paid as a whole number of rupiah after discounts and including tax, "date": "YYYY-MM-DD" if a transaction date is visible else null, "items": array of the purchased lines as {"name": short item name in the receipt language, "qty": number or null, "price": line total in whole rupiah before order-level fees and discounts or null, "person": name of the participant this line belongs to if the receipt is a group order (GoFood/GrabFood/ShopeeFood group order, patungan, split bill) else null}, empty array if none are listed, "group": true if this is a group order shared by several people else false, "shares": if the image lists each participant's own amount to pay (for example a GrabFood or GoFood group order showing every person with an amount, where fees and discounts are already split), an array of {"person": the name exactly as shown (keep "You", "Kamu" or "Anda" as written), "amount": that person's amount in whole rupiah}, else empty array, "fees": total of delivery, service, platform, packaging and other order-level fees in whole rupiah (0 if none), "discount": total of order-level discounts, vouchers and promos in whole rupiah as a positive number (0 if none), "category": one of ${cats}, "wallet": one of ${JSON.stringify(wallets.map(w=>w.name))} only if the payment method clearly matches (GoPay, OVO, ShopeePay, DANA; GrabPay in Indonesia is OVO; debit, card or bank transfer means the bank wallet; cash or tunai means cash), else null}
 Indonesian receipts write thousands with dots (154.000 is one hundred fifty-four thousand). Use the grand total, not a subtotal or the cash handed over or the change.`;
   try{
     const img=await shrink(file);pendingPhoto={data:img.data,mime:img.mime};
@@ -1627,22 +1627,34 @@ $("splitb").onclick=()=>{const L=detLines();if(!L.every(Boolean))return;const to
   $("bin").value=txt;preview($("bin"),$("bprev"));$("bin").scrollIntoView({block:"center"});showToast("Pick a category for each item, then tap Save.")};
 
 // group orders: pick your own items, fees shared by your portion
+const isMe=p=>{p=String(p||"").trim().toLowerCase();if(!p)return false;if(/^(you|kamu|anda|saya|aku|me)\b/.test(p))return true;const me=myName().trim().toLowerCase();return !!me&&p.includes(me)};
+function sharesSetup(r){const sh=(Array.isArray(r.shares)?r.shares:[]).map(x=>({name:String(x&&x.person||"").trim().slice(0,40),qty:1,price:Math.round(+(x&&x.amount)||0),person:""})).filter(x=>x.name&&x.price>0);
+  if(sh.length<2)return false;
+  const anyMine=sh.some(x=>isMe(x.name));sh.forEach(x=>x.on=anyMine&&isMe(x.name));
+  const total=sh.reduce((s,x)=>s+x.price,0);
+  scanPick={items:sh,total,shares:true};$("pick").hidden=false;$("pickbox").hidden=false;$("pickt").hidden=true;
+  $("pickh").textContent=anyMine?"Group order: your share is ticked":"Group order: tick your name";
+  pickRender();return true}
 let scanPick=null;
 function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
   $("picklist").innerHTML=P.items.map((x,k)=>`<label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>`).join("");
   $("picklist").querySelectorAll("input").forEach(c=>c.onchange=()=>{P.items[+c.dataset.k].on=c.checked;pickApply()});pickApply()}
-function pickApply(){const P=scanPick;if(!P)return;const all=P.items.reduce((s,x)=>s+x.price,0)||1,mineI=P.items.filter(x=>x.on),mine=mineI.reduce((s,x)=>s+x.price,0);
+function pickApply(){const P=scanPick;if(!P)return;if(P.shares){const mineI=P.items.filter(x=>x.on),amt=mineI.reduce((s,x)=>s+x.price,0);
+  $("amt").value=amt?amt.toLocaleString("id-ID"):"";
+  $("det").value=mineI.length?"Group order share ("+P.items.length+" people)"+(mineI.length>1?": "+mineI.map(x=>x.name).join(", "):""):"";
+  $("picks").textContent=mineI.length?`Your share ${rp(amt)} (fees and discounts already split)`:"Tick at least one name.";splitShow();return}
+const all=P.items.reduce((s,x)=>s+x.price,0)||1,mineI=P.items.filter(x=>x.on),mine=mineI.reduce((s,x)=>s+x.price,0);
   const extra=Math.round((P.total-all)*mine/all);const amt=Math.max(0,mine+extra);
   $("amt").value=amt?amt.toLocaleString("id-ID"):"";
   $("det").value=mineI.map(x=>x.name+(x.qty>1?" "+x.qty+"x":"")+" "+x.price.toLocaleString("id-ID")).join("\n");
   $("picks").textContent=mineI.length?`Your items ${rp(mine)}${extra?(extra>0?" + your share of fees ":" − your share of discounts ")+rp(Math.abs(extra)):""} = ${rp(amt)}`:"Tick at least one item.";
   splitShow()}
 $("pickt").onclick=()=>{$("pickbox").hidden=!$("pickbox").hidden;$("pickt").hidden=!$("pickbox").hidden};
-function pickSetup(r,total){const its=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,60),qty:+(x&&x.qty)||1,price:Math.round(+(x&&x.price)||0),person:String(x&&x.person||"").trim().slice(0,30)})).filter(x=>x.name&&x.price>0);
+function pickSetup(r,total){if(sharesSetup(r))return;const its=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,60),qty:+(x&&x.qty)||1,price:Math.round(+(x&&x.price)||0),person:String(x&&x.person||"").trim().slice(0,30)})).filter(x=>x.name&&x.price>0);
   if(its.length<2){scanPick=null;$("pick").hidden=true;return}
   const me=myName().trim().toLowerCase(),group=!!r.group||new Set(its.map(x=>x.person).filter(Boolean)).size>1;
-  const anyMine=me&&its.some(x=>x.person&&x.person.toLowerCase().includes(me));
-  its.forEach(x=>x.on=group&&anyMine?x.person.toLowerCase().includes(me):true);
+  const anyMine=its.some(x=>isMe(x.person));
+  its.forEach(x=>x.on=group&&anyMine?isMe(x.person):true);
   scanPick={items:its,total};$("pick").hidden=false;$("pickbox").hidden=!group;$("pickt").hidden=group;
   $("pickh").textContent=group?(anyMine?"Group order: your items are ticked":"Group order: tick the items that are yours"):"Tick the items that are yours";
   pickRender()}
