@@ -1090,6 +1090,7 @@ function parseGift(raw){const t=" "+raw.trim().toLowerCase()+" ";let who=null,m;
   else if((m=t.match(new RegExp("^\\s*(?:uang(?:\\s+jajan)?|duit|angpao|angpau|thr|hadiah|kado|gift|money)?\\s*(?:dari|dr|from)\\s+(?:my\\s+)?("+FAM+")\\b"))))who=m[1];
   else if((m=t.match(new RegExp("^\\s*(?:my\\s+)?("+FAM+")\\s+(?:kasih|ngasih|kasi|ngasi|transfer|tf|kirim|ngirim|gave|sent|send)\\b(?!\\s+(?:ke|to)\\b)"))))who=m[1];
   else if((m=t.match(new RegExp("\\b(?:dari|dr|from)\\s+(?:my\\s+)?("+FAM+")\\b"))))who=m[1];
+  else if((m=t.match(new RegExp("^\\s*(?:my\\s+)?("+FAM+")\\s+(?:(?:kasih|ngasih|transfer|tf|kirim|ngirim|sent|send)\\s+)?(?:ke|to|masuk(?:\\s+ke)?|->|→)\\s+(.+)$")))&&wallets.some(w=>wRe(w).test(" "+m[2]+" ")))who=m[1];
   if(!who||PAY_STOP.test(who))return null;
   const a=parseLine(raw);if(a.err)return {err:1,raw};
   const nm=who.replace(/\b\w/g,c=>c.toUpperCase());
