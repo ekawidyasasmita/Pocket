@@ -958,10 +958,27 @@ function parseDebt(raw){
   else if((m=M(/^(?:pinjamin|pinjemin|minjemin|minjamin|kasih pinjam(?:\s+ke)?|lend|lent)\s+(?:ke\s+|to\s+)?([a-z][\w.-]*)/))||(m=M(/^([a-z][\w.-]*)\s+(?:pinjam|minjam|minjem|ngutang|utang|hutang|borrowed)\b/))){kind="lent";who=m[1]}
   else if((m=M(/^([a-z][\w.-]*)\s+(?:bayar|balikin|lunasin|nyicil|cicil|paid|repaid)\b/))&&openDebt(m[1],"lent")){kind="paidme";who=m[1]}
   else if((m=M(/^(?:bayar|balikin|lunasin|cicil|nyicil|repay|paid)\s+(?:utang\s+|hutang\s+)?(?:ke\s+|to\s+|sama\s+)?([a-z][\w.-]*)/))&&m[1]!=="utang"&&openDebt(m[1],"borrowed")){kind="ipay";who=m[1]}
-  if(!kind)return null;
+  if(!kind)return parseTreat(raw);
   const a=parseLine(raw);if(a.err)return {debt:1,err:1,raw,kind,who:cap(who)};
   return {debt:1,kind,who:cap(who),amt:a.amt,raw,line:raw.trim().toLowerCase()};
 }
+// "i pay first for jeslyn es jeruk 10k" / "aku bayar dulu jeslyn …" → Jeslyn owes you
+// "i pay for jeslyn es jeruk 10k" / "aku bayarin jeslyn …" → your own spending (a treat)
+const PAY_ME="^(?:i\\s+|aku\\s+|saya\\s+|gue\\s+|gw\\s+)",PAY_NM="([a-z][\\w.-]*)",PAY_STOP=/^(first|for|dulu|dlu|duluan|dl|untuk|utk|buat|ke|to|the|my)$/;
+function payFirst(t){const R=x=>t.match(new RegExp(x));let m;
+  if((m=R(PAY_ME+"?(?:pay|paid)\\s+first\\s+(?:for\\s+|to\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin)\\s+(?:dulu|dlu|duluan|dl)\\s+(?:untuk\\s+|utk\\s+|buat\\s+|ke\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin|talangin|nalangin)\\s+"+PAY_NM+"\\s+(?:dulu|dlu|duluan|dl)\\b"))||(m=R(PAY_ME+"?(?:talangin|nalangin)\\s+"+PAY_NM)))return PAY_STOP.test(m[1])?null:m;return null}
+function parseTreat(raw){const t=raw.trim().toLowerCase();let m=payFirst(t);
+  if(m){const rest=raw.trim().slice(m[0].length),a=parseLine(rest),who=cap(m[1]);if(a.err)return {debt:1,err:1,raw,kind:"lent",who};
+    return {debt:1,kind:"lent",who,amt:a.amt,note:a.note?String(a.note).slice(0,60):"",raw,line:t}}
+  const R=x=>t.match(new RegExp(x));let plain=false;
+  if(!(m=R(PAY_ME+"?(?:pay|paid)\\s+for\\s+"+PAY_NM))&&!(m=R(PAY_ME+"?(?:bayarin|traktir|nraktir|neraktir)\\s+(?:untuk\\s+|buat\\s+)?"+PAY_NM))){
+    if((m=R(PAY_ME+"(?:pay|paid|bayar)\\s+(?:untuk\\s+|utk\\s+|buat\\s+)?"+PAY_NM)))plain=true;else return null}
+  const wl=m[1];if(PAY_STOP.test(wl))return null;
+  if(plain){if(openDebt(wl,"borrowed")){const a=parseLine(raw);return a.err?{debt:1,err:1,raw,kind:"ipay",who:cap(wl)}:{debt:1,kind:"ipay",who:cap(wl),amt:a.amt,raw,line:t}}
+    if(guessCat(wl,wl,false)!=="lain"||wallets.some(w=>wRe(w).test(" "+wl+" ")))return null}
+  const who=cap(wl),a=parseLine(raw.trim().slice(m[0].length));if(a.err)return {err:1,raw};
+  const base=a.note&&a.note.toLowerCase()!==wName(a.w).toLowerCase()?a.note:"Treat";
+  return {...a,note:(base+" for "+who).slice(0,80),raw,line:t}}
 const FEE_RE=/\s*[+,]?\s*(?:fee|admin|adm|biaya(?:\s+admin)?|potongan)\s*:?\s*(?:rp\.?\s*)?([\d][\d.,]*\s*(?:k|rb|ribu|jt|juta)?)\b/i;
 function parseMove(raw0){let fee=0,raw=raw0;const fm=raw0.match(FEE_RE);if(fm){const f=parseLine("fee "+fm[1]);if(!f.err){fee=f.amt;raw=raw0.replace(fm[0]," ").trim()}}
   const r=parseMove0(raw);if(r&&!r.err&&fee)r.fee=fee;return r}
@@ -1011,7 +1028,7 @@ const phUrl=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view
 const detOf=r=>{const m=r.match(/[(\[]([^)\]]*)[)\]]?\s*$/)||r.match(/[(\[]([^)\]]*)[)\]]/);if(!m)return{raw:r,det:""};return{raw:(r.slice(0,m.index)+r.slice(m.index+m[0].length)).replace(/\s+/g," ").trim(),det:m[1].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).join("\n")}};
 function preview(inp,box){
   const ps=splitIn(inp.value).map(r0=>{const {raw:r,det}=detOf(r0);const p=parseFix(r)||parseSave(r)||parseMove(r)||parseRefund(r)||parseDebt(r)||parseLine(r);if(p&&!p.err&&!p.save&&!p.debt&&forceDate)p.date=forceDate;if(det&&p&&!p.err&&!p.save&&!p.debt)p.det=det;return p});
-  box.innerHTML=ps.map((p,i)=>p.fix?(p.err?`<div class="qp bad">${p.nf?"Couldn’t find that entry. Try the note and day, e.g. “nasi kemarin jadi 5k”":"“"+esc(p.raw)+"” needs the new amount, e.g. jadi 5k"}</div>`:p.del?`<div class="qp"><b style="color:var(--hot)">Delete</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>${rp(Math.abs(+p.it.amt))} · ${esc(wName(wOf(p.it)))} · tap Save to delete</small></div>`:`<div class="qp"><b>${rp(Math.abs(p.amt))}</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>change from ${rp(Math.abs(+p.it.amt))} · tap Save to update</small></div>`):p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small>${p.fee?`<span class="fee">+ fee ${rp(p.fee)}</span>`:""}</div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}</span><small>debt · not counted as spending</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"||p.rf?' style="color:var(--inc)"':""}>${p.cat==="income"||p.rf?"+":""}${rp(Math.abs(p.amt))}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.rf?"money back · lowers spending · ":""}${p.date===today()?"today":p.date===shiftDay(-1)?"yesterday":p.date}${p.guess?" · read as thousands":""}</small>${p.det?`<small class="qdet">🧾 ${esc(p.det.split("\n").join(", "))}</small>`:""}</div>`).join("");
+  box.innerHTML=ps.map((p,i)=>p.fix?(p.err?`<div class="qp bad">${p.nf?"Couldn’t find that entry. Try the note and day, e.g. “nasi kemarin jadi 5k”":"“"+esc(p.raw)+"” needs the new amount, e.g. jadi 5k"}</div>`:p.del?`<div class="qp"><b style="color:var(--hot)">Delete</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>${rp(Math.abs(+p.it.amt))} · ${esc(wName(wOf(p.it)))} · tap Save to delete</small></div>`:`<div class="qp"><b>${rp(Math.abs(p.amt))}</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>change from ${rp(Math.abs(+p.it.amt))} · tap Save to update</small></div>`):p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small>${p.fee?`<span class="fee">+ fee ${rp(p.fee)}</span>`:""}</div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}${p.note?" · "+esc(p.note):""}</span><small>debt · not counted as spending</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"||p.rf?' style="color:var(--inc)"':""}>${p.cat==="income"||p.rf?"+":""}${rp(Math.abs(p.amt))}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.rf?"money back · lowers spending · ":""}${p.date===today()?"today":p.date===shiftDay(-1)?"yesterday":p.date}${p.guess?" · read as thousands":""}</small>${p.det?`<small class="qdet">🧾 ${esc(p.det.split("\n").join(", "))}</small>`:""}</div>`).join("");
   box.querySelectorAll("select[data-wi]").forEach(sel=>sel.onchange=()=>{ovw[ps[+sel.dataset.wi].line]=sel.value;preview(inp,box)});
   box.querySelectorAll("select[data-i]").forEach(sel=>sel.onchange=()=>{const p=ps[+sel.dataset.i];ov[p.line]=sel.value;const k=keyOf(p.note);if(k&&api){learn={...learn,[k]:sel.value};api.prof({learn}).catch(()=>{})}preview(inp,box)});
   return ps;
@@ -1245,7 +1262,7 @@ function renderMoney(){if(mvPending&&showBal){const x=mvPending;mvPending=null;s
 async function applyDebts(dps){
   let nd=debts.map(d=>({...d}));
   for(const p of dps){
-    if(p.kind==="lent"||p.kind==="borrowed")nd.push({id:uid2(),person:p.who,dir:p.kind,amt:p.amt,paid:0,date:today()});
+    if(p.kind==="lent"||p.kind==="borrowed")nd.push({id:uid2(),person:p.who,dir:p.kind,amt:p.amt,paid:0,date:today(),...(p.note?{note:p.note}:{})});
     else{const dir=p.kind==="paidme"?"lent":"borrowed";let left=p.amt;for(const d of nd.filter(d=>d.dir===dir&&d.person.toLowerCase()===p.who.toLowerCase()&&(+d.paid||0)<(+d.amt||0)).sort((a,b)=>String(a.date).localeCompare(String(b.date)))){const r=(+d.amt||0)-(+d.paid||0),x=Math.min(r,left);d.paid=(+d.paid||0)+x;left-=x;if(!left)break}}
   }
   await api.prof({debts:nd});
