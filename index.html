@@ -1627,12 +1627,13 @@ $("splitb").onclick=()=>{const L=detLines();if(!L.every(Boolean))return;const to
   $("bin").value=txt;preview($("bin"),$("bprev"));$("bin").scrollIntoView({block:"center"});showToast("Pick a category for each item, then tap Save.")};
 
 // group orders: pick your own items, fees shared by your portion
-const isMe=p=>{p=String(p||"").trim().toLowerCase();if(!p)return false;if(/^(you|kamu|anda|saya|aku|me)\b/.test(p))return true;const me=myName().trim().toLowerCase();return !!me&&p.includes(me)};
+const isMe=p=>{p=String(p||"").trim().toLowerCase();if(!p)return false;if(/^(you|kamu|anda|saya|aku|me)\b/.test(p)||/\((you|kamu|anda|saya|aku)\)/.test(p))return true;const me=myName().trim().toLowerCase();return !!me&&p.includes(me)};
 function sharesSetup(r){const sh=(Array.isArray(r.shares)?r.shares:[]).map(x=>({name:String(x&&x.person||"").trim().slice(0,40),qty:1,price:Math.round(+(x&&x.amount)||0),person:""})).filter(x=>x.name&&x.price>0);
   if(sh.length<2)return false;
   const anyMine=sh.some(x=>isMe(x.name));sh.forEach(x=>x.on=anyMine&&isMe(x.name));
   const total=sh.reduce((s,x)=>s+x.price,0);
-  scanPick={items:sh,total,shares:true};$("pick").hidden=false;$("pickbox").hidden=false;$("pickt").hidden=true;
+  const myIt=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&isMe(x.person)&&String(x.name||"").trim()&&!/fee|discount|biaya|diskon|ongkir|promo|voucher/i.test(x.name)).map(x=>{const q=+x.qty>1?" "+(+x.qty)+"x":"",pr=+x.price?" "+Math.round(+x.price).toLocaleString("id-ID"):"";return String(x.name).trim().slice(0,60)+q+pr});
+  scanPick={items:sh,total,shares:true,myIt};$("pick").hidden=false;$("pickbox").hidden=false;$("pickt").hidden=true;
   $("pickh").textContent=anyMine?"Group order: your share is ticked":"Group order: tick your name";
   pickRender();return true}
 let scanPick=null;
@@ -1641,7 +1642,8 @@ function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
   $("picklist").querySelectorAll("input").forEach(c=>c.onchange=()=>{P.items[+c.dataset.k].on=c.checked;pickApply()});pickApply()}
 function pickApply(){const P=scanPick;if(!P)return;if(P.shares){const mineI=P.items.filter(x=>x.on),amt=mineI.reduce((s,x)=>s+x.price,0);
   $("amt").value=amt?amt.toLocaleString("id-ID"):"";
-  $("det").value=mineI.length?"Group order share ("+P.items.length+" people)"+(mineI.length>1?": "+mineI.map(x=>x.name).join(", "):""):"";
+  const onlyMe=mineI.length&&mineI.every(x=>isMe(x.name));
+  $("det").value=!mineI.length?"":onlyMe&&P.myIt.length?P.myIt.join("\n"):"Group order share ("+P.items.length+" people)"+(mineI.length>1?": "+mineI.map(x=>x.name).join(", "):"")+(P.myIt.length?"\n"+P.myIt.join("\n"):"");
   $("picks").textContent=mineI.length?`Your share ${rp(amt)} (fees and discounts already split)`:"Tick at least one name.";splitShow();return}
 const all=P.items.reduce((s,x)=>s+x.price,0)||1,mineI=P.items.filter(x=>x.on),mine=mineI.reduce((s,x)=>s+x.price,0);
   const exact=P.paid&&P.items.map(x=>x.on).join()===P.mineSet;
