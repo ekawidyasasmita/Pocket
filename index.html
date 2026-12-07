@@ -460,7 +460,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .pk input{width:20px;height:20px;margin:0}.pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pk small{display:block;color:var(--mute);font-size:12px}.pk b{font-size:14px}
 .pk:has(input:not(:checked)){opacity:.55}
-.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
+.help .cheat{line-height:1.9}.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
 .tx.dbt{cursor:pointer}.pkl{color:var(--ink);font-weight:600}.pkw{display:grid;gap:4px}.pkm{width:auto;min-height:34px;padding:2px 8px;font-size:13px;margin-left:34px}
 .opt{font-weight:500;color:var(--mute);font-size:12px}
 .tx .det{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -675,6 +675,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="fhead"><h2 style="margin:0" id="ptitle">Settings</h2><button type="button" class="pclose" id="planx" aria-label="Close">×</button></div>
   <div class="psec" data-sec="help">
 <div class="help" id="help_en">
+<h3>Typing shortcuts</h3><p class="cheat">
+<b>gojek 20k</b> · expense (add a wallet name to pick it: <b>kopi 18k gopay</b>)<br>
+<b>gaji 8jt</b> · income<br>
+<b>nasi 15k (ayam, es teh)</b> · items in brackets are saved as details<br>
+<b>gopay ke bank 100k</b> · transfer · <b>tarik tunai 200k</b> · <b>nabung 500k</b><br>
+<b>refund 25k</b> / <b>cashback 5k</b> · money back<br>
+<b>nasi kemarin jadi 5k</b> · fix an entry · <b>hapus nasi kemarin</b> · delete it<br>
+<b>i pay first for jeslyn es jeruk 10k</b> / <b>aku bayar dulu jeslyn …</b> · Jeslyn owes you<br>
+<b>i pay for jeslyn es jeruk 10k</b> / <b>aku bayarin jeslyn …</b> / <b>traktir jeslyn …</b> · your spending (a treat)<br>
+<b>jeslyn bayar</b> · she paid it all back · <b>jeslyn bayar 5k</b> · part of it · <b>jeslyn bayar bank</b> · into Bank<br>
+<b>pinjam ke budi 100k</b> · you owe Budi · <b>bayar budi</b> · you paid him back</p>
+<h3>Group orders (GoFood, GrabFood, ShopeeFood)</h3><p>Scan the screenshot. Your name (or "You") is ticked and fees and discounts are already split. Tick a friend too, then choose <b>I treat</b> (added to your spending) or <b>Paid first</b> (they owe you, from the same wallet).</p>
 <h3>Settings look empty, or Sync says "On this phone"</h3><p>Pocket lost its link to your server (usually after phone cleaning or clearing Chrome data). Your data is safe in the Google Sheet. Open your saved <b>connect link</b> on this phone, then close and reopen Pocket. Everything comes back.</p>
 <h3>Balances show Rp ••••••</h3><p>That's the Balance PIN. Open Balances, tap the eye, and use your fingerprint or PIN.</p>
 <h3>A balance doesn't match the bank</h3><p>Balances → tap <b>Fix</b> on that wallet → type the real balance. Pocket records the difference so it matches.</p>
@@ -686,6 +698,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <h3>Changing the server code</h3><p class="muted">Only needed if told to. On a laptop: Apps Script → paste code → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Never "New deployment", or the link changes.</p>
 </div>
 <div class="help" id="help_id" data-noi18n hidden>
+<h3>Contekan ketik cepat</h3><p class="cheat">
+<b>gojek 20k</b> · pengeluaran (sebut nama dompet untuk memilihnya: <b>kopi 18k gopay</b>)<br>
+<b>gaji 8jt</b> · pemasukan<br>
+<b>nasi 15k (ayam, es teh)</b> · isi kurung disimpan sebagai rincian<br>
+<b>gopay ke bank 100k</b> · pindah dana · <b>tarik tunai 200k</b> · <b>nabung 500k</b><br>
+<b>refund 25k</b> / <b>cashback 5k</b> · uang kembali<br>
+<b>nasi kemarin jadi 5k</b> · koreksi · <b>hapus nasi kemarin</b> · hapus<br>
+<b>i pay first for jeslyn es jeruk 10k</b> / <b>aku bayar dulu jeslyn …</b> · Jeslyn utang ke kamu<br>
+<b>i pay for jeslyn es jeruk 10k</b> / <b>aku bayarin jeslyn …</b> / <b>traktir jeslyn …</b> · pengeluaranmu (traktir)<br>
+<b>jeslyn bayar</b> · lunas semua · <b>jeslyn bayar 5k</b> · cicil · <b>jeslyn bayar bank</b> · masuk ke Bank<br>
+<b>pinjam ke budi 100k</b> · kamu utang ke Budi · <b>bayar budi</b> · kamu sudah melunasi</p>
+<h3>Pesanan grup (GoFood, GrabFood, ShopeeFood)</h3><p>Scan screenshot-nya. Namamu (atau "You") otomatis dicentang, ongkir dan diskon sudah dibagi. Centang teman juga, lalu pilih <b>Aku traktir</b> (masuk pengeluaranmu) atau <b>Aku bayarin dulu</b> (dia utang ke kamu, dari dompet yang sama).</p>
 <h3>Pengaturan kosong, atau Sync tertulis "On this phone"</h3><p>Pocket kehilangan sambungan ke server (biasanya setelah HP dibersihkan atau data Chrome dihapus). Datamu aman di Google Sheet. Buka <b>link connect</b> yang kamu simpan di HP ini, lalu tutup dan buka lagi Pocket. Semua kembali.</p>
 <h3>Saldo tampil Rp ••••••</h3><p>Itu PIN saldo. Buka Saldo, ketuk ikon mata, lalu pakai sidik jari atau PIN.</p>
 <h3>Saldo tidak sama dengan di bank</h3><p>Saldo → ketuk <b>Sesuaikan</b> di dompet itu → ketik saldo yang sebenarnya. Pocket mencatat selisihnya supaya sama.</p>
@@ -1359,7 +1383,7 @@ function renderRecap(P,isNow,tDay){
   <div class="rfig"><div>Money in<b class="in">${S.inc?"+"+rp(S.inc):"–"}</b></div><div>Spent<b>${rp(S.spent)}</b></div>${S.inc?`<div>${net>=0?"Saved":"Overspent"}<b class="${net>=0?"in":"bad"}">${rp(Math.abs(net))}</b></div>`:`<div>Expenses<b>${S.n}</b></div>`}</div>
   ${line?`<p class="rline">${line}</p>`:""}
   <div class="rcols"><div><h3>Where it went</h3>${top.map(([k,v])=>{const c=CAT[k]||CAT.lain,o=B.cats[k]||0,d=v-o;return `<div class="rcat"><i style="background:${c.c}"></i><span>${esc(c.n)}</span><b>${rp(v)}</b>${B.spent?`<small class="${!o?"same":d>0?"up":d<0?"down":"same"}">${!o?"New this period":d===0?"Same as before":(d>0?"↑ ":"↓ ")+rp(Math.abs(d))+" vs "+esc(BL)}</small>`:""}</div>`}).join("")}</div>
-  <div class="rbig"><h3>Highlights</h3>${bd?`Biggest day: <strong>${fd(bd[0])}</strong>, ${rp(bd[1])}<br>`:""}${big?`Biggest expense: <strong>${esc(big.note||CAT[big.cat]?.n||"")}</strong>, ${rp(+big.amt||0)}<br>`:""}Daily average: <strong>${rp(S.spent/T.len)}</strong></div></div>`;
+  <div class="rbig"><h3>Highlights</h3>${bd?`Biggest day: <strong>${fd(bd[0])}</strong>, ${rp(bd[1])}<br>`:""}${big?`Biggest expense: <strong>${esc(big.note||CAT[big.cat]?.n||"")}</strong>, ${rp(+big.amt||0)}<br>`:""}Daily average: <strong>${rp(S.spent/T.len)}</strong>${(()=>{const o=debts.filter(d=>d.dir==="lent"&&!d.cl&&(+d.paid||0)<(+d.amt||0));if(!o.length)return "";const tot=o.reduce((s,d)=>s+(+d.amt||0)-(+d.paid||0),0),ppl=[...new Set(o.map(d=>d.person))];return `<br>Still owed to you: <strong>${rp(tot)}</strong> (${esc(ppl.slice(0,3).join(", "))}${ppl.length>3?" +"+(ppl.length-3):""})`})()}</div></div>`;
   lastRecap={TL,inc:S.inc,spent:S.spent,net,top,lines:[bd?`Biggest day: ${fd(bd[0])}, ${rp(bd[1])}`:"",big?`Biggest expense: ${big.note||CAT[big.cat]?.n||""}, ${rp(+big.amt||0)}`:"",`Daily average: ${rp(S.spent/T.len)}`].filter(Boolean),range:sh(T.sd)+" – "+sh(new Date(T.ed.getTime()-864e5))+" "+T.sd.getFullYear()};
   const hb=box.querySelector(".rhead");const bw=document.createElement("div");bw.className="rbtns";const sb=document.createElement("button");sb.type="button";sb.className="rsave";sb.textContent="Save image";sb.onclick=recapImage;bw.appendChild(sb);const rcl=box.querySelector("#rclose");if(rcl)bw.appendChild(rcl);hb.appendChild(bw);
   box.hidden=false;
@@ -1715,6 +1739,9 @@ function renderNotes(P,isNow,tDay){const box=$("hnotes");box.innerHTML="";if(!is
     .forEach(({r,dd})=>add("📅",`${String(r.note||(CAT[r.cat]||CAT.lain).n)} · ${rp(+r.amt||0)} · ${dd===0?"due today":dd===1?"due tomorrow":"due in "+dd+" days"}`));
   {let seen=false;try{seen=localStorage.getItem("pk_balchk_"+P.s)==="1"}catch(e){}
    if(tDay<=3&&!seen&&items.some(i=>i.date<P.s)){add("🔎","New month: check that your wallet balances match your bank and e-wallet apps. Tap to open Balances.");const n=box.lastChild;n.classList.add("tap");n.onclick=()=>{try{localStorage.setItem("pk_balchk_"+P.s,"1")}catch(e){}openSec("bal");render()}}}
+  {const od=debts.filter(d=>d.dir==="lent"&&!d.cl&&(+d.paid||0)<(+d.amt||0)&&typeof d.date==="string").map(d=>({d,age:Math.round((t0-new Date(d.date+"T00:00:00"))/864e5)})).filter(x=>x.age>=3);
+   const by={};od.forEach(({d,age})=>{const k=String(d.person);const e=by[k]||(by[k]={who:k,amt:0,age:0});e.amt+=(+d.amt||0)-(+d.paid||0);e.age=Math.max(e.age,age)});
+   Object.values(by).sort((a,b)=>b.age-a.age).slice(0,2).forEach(e=>{add("🤝",`${e.who} still owes you ${rp(e.amt)} · ${e.age} days`);const n=box.lastChild;n.classList.add("tap");n.onclick=()=>{setView("goals");setTimeout(()=>{const el=document.querySelector('section[aria-label="Debts"]');if(el)el.scrollIntoView({block:"start",behavior:"smooth"})},60)}})}
   if(tDay>=3){let Pp=P,prev=[];for(let k=0;k<3;k++){Pp=prevPeriod(Pp);const S=sumP(Pp);if(S.n)prev.push(S)}
     if(prev.length){const cur=sumP(P),frac=Math.min(1,tDay/P.len);let best=null;
       for(const [k,v] of Object.entries(cur.cats)){if(k==="tagihan")continue;const avg=prev.reduce((s,S)=>s+(S.cats[k]||0),0)/prev.length;if(!avg)continue;const exp=avg*frac,ratio=v/exp;if(ratio>=1.5&&v-exp>=100000&&(!best||ratio>best.ratio))best={k,v,ratio}}

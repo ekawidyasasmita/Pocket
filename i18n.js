@@ -28,7 +28,7 @@ var D={
 "Save":"Simpan","Update":"Perbarui","Salary":"Gaji",
 "You can spend":"Kamu bisa belanja",
 "Where it went":"Ke mana uangnya","Highlights":"Sorotan",
-"Biggest day:":"Hari terboros:","Biggest expense:":"Pengeluaran terbesar:","Daily average:":"Rata-rata harian:",
+"Biggest day:":"Hari terboros:","Still owed to you:":"Belum dibayar ke kamu:","Biggest expense:":"Pengeluaran terbesar:","Daily average:":"Rata-rata harian:",
 "Money in":"Uang masuk","Spent":"Terpakai","Saved":"Tersisa",
 "Export to Excel":"Ekspor ke Excel",
 "Today":"Hari ini","today":"hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
@@ -174,6 +174,7 @@ var D={
 };
 
 var P=[
+[/^(.+) still owes you (Rp [\d.]+) · (\d+) days$/,"$1 belum bayar $2 · sudah $3 hari"],
 [/^Debt · not spending( · .+)?$/,"Utang · bukan pengeluaran$1"],
 [/^(.+) paid you back$/,"$1 sudah bayar ke kamu"],
 [/^You paid (.+) back$/,"Kamu sudah bayar ke $1"],
