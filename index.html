@@ -461,6 +461,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pk input{width:20px;height:20px;margin:0}.pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pk small{display:block;color:var(--mute);font-size:12px}.pk b{font-size:14px}
 .pk:has(input:not(:checked)){opacity:.55}
 .picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
+.pkl{color:var(--ink);font-weight:600}.pkw{display:grid;gap:4px}.pkm{width:auto;min-height:34px;padding:2px 8px;font-size:13px;margin-left:34px}
 .opt{font-weight:500;color:var(--mute);font-size:12px}
 .tx .det{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats .sn{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:500}
@@ -580,14 +581,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </form>
   </section>
   <section class="panel" aria-label="Debts">
-    <div class="mhead"><h2>Debts</h2><span>Tracked apart from wallets</span></div>
+    <div class="mhead"><h2>Debts</h2><span>Adjusts the wallet you paid from</span></div>
     <div class="dsum" id="dsum"></div>
     <div id="dl"></div>
     <button type="button" class="tog" id="dnt">New debt</button>
     <form class="mini" id="dnf" hidden novalidate>
       <div class="seg" role="radiogroup" aria-label="Direction"><label><input type="radio" name="ddir" value="lent" checked>I lent money</label><label><input type="radio" name="ddir" value="borrowed">I borrowed</label></div>
       <div class="two"><input id="dwho" maxlength="30" placeholder="Who, e.g. Rina" aria-label="Person"><input id="damt" inputmode="numeric" placeholder="Amount" aria-label="Amount"></div>
-      <input id="dnote" maxlength="60" placeholder="Note (optional)" aria-label="Note">
+      <div class="two"><input id="dnote" maxlength="60" placeholder="Note (optional)" aria-label="Note"><select id="dw" aria-label="Wallet"></select></div>
       <div class="err" id="derr" style="margin:0"></div>
       <button class="go">Save debt</button>
     </form>
@@ -611,7 +612,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="field"><label for="amt">Amount</label><div class="amtbox"><b>Rp</b><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
       <div class="field"><span>Category</span><div class="cats" id="cats"></div></div>
       <div class="field"><label for="note">Note</label><input id="note" maxlength="80" placeholder="e.g. Lunch at the canteen"></div>
-      <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div id="picklist"></div><p class="picks" id="picks"></p></div></div>
+      <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div id="picklist"></div><p class="picks" id="picks"></p><p class="picks pkl" id="pickl" hidden></p></div></div>
       <div class="field"><label for="det">Items bought <small class="opt">optional</small></label><textarea id="det" rows="3" maxlength="1500" placeholder="One item per line, e.g. Milk 2x 18.500"></textarea><button type="button" class="ghost splitb" id="splitb" hidden>Split into separate categories</button><a class="phlink" id="phlink" hidden target="_blank" rel="noopener">📷 View receipt photo</a></div>
       <div class="row2f"><div class="field"><label for="date">Date</label><input id="date" type="date"></div><div class="field"><label for="wsel">Wallet</label><select id="wsel"></select></div></div>
       <div class="err" id="err"></div>
@@ -960,7 +961,7 @@ function parseDebt(raw){
   else if((m=M(/^(?:bayar|balikin|lunasin|cicil|nyicil|repay|paid)\s+(?:utang\s+|hutang\s+)?(?:ke\s+|to\s+|sama\s+)?([a-z][\w.-]*)/))&&m[1]!=="utang"&&openDebt(m[1],"borrowed")){kind="ipay";who=m[1]}
   if(!kind)return parseTreat(raw);
   const a=parseLine(raw);if(a.err)return {debt:1,err:1,raw,kind,who:cap(who)};
-  return {debt:1,kind,who:cap(who),amt:a.amt,raw,line:raw.trim().toLowerCase()};
+  return {debt:1,kind,who:cap(who),amt:a.amt,raw,line:raw.trim().toLowerCase(),...(kind==="lent"||kind==="borrowed"?{w:a.w}:{})};
 }
 // "i pay first for jeslyn es jeruk 10k" / "aku bayar dulu jeslyn …" → Jeslyn owes you
 // "i pay for jeslyn es jeruk 10k" / "aku bayarin jeslyn …" → your own spending (a treat)
@@ -969,7 +970,8 @@ function payFirst(t){const R=x=>t.match(new RegExp(x));let m;
   if((m=R(PAY_ME+"?(?:pay|paid)\\s+first\\s+(?:for\\s+|to\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin)\\s+(?:dulu|dlu|duluan|dl)\\s+(?:untuk\\s+|utk\\s+|buat\\s+|ke\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin|talangin|nalangin)\\s+"+PAY_NM+"\\s+(?:dulu|dlu|duluan|dl)\\b"))||(m=R(PAY_ME+"?(?:talangin|nalangin)\\s+"+PAY_NM)))return PAY_STOP.test(m[1])?null:m;return null}
 function parseTreat(raw){const t=raw.trim().toLowerCase();let m=payFirst(t);
   if(m){const rest=raw.trim().slice(m[0].length),a=parseLine(rest),who=cap(m[1]);if(a.err)return {debt:1,err:1,raw,kind:"lent",who};
-    return {debt:1,kind:"lent",who,amt:a.amt,note:a.note?String(a.note).slice(0,60):"",raw,line:t}}
+    const nt=a.note&&a.note.toLowerCase()!==wName(a.w).toLowerCase()?String(a.note).slice(0,60):"";
+    return {debt:1,kind:"lent",who,amt:a.amt,note:nt,w:a.w,raw,line:t}}
   const R=x=>t.match(new RegExp(x));let plain=false;
   if(!(m=R(PAY_ME+"?(?:pay|paid)\\s+for\\s+"+PAY_NM))&&!(m=R(PAY_ME+"?(?:bayarin|traktir|nraktir|neraktir)\\s+(?:untuk\\s+|buat\\s+)?"+PAY_NM))){
     if((m=R(PAY_ME+"(?:pay|paid|bayar)\\s+(?:untuk\\s+|utk\\s+|buat\\s+)?"+PAY_NM)))plain=true;else return null}
@@ -1028,7 +1030,7 @@ const phUrl=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view
 const detOf=r=>{const m=r.match(/[(\[]([^)\]]*)[)\]]?\s*$/)||r.match(/[(\[]([^)\]]*)[)\]]/);if(!m)return{raw:r,det:""};return{raw:(r.slice(0,m.index)+r.slice(m.index+m[0].length)).replace(/\s+/g," ").trim(),det:m[1].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).join("\n")}};
 function preview(inp,box){
   const ps=splitIn(inp.value).map(r0=>{const {raw:r,det}=detOf(r0);const p=parseFix(r)||parseSave(r)||parseMove(r)||parseRefund(r)||parseDebt(r)||parseLine(r);if(p&&!p.err&&!p.save&&!p.debt&&forceDate)p.date=forceDate;if(det&&p&&!p.err&&!p.save&&!p.debt)p.det=det;return p});
-  box.innerHTML=ps.map((p,i)=>p.fix?(p.err?`<div class="qp bad">${p.nf?"Couldn’t find that entry. Try the note and day, e.g. “nasi kemarin jadi 5k”":"“"+esc(p.raw)+"” needs the new amount, e.g. jadi 5k"}</div>`:p.del?`<div class="qp"><b style="color:var(--hot)">Delete</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>${rp(Math.abs(+p.it.amt))} · ${esc(wName(wOf(p.it)))} · tap Save to delete</small></div>`:`<div class="qp"><b>${rp(Math.abs(p.amt))}</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>change from ${rp(Math.abs(+p.it.amt))} · tap Save to update</small></div>`):p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small>${p.fee?`<span class="fee">+ fee ${rp(p.fee)}</span>`:""}</div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}${p.note?" · "+esc(p.note):""}</span><small>debt · not counted as spending</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"||p.rf?' style="color:var(--inc)"':""}>${p.cat==="income"||p.rf?"+":""}${rp(Math.abs(p.amt))}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.rf?"money back · lowers spending · ":""}${p.date===today()?"today":p.date===shiftDay(-1)?"yesterday":p.date}${p.guess?" · read as thousands":""}</small>${p.det?`<small class="qdet">🧾 ${esc(p.det.split("\n").join(", "))}</small>`:""}</div>`).join("");
+  box.innerHTML=ps.map((p,i)=>p.fix?(p.err?`<div class="qp bad">${p.nf?"Couldn’t find that entry. Try the note and day, e.g. “nasi kemarin jadi 5k”":"“"+esc(p.raw)+"” needs the new amount, e.g. jadi 5k"}</div>`:p.del?`<div class="qp"><b style="color:var(--hot)">Delete</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>${rp(Math.abs(+p.it.amt))} · ${esc(wName(wOf(p.it)))} · tap Save to delete</small></div>`:`<div class="qp"><b>${rp(Math.abs(p.amt))}</b><span>${esc(p.it.note||(CAT[p.it.cat]||CAT.lain).n)} · ${esc(fdd(p.it.date))}</span><small>change from ${rp(Math.abs(+p.it.amt))} · tap Save to update</small></div>`):p.save?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 500k</div>`:`<div class="qp"><b style="color:var(--inc)">${rp(p.amt)}</b><span>${esc(wName(p.from))} → ${esc(wName(p.to))}</span><small>${p.mv?"transfer · not counted as spending":"savings · not counted as spending"}</small>${p.fee?`<span class="fee">+ fee ${rp(p.fee)}</span>`:""}</div>`):p.debt?(p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 200k</div>`:`<div class="qp"><b>${rp(p.amt)}</b><span>${debtText(p)}${p.note?" · "+esc(p.note):""}</span><small>debt · not counted as spending${p.w&&(p.kind==="lent"||p.kind==="borrowed")?" · "+esc(wName(p.w)):""}</small></div>`):p.err?`<div class="qp bad">“${esc(p.raw)}” needs an amount, e.g. 20k</div>`:`<div class="qp"><b${p.cat==="income"||p.rf?' style="color:var(--inc)"':""}>${p.cat==="income"||p.rf?"+":""}${rp(Math.abs(p.amt))}</b><select data-i="${i}" aria-label="Category">${ALL.map(c=>`<option value="${c.k}"${c.k===p.cat?" selected":""}>${c.n}</option>`).join("")}</select><select data-wi="${i}" aria-label="Wallet">${wallets.map(w=>`<option value="${esc(w.id)}"${w.id===p.w?" selected":""}>${esc(w.name)}</option>`).join("")}</select><span>${esc(p.note)}</span><small>${p.rf?"money back · lowers spending · ":""}${p.date===today()?"today":p.date===shiftDay(-1)?"yesterday":p.date}${p.guess?" · read as thousands":""}</small>${p.det?`<small class="qdet">🧾 ${esc(p.det.split("\n").join(", "))}</small>`:""}</div>`).join("");
   box.querySelectorAll("select[data-wi]").forEach(sel=>sel.onchange=()=>{ovw[ps[+sel.dataset.wi].line]=sel.value;preview(inp,box)});
   box.querySelectorAll("select[data-i]").forEach(sel=>sel.onchange=()=>{const p=ps[+sel.dataset.i];ov[p.line]=sel.value;const k=keyOf(p.note);if(k&&api){learn={...learn,[k]:sel.value};api.prof({learn}).catch(()=>{})}preview(inp,box)});
   return ps;
@@ -1073,11 +1075,13 @@ $("f").addEventListener("submit",async e=>{
   const det=$("det").value.split("\n").map(x=>x.trim()).filter(Boolean).join("\n").slice(0,1500);
   const o={amt,cat:document.querySelector("input[name=cat]:checked").value,note:$("note").value.trim(),date,w:$("wsel").value,ts:Date.now(),...(det?{det}:{})};
   $("err").textContent="";
+  const lentL=!editing&&scanPick&&scanPick.lentList?scanPick.lentList.map(l=>({kind:"lent",who:l.who,amt:l.amt,note:o.note,w:o.w,date:o.date})):[];
   if(pendingPhoto&&!editing){$("err").textContent="Saving receipt photo…";const id=await upPhoto(pendingPhoto,(o.note||"Receipt")+" "+date);if(id)o.ph=id;pendingPhoto=null;$("err").textContent=""}
   try{if(editing){const old=items.find(x=>x.id===editing);if(old&&+old.amt<0&&!isInc(old)){o.amt=-Math.abs(o.amt);o.rf=1}await api.set(editing,{...o,ts:old?.ts||o.ts,...(old?.rid?{rid:old.rid}:{}),...(old?.ph?{ph:old.ph}:{})})}else await api.add(o)}catch(x){$("err").textContent="Couldn't save. Try again.";return}
   {const [py,pm]=periodOf(date);vy=py;vm=pm}
+  let lentOk=false;if(lentL.length){try{await applyDebts(lentL);lentOk=true}catch(x){showToast("Saved, but couldn't record who owes you. Add it in Debts.",true)}}
   const wasEdit=!!editing;resetForm();$("date").value=date;
-  showToast((wasEdit?"Updated · ":"Saved · ")+rp(amt),true);
+  if(!lentL.length||lentOk)showToast((wasEdit?"Updated · ":"Saved · ")+rp(amt)+(lentOk?" · "+lentL.map(l=>l.who+" owes you "+rp(l.amt)).join(" · "):""),true);
   if(isPhone())closeSheet();else $("amt").focus();
 });
 setMode(pref);
@@ -1222,7 +1226,8 @@ $("fcam").onclick=e=>{e.stopPropagation();const m=$("cmenu");if(!m.hidden){m.hid
 
 // wallets, goals, debts
 const uid2=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of items){if(i.skipped)continue;const v=+i.amt||0;if(isMove(i)){const f=i.w==="grabpay"&&!wallets.some(w=>w.id==="grabpay")?"ovo":i.w,t=i.to==="grabpay"&&!wallets.some(w=>w.id==="grabpay")?"ovo":i.to;if(f===id)b-=v;if(t===id)b+=v}else if(wOf(i)===id)b+=isInc(i)?v:-v}return b}
+function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of items){if(i.skipped)continue;const v=+i.amt||0;if(isMove(i)){const f=i.w==="grabpay"&&!wallets.some(w=>w.id==="grabpay")?"ovo":i.w,t=i.to==="grabpay"&&!wallets.some(w=>w.id==="grabpay")?"ovo":i.to;if(f===id)b-=v;if(t===id)b+=v}else if(wOf(i)===id)b+=isInc(i)?v:-v}
+  for(const d of debts){if(!d.w||d.w!==id)continue;const a=+d.amt||0,pd=Math.min(+d.paid||0,a);b+=(d.dir==="lent"?-1:1)*(a-pd)}return b}
 var mvPending=null;
 function renderMoney(){if(mvPending&&showBal){const x=mvPending;mvPending=null;setTimeout(()=>editMove(x),0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
@@ -1262,13 +1267,14 @@ function renderMoney(){if(mvPending&&showBal){const x=mvPending;mvPending=null;s
 async function applyDebts(dps){
   let nd=debts.map(d=>({...d}));
   for(const p of dps){
-    if(p.kind==="lent"||p.kind==="borrowed")nd.push({id:uid2(),person:p.who,dir:p.kind,amt:p.amt,paid:0,date:today(),...(p.note?{note:p.note}:{})});
+    if(p.kind==="lent"||p.kind==="borrowed")nd.push({id:uid2(),person:p.who,dir:p.kind,amt:p.amt,paid:0,date:p.date||today(),...(p.note?{note:p.note}:{}),...(p.w?{w:p.w}:{})});
     else{const dir=p.kind==="paidme"?"lent":"borrowed";let left=p.amt;for(const d of nd.filter(d=>d.dir===dir&&d.person.toLowerCase()===p.who.toLowerCase()&&(+d.paid||0)<(+d.amt||0)).sort((a,b)=>String(a.date).localeCompare(String(b.date)))){const r=(+d.amt||0)-(+d.paid||0),x=Math.min(r,left);d.paid=(+d.paid||0)+x;left-=x;if(!left)break}}
   }
   await api.prof({debts:nd});
 }
 const tg=(btn,form,first)=>{$(btn).onclick=()=>{$(form).hidden=!$(form).hidden;if(!$(form).hidden)$(first).focus()}};
 tg("mvt","mvf","mvamt");tg("gnt","gnf","gname");tg("dnt","dnf","dwho");
+$("dnt").addEventListener("click",()=>{const v=$("dw").value;$("dw").innerHTML=`<option value="">No wallet (balance unchanged)</option>`+wallets.filter(w=>!w.sv).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");$("dw").value=v&&wallets.some(w=>w.id===v)?v:defW()});
 ["mvamt","mvfee","gtarget","damt"].forEach(id=>$(id).addEventListener("input",e=>fmtIn(e.target)));
 let mvEdit=null;
 function editMove(id){const i=items.find(x=>x.id===id);if(!i)return;openSec("bal");if(!showBal){if(!pinh){showBal=true;renderMoney()}else{mvPending=id;if(fpId())tryFp();else setLocked(true);return}}mvEdit=id;$("mvf").hidden=false;renderMoney();$("mvfrom").value=i.w;$("mvto").value=i.to;$("mvamt").value=(+i.amt).toLocaleString("id-ID");$("mvfee").value="";$("mvf").querySelector(".go").textContent="Update transfer";$("mverr").textContent="";setTimeout(()=>$("mvamt").focus(),200)}
@@ -1276,7 +1282,7 @@ function mvReset(){mvEdit=null;mvPending=null;const g=$("mvf").querySelector(".g
 $("mvf").addEventListener("submit",async e=>{e.preventDefault();if(mvEdit){const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value,old=items.find(x=>x.id===mvEdit);if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}
   try{await api.set(mvEdit,{...(old||{}),amt:a,cat:"move",w:f,to:t,ts:old?.ts||Date.now(),date:old?.date||today()});const fee=digits($("mvfee").value)||0;if(fee)await api.add({amt:fee,cat:"tagihan",note:"Fee "+wName(f)+" → "+wName(t),date:old?.date||today(),w:f,ts:Date.now()});$("mvamt").value="";$("mvfee").value="";$("mvf").hidden=true;mvReset();showToast("Updated · "+rp(a)+" · "+wName(f)+" → "+wName(t))}catch(x){$("mverr").textContent="Couldn't save. Try again."}return}const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value;if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}if(!api)return;$("mverr").textContent="";const id="m"+uid2();const fee=digits($("mvfee").value)||0;try{await api.set(id,{amt:a,cat:"move",w:f,to:t,note:"",date:today(),ts:Date.now()});let fid=null;if(fee){fid="f"+uid2();await api.set(fid,{amt:fee,cat:"tagihan",note:"Fee "+wName(f)+" → "+wName(t),date:today(),w:f,ts:Date.now()+1})}$("mvamt").value="";$("mvfee").value="";if(!fee&&!/^cash/i.test(wName(f))&&!(wallets.find(w=>w.id===f)||{}).sv)setTimeout(()=>askFee(f,t),700);$("mvf").hidden=true;showToast(`Moved ${rp(a)} · ${wName(f)} → ${wName(t)}`+(fee?` + fee ${rp(fee)}`:""),()=>{api.del(id);if(fid)api.del(fid)})}catch(x){$("mverr").textContent="Couldn't save. Try again."}});
 $("gnf").addEventListener("submit",async e=>{e.preventDefault();const n=$("gname").value.trim(),t=digits($("gtarget").value);if(!n||!t){$("gerr").textContent="Add a name and a target.";return}if(!api)return;$("gerr").textContent="";try{await api.prof({goals:[...goals,{id:uid2(),name:n,target:t,saved:0}]});$("gname").value="";$("gtarget").value="";$("gnf").hidden=true;showToast("Goal added: "+n)}catch(x){$("gerr").textContent="Couldn't save. Try again."}});
-$("dnf").addEventListener("submit",async e=>{e.preventDefault();const who=cap($("dwho").value.trim()),a=digits($("damt").value),dir=document.querySelector("input[name=ddir]:checked").value;if(!who||!a){$("derr").textContent="Add a name and an amount.";return}if(!api)return;$("derr").textContent="";try{await api.prof({debts:[...debts,{id:uid2(),person:who,dir,amt:a,paid:0,date:today(),note:$("dnote").value.trim()}]});["dwho","damt","dnote"].forEach(id=>$(id).value="");$("dnf").hidden=true;showToast(dir==="lent"?`${who} owes you ${rp(a)}`:`You owe ${who} ${rp(a)}`)}catch(x){$("derr").textContent="Couldn't save. Try again."}});
+$("dnf").addEventListener("submit",async e=>{e.preventDefault();const who=cap($("dwho").value.trim()),a=digits($("damt").value),dir=document.querySelector("input[name=ddir]:checked").value;if(!who||!a){$("derr").textContent="Add a name and an amount.";return}if(!api)return;$("derr").textContent="";const dw=$("dw").value;try{await api.prof({debts:[...debts,{id:uid2(),person:who,dir,amt:a,paid:0,date:today(),note:$("dnote").value.trim(),...(dw?{w:dw}:{})}]});["dwho","damt","dnote"].forEach(id=>$(id).value="");$("dnf").hidden=true;showToast(dir==="lent"?`${who} owes you ${rp(a)}`:`You owe ${who} ${rp(a)}`)}catch(x){$("derr").textContent="Couldn't save. Try again."}});
 // wallet settings
 let wDraft=null;
 function renderWset(){$("wdef").innerHTML=wallets.filter(w=>!w.sv).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");$("wdef").value=defW();if(!wDraft)wDraft=wallets.map(w=>({...w}));$("wsl").innerHTML=wDraft.map((w,i)=>`<div class="wset"><input data-wn="${i}" maxlength="20" value="${esc(w.name)}" placeholder="Wallet name" aria-label="Wallet name" style="font-weight:600">${pinh&&!showBal?`<input class="sb" data-wsl="${i}" readonly value="Rp ••••••" aria-label="Starting balance hidden. Tap to show">`:`<input class="sb" data-ws="${i}" inputmode="numeric" placeholder="Balance 0" value="${+w.start?(+w.start).toLocaleString("id-ID"):""}" aria-label="Starting balance">`}<label class="svt"><input type="checkbox" data-wv="${i}"${w.sv?" checked":""}>Savings</label><button type="button" class="lnk" data-wr="${i}"${wDraft.length<2?" disabled":""}>Remove</button></div>`).join("");
@@ -1650,24 +1656,33 @@ function sharesSetup(r){const sh=(Array.isArray(r.shares)?r.shares:[]).map(x=>({
   const anyMine=sh.some(x=>isMe(x.name));sh.forEach(x=>x.on=anyMine&&isMe(x.name));
   const total=sh.reduce((s,x)=>s+x.price,0);
   const myIt=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&isMe(x.person)&&String(x.name||"").trim()&&!/fee|discount|biaya|diskon|ongkir|promo|voucher/i.test(x.name)).map(x=>{const q=+x.qty>1?" "+(+x.qty)+"x":"",pr=+x.price?" "+Math.round(+x.price).toLocaleString("id-ID"):"";return String(x.name).trim().slice(0,60)+q+pr});
-  scanPick={items:sh,total,shares:true,myIt};$("pick").hidden=false;$("pickbox").hidden=false;$("pickt").hidden=true;
+  scanPick={items:sh,total,shares:true,group:true,myIt};$("pick").hidden=false;$("pickbox").hidden=false;$("pickt").hidden=true;
   $("pickh").textContent=anyMine?"Group order: your share is ticked":"Group order: tick your name";
   pickRender();return true}
 let scanPick=null;
+const pkOwner=(P,x)=>P.shares?x.name:(x.person||"");
+const pkClean=n=>cap(String(n||"").replace(/\s*\([^)]*\)\s*$/,"").trim()).slice(0,30);
 function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
-  $("picklist").innerHTML=P.items.map((x,k)=>`<label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>`).join("");
-  $("picklist").querySelectorAll("input").forEach(c=>c.onchange=()=>{P.items[+c.dataset.k].on=c.checked;pickApply()});pickApply()}
-function pickApply(){const P=scanPick;if(!P)return;if(P.shares){const mineI=P.items.filter(x=>x.on),amt=mineI.reduce((s,x)=>s+x.price,0);
+  $("picklist").innerHTML=P.items.map((x,k)=>{const o=pkOwner(P,x),other=P.group&&o&&!isMe(o);return `<div class="pkw"><label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>${other&&x.on?`<select class="pkm" data-m="${k}" aria-label="How you paid for ${esc(o)}"><option value="t">I treat (my spending)</option><option value="l"${x.lent?" selected":""}>Paid first (${esc(pkClean(o))} owes me)</option></select>`:""}</div>`}).join("");
+  $("picklist").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{const x=P.items[+c.dataset.k];x.on=c.checked;if(!c.checked)x.lent=false;pickRender()});
+  $("picklist").querySelectorAll("select[data-m]").forEach(sl=>sl.onchange=()=>{const x=P.items[+sl.dataset.m],o=pkOwner(P,x);P.items.forEach(y=>{if(y.on&&pkOwner(P,y)===o)y.lent=sl.value==="l"});pickRender()});
+  pickApply()}
+function pickCost(P){if(P.shares)return P.items.map(x=>x.price);
+  const all=P.items.reduce((s,x)=>s+x.price,0)||1,me=P.items.filter(x=>isMe(x.person)),mp=me.reduce((s,x)=>s+x.price,0);
+  if(P.paid&&mp&&P.total>=P.paid){const op=all-mp||1,rest=P.total-P.paid;return P.items.map(x=>isMe(x.person)?x.price*P.paid/mp:x.price*rest/op)}
+  return P.items.map(x=>x.price*P.total/all)}
+function pickApply(){const P=scanPick;if(!P)return;const c=pickCost(P);
+  const cntI=P.items.filter(x=>x.on&&!x.lent),amt=Math.max(0,Math.round(P.items.reduce((s,x,k)=>s+(x.on&&!x.lent?c[k]:0),0)));
+  const lm={};P.items.forEach((x,k)=>{if(x.on&&x.lent){const w=pkClean(pkOwner(P,x))||"Friend";lm[w]=(lm[w]||0)+c[k]}});
+  P.lentList=Object.entries(lm).map(([who,a])=>({who,amt:Math.round(a)})).filter(l=>l.amt>0);
   $("amt").value=amt?amt.toLocaleString("id-ID"):"";
-  const onlyMe=mineI.length&&mineI.every(x=>isMe(x.name));
-  $("det").value=!mineI.length?"":onlyMe&&P.myIt.length?P.myIt.join("\n"):"Group order share ("+P.items.length+" people)"+(mineI.length>1?": "+mineI.map(x=>x.name).join(", "):"")+(P.myIt.length?"\n"+P.myIt.join("\n"):"");
-  $("picks").textContent=mineI.length?`Your share ${rp(amt)} (fees and discounts already split)`:"Tick at least one name.";splitShow();return}
-const all=P.items.reduce((s,x)=>s+x.price,0)||1,mineI=P.items.filter(x=>x.on),mine=mineI.reduce((s,x)=>s+x.price,0);
-  const exact=P.paid&&P.items.map(x=>x.on).join()===P.mineSet;
-  const extra=exact?P.paid-mine:Math.round((P.total-all)*mine/all);const amt=Math.max(0,mine+extra);
-  $("amt").value=amt?amt.toLocaleString("id-ID"):"";
-  $("det").value=mineI.map(x=>x.name+(x.qty>1?" "+x.qty+"x":"")+" "+x.price.toLocaleString("id-ID")).join("\n");
-  $("picks").textContent=mineI.length?`Your items ${rp(mine)}${extra?(extra>0?" + your share of fees ":" − your share of discounts ")+rp(Math.abs(extra)):""} = ${rp(amt)}`:"Tick at least one item.";
+  if(P.shares){const onlyMe=cntI.length&&cntI.every(x=>isMe(x.name));
+    $("det").value=!cntI.length?"":onlyMe&&P.myIt.length?P.myIt.join("\n"):"Group order share ("+P.items.length+" people)"+(cntI.length>1?": "+cntI.map(x=>x.name).join(", "):"")+(P.myIt.length?"\n"+P.myIt.join("\n"):"");
+    $("picks").textContent=cntI.length?`Your share ${rp(amt)} (fees and discounts already split)`:"Tick at least one name."}
+  else{const mine=cntI.reduce((s,x)=>s+x.price,0),extra=amt-mine;
+    $("det").value=cntI.map(x=>x.name+(x.qty>1?" "+x.qty+"x":"")+" "+x.price.toLocaleString("id-ID")).join("\n");
+    $("picks").textContent=cntI.length?`Your items ${rp(mine)}${extra?(extra>0?" + your share of fees ":" − your share of discounts ")+rp(Math.abs(extra)):""} = ${rp(amt)}`:"Tick at least one item."}
+  $("pickl").textContent=P.lentList.map(l=>`${l.who} owes you ${rp(l.amt)}`).join(" · ");$("pickl").hidden=!P.lentList.length;
   splitShow()}
 $("pickt").onclick=()=>{$("pickbox").hidden=!$("pickbox").hidden;$("pickt").hidden=!$("pickbox").hidden};
 function pickSetup(r,total){if(sharesSetup(r))return;const its=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,60),qty:+(x&&x.qty)||1,price:Math.round(+(x&&x.price)||0),person:String(x&&x.person||"").trim().slice(0,30)})).filter(x=>x.name&&x.price>0);
@@ -1676,7 +1691,7 @@ function pickSetup(r,total){if(sharesSetup(r))return;const its=(Array.isArray(r.
   const anyMine=its.some(x=>isMe(x.person));
   its.forEach(x=>x.on=group&&anyMine?isMe(x.person):true);
   const paid=Math.round(+r.you_paid||0);
-  scanPick={items:its,total,paid:group&&anyMine&&paid>0?paid:0,mineSet:its.map(x=>x.on).join()};$("pick").hidden=false;$("pickbox").hidden=!group;$("pickt").hidden=group;
+  scanPick={items:its,total,group,paid:group&&anyMine&&paid>0?paid:0};$("pick").hidden=false;$("pickbox").hidden=!group;$("pickt").hidden=group;
   $("pickh").textContent=group?(anyMine?"Group order: your items are ticked":"Group order: tick the items that are yours"):"Tick the items that are yours";
   pickRender()}
 
