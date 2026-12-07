@@ -157,6 +157,8 @@ body.plan{overflow:hidden}
 .mhead h2{margin:0}
 .mhead span{font-size:14px;color:var(--mute)}
 .mhead b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dshow{margin:4px 0 18px}
+#wpanel .mhead h2{margin:0}
 .wgoal{margin:-2px 0 10px 48px;padding:8px 12px;border-radius:10px;background:var(--soft);min-width:0}.wgoal>div:first-child{font-size:13px;font-weight:600;min-width:0}.wgoal>div:first-child span{display:block}.wgoal small{display:block;color:var(--mute);font-weight:500;margin-top:2px;overflow-wrap:anywhere}.wgoal .gbar{margin-top:6px;height:6px}
 .wrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .wic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
@@ -576,6 +578,19 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </div>
 <div class="view" data-v="goals" hidden>
 <div class="wrap money">
+  <section class="panel" aria-label="Wallets" id="wpanel">
+    <div class="mhead"><h2>Wallets</h2></div>
+    <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button>Spendable</span><b id="wtot" style="font-size:22px">Rp 0</b></div>
+    <div id="wl"></div>
+    <button type="button" class="tog" id="mvt">Move money</button>
+    <form class="mini" id="mvf" hidden novalidate>
+      <div class="two"><select id="mvfrom" aria-label="From wallet"></select><select id="mvto" aria-label="To wallet"></select></div>
+      <input id="mvamt" inputmode="numeric" placeholder="Amount, e.g. 100.000" aria-label="Amount to move">
+      <input id="mvfee" inputmode="numeric" placeholder="Fee (optional), e.g. 1.000" aria-label="Transfer fee">
+      <div class="err" id="mverr" style="margin:0"></div>
+      <button class="go">Move</button>
+    </form>
+  </section>
   <section class="panel" aria-label="Savings goals">
     <div class="mhead"><h2>Savings goals</h2><span id="gtot"></span></div>
     <div id="gl"></div>
@@ -588,7 +603,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <button class="go">Add goal</button>
     </form>
   </section>
-  <section class="panel" aria-label="Debts">
+  <button type="button" class="tog dshow" id="dshow" hidden>+ Record a debt</button>
+  <section class="panel" aria-label="Debts" id="dsec">
     <div class="mhead"><h2>Debts</h2><span>Adjusts the wallet you paid from</span></div>
     <div class="dsum" id="dsum"></div>
     <div id="dl"></div>
@@ -753,18 +769,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <h3>Mengganti kode server</h3><p class="muted">Hanya kalau memang diminta. Di laptop: Apps Script → tempel kode → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Jangan pilih "New deployment", karena link-nya akan berubah.</p>
 </div>
   </div>
-  <div class="psec" data-sec="bal">
-    <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button>Spendable</span><b id="wtot" style="font-size:22px">Rp 0</b></div>
-    <div id="wl"></div>
-    <button type="button" class="tog" id="mvt">Move money</button>
-    <form class="mini" id="mvf" hidden novalidate>
-      <div class="two"><select id="mvfrom" aria-label="From wallet"></select><select id="mvto" aria-label="To wallet"></select></div>
-      <input id="mvamt" inputmode="numeric" placeholder="Amount, e.g. 100.000" aria-label="Amount to move">
-      <input id="mvfee" inputmode="numeric" placeholder="Fee (optional), e.g. 1.000" aria-label="Transfer fee">
-      <div class="err" id="mverr" style="margin:0"></div>
-      <button class="go">Move</button>
-    </form>
-    </div>
+  <div class="psec" data-sec="bal"></div>
   <div class="psec" data-sec="cut">
     <p class="hint" style="margin-top:10px">Your cut-off or payday. Each month runs from this day until the day before it next month.</p>
     <select id="cutsel" aria-label="Day the month starts"></select>
@@ -829,7 +834,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="qprev fpprev" id="fprev"></div>
   <form class="fpf" id="fpf" novalidate><button type="button" class="camb" id="fcam" aria-label="Scan a receipt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="fin" autocomplete="off" placeholder="Add expense or ask…" aria-label="Type an expense or a question" enterkeyhint="send"><button class="fpgo" id="fpgo" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
-<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-v="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-v="activity" aria-label="Activity"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Activity</span></button><button type="button" data-v="insights" aria-label="Insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button><button type="button" data-v="goals" aria-label="Goals"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Goals</span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-v="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-v="activity" aria-label="Activity"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Activity</span></button><button type="button" data-v="insights" aria-label="Insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button><button type="button" data-v="goals" aria-label="Wallets"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h4.5"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor"/></svg><span>Wallets</span></button></nav>
 <div class="scrim" id="scrim"></div>
 <div class="ptr" id="ptr" aria-hidden="true">Pull to sync</div>
 
@@ -1200,7 +1205,7 @@ function renderPlan(){
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
 const SECT={help:"Help & troubleshooting",bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
-function openSec(sec){if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
+function openSec(sec){if(sec==="bal"){try{if(!$("spage").hidden)closeSettings()}catch(e){}setView("goals");return}if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
 $("planb").onclick=e=>{e.stopPropagation();const m=$("pmenu");if(!m.hidden){closeMenu();return}
@@ -1323,7 +1328,7 @@ function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of 
     if(d.w===id)b-=sg*a;for(const p of pays){const pa=+p.a||0;tr+=pa;if((p.w||d.w)===id)b+=sg*pa}
     const rest=Math.min(+d.paid||0,a)-tr;if(rest>0&&d.w===id)b+=sg*rest}return b}
 var mvPending=null;
-function renderMoney(){if(mvPending&&showBal){const x=mvPending;mvPending=null;setTimeout(()=>editMove(x),0)}if(wDraft&&$("wsl").children.length)renderWset();
+function renderMoney(){if(gatePending&&showBal){const f=gatePending;gatePending=null;setTimeout(()=>{setView0("goals");if(typeof f==="function")f()},0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
@@ -1342,6 +1347,7 @@ function renderMoney(){if(mvPending&&showBal){const x=mvPending;mvPending=null;s
   const opts=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.sv?" (savings)":""}</option>`).join("");
   const f=$("mvfrom").value,t=$("mvto").value;$("mvfrom").innerHTML=opts;$("mvto").innerHTML=opts;$("mvfrom").value=f||wallets[1]?.id||wallets[0]?.id;$("mvto").value=t||wallets[2]?.id||wallets[0]?.id;
   // goals
+  {const openD=debts.some(d=>(+d.paid||0)<(+d.amt||0));$("dsec").hidden=!openD&&!dShow;$("dshow").hidden=!$("dsec").hidden}
   const ALLW={id:"*all",name:"all wallets"},gWal=g=>g.w==="*all"?ALLW:g.w&&wallets.find(w=>w.id===g.w),gSaved=g=>g.w==="*all"?Math.max(0,wallets.reduce((s,w)=>s+balOf(w.id),0)):gWal(g)?Math.max(0,balOf(g.w)):(+g.saved||0),gLock=g=>gWal(g)&&pinh&&!showBal;
   const gWs=new Set(),hasAll=goals.some(g=>g.w==="*all"),gs=hasAll?gSaved({w:"*all"})+goals.filter(g=>!gWal(g)).reduce((s,g)=>s+(+g.saved||0),0):goals.reduce((s,g)=>{if(gWal(g)){if(gWs.has(g.w))return s;gWs.add(g.w)}return s+gSaved(g)},0);$("gtot").innerHTML=goals.length?`Saved <b>${goals.some(gLock)?"Rp ••••••":rp(gs)}</b>`:"";
   const gOpts=g=>`<option value="">Add amounts myself</option><option value="*all"${g&&g.w==="*all"?" selected":""}>Balance of all wallets</option>`+wallets.slice().sort((a,b)=>(b.sv?1:0)-(a.sv?1:0)).map(w=>`<option value="${esc(w.id)}"${g&&g.w===w.id?" selected":""}>Balance of ${esc(w.name)}</option>`).join("");
@@ -1379,7 +1385,7 @@ tg("mvt","mvf","mvamt");tg("gnt","gnf","gname");tg("dnt","dnf","dwho");
 $("dnt").addEventListener("click",()=>{const v=$("dw").value;$("dw").innerHTML=`<option value="">No wallet (balance unchanged)</option>`+wallets.filter(w=>!w.sv).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");$("dw").value=v&&wallets.some(w=>w.id===v)?v:defW()});
 ["mvamt","mvfee","gtarget","damt"].forEach(id=>$(id).addEventListener("input",e=>fmtIn(e.target)));
 let mvEdit=null;
-function editMove(id){const i=items.find(x=>x.id===id);if(!i)return;openSec("bal");if(!showBal){if(!pinh){showBal=true;renderMoney()}else{mvPending=id;if(fpId())tryFp();else setLocked(true);return}}mvEdit=id;$("mvf").hidden=false;renderMoney();$("mvfrom").value=i.w;$("mvto").value=i.to;$("mvamt").value=(+i.amt).toLocaleString("id-ID");$("mvfee").value="";$("mvf").querySelector(".go").textContent="Update transfer";$("mverr").textContent="";setTimeout(()=>$("mvamt").focus(),200)}
+function editMove(id){const i=items.find(x=>x.id===id);if(!i)return;if(!showBal&&pinh){setView("goals",()=>editMove(id));return}if(!showBal){showBal=true;renderMoney()}setView0("goals");mvEdit=id;$("mvf").hidden=false;renderMoney();$("mvfrom").value=i.w;$("mvto").value=i.to;$("mvamt").value=(+i.amt).toLocaleString("id-ID");$("mvfee").value="";$("mvf").querySelector(".go").textContent="Update transfer";$("mverr").textContent="";setTimeout(()=>{$("mvf").scrollIntoView({block:"center"});$("mvamt").focus()},200)}
 function mvReset(){mvEdit=null;mvPending=null;const g=$("mvf").querySelector(".go");if(g)g.textContent="Move"}
 $("mvf").addEventListener("submit",async e=>{e.preventDefault();if(mvEdit){const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value,old=items.find(x=>x.id===mvEdit);if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}
   try{await api.set(mvEdit,{...(old||{}),amt:a,cat:"move",w:f,to:t,ts:old?.ts||Date.now(),date:old?.date||today()});const fee=digits($("mvfee").value)||0;if(fee)await api.add({amt:fee,cat:"tagihan",note:"Fee "+wName(f)+" → "+wName(t),date:old?.date||today(),w:f,ts:Date.now()});$("mvamt").value="";$("mvfee").value="";$("mvf").hidden=true;mvReset();showToast("Updated · "+rp(a)+" · "+wName(f)+" → "+wName(t))}catch(x){$("mverr").textContent="Couldn't save. Try again."}return}const a=digits($("mvamt").value),f=$("mvfrom").value,t=$("mvto").value;if(!a){$("mverr").textContent="Enter an amount.";return}if(f===t){$("mverr").textContent="Pick two different wallets.";return}if(!api)return;$("mverr").textContent="";const id="m"+uid2();const fee=digits($("mvfee").value)||0;try{await api.set(id,{amt:a,cat:"move",w:f,to:t,note:"",date:today(),ts:Date.now()});let fid=null;if(fee){fid="f"+uid2();await api.set(fid,{amt:fee,cat:"tagihan",note:"Fee "+wName(f)+" → "+wName(t),date:today(),w:f,ts:Date.now()+1})}$("mvamt").value="";$("mvfee").value="";if(!fee&&!/^cash/i.test(wName(f))&&!(wallets.find(w=>w.id===f)||{}).sv)setTimeout(()=>askFee(f,t),700);$("mvf").hidden=true;showToast(`Moved ${rp(a)} · ${wName(f)} → ${wName(t)}`+(fee?` + fee ${rp(fee)}`:""),()=>{api.del(id);if(fid)api.del(fid)})}catch(x){$("mverr").textContent="Couldn't save. Try again."}});
@@ -1533,7 +1539,8 @@ async function lkPress(k){if(!pinh)return;if(k==="b")lkEntry=lkEntry.slice(0,-1)
 $("lpad").querySelectorAll("button").forEach(b=>b.onclick=()=>lkPress(b.dataset.k));
 document.addEventListener("keydown",e=>{if($("lock").hidden)return;if(/^[0-9]$/.test(e.key))lkPress(e.key);else if(e.key==="Backspace")lkPress("b")});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(showBal){showBal=false;wfix=null;renderMoney()}if(!$("lock").hidden)setLocked(false)}});
-$("lkcancel").onclick=()=>setLocked(false);
+$("dshow").onclick=()=>{dShow=true;renderMoney();$("dsec").scrollIntoView({block:"start",behavior:"smooth"})};
+$("lkcancel").onclick=()=>{gatePending=null;setLocked(false)};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const fpId=()=>{try{return localStorage.getItem("pk_fp")||""}catch(e){return ""}};
 async function fpCheck(){await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:unb64(fpId())}],userVerification:"required",timeout:60000}})}
@@ -1553,7 +1560,12 @@ $("pinf").addEventListener("submit",async e=>{e.preventDefault();const a=$("pin1
 $("pinoff").onclick=async()=>{try{await api.prof({pinh:"",pins:""});pinh="";pins="";showToast("Balance PIN turned off");renderLockSec()}catch(x){showToast("Couldn't save. Try again.")}};
 
 // tabs
-function setView(v){document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
+var gatePending=null,dShow=false;
+function setView(v,after){if(v==="goals"&&pinh&&!showBal){gatePending=after||true;if(fpId())tryFp();else setLocked(true);return}
+  if(v!=="goals"&&pinh&&showBal&&curViewIs("goals")){showBal=false;try{renderMoney()}catch(e){}}
+  setView0(v);if(typeof after==="function")setTimeout(after,0)}
+const curViewIs=v=>{const x=document.querySelector('.view[data-v="'+v+'"]');return !!x&&!x.hidden};
+function setView0(v){document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 setView("home");
 
