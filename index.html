@@ -647,6 +647,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="sgrp"><h4>Appearance</h4><div class="card">
       <div class="srow"><span>Language</span><span class="seg" id="seglang" data-noi18n><button type="button" data-l="en">English</button><button type="button" data-l="id">Indonesia</button></span></div>
       <div class="srow"><span>Theme</span><span class="seg" id="segtheme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
+      <div class="srow"><span>Home shows</span><span class="seg" id="seghome"><button type="button" data-h="spend">Spending</button><button type="button" data-h="left">Left from salary</button></span></div>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
       <button type="button" class="srow" data-open="bal"><span>Balances<small>See and fix wallet balances</small></span><span class="v"></span></button>
@@ -894,16 +895,17 @@ function render(){
   const dayAt=d=>new Date(P.sd.getFullYear(),P.sd.getMonth(),P.sd.getDate()+d);
   $("mlabel").textContent=PL;$("cutb").textContent="Cut-off: "+ord(cut);
   const allP=items.filter(i=>!i.skipped&&typeof i.date==="string"&&i.date>=P.s&&i.date<P.e),month=allP.filter(i=>isEx(i)),income=allP.filter(isInc).reduce((s,i)=>s+(+i.amt||0),0);
-  const cbSum=CATS.reduce((s,c)=>s+(+cb[c.k]||0),0),bud=budget||cbSum,byInc=false;
+  const homeLeft=(()=>{try{return localStorage.getItem("pk_home")==="left"}catch(e){return false}})();
+  const cbSum=CATS.reduce((s,c)=>s+(+cb[c.k]||0),0),byInc=homeLeft&&!budget&&!cbSum&&income>0,bud=budget||cbSum||(byInc?income:0);
   const spent=month.reduce((s,i)=>s+(+i.amt||0),0);
   const byCat=CATS.map(c=>{const a=month.filter(i=>(CAT[i.cat]?i.cat:"lain")===c.k);return {...c,t:a.reduce((s,i)=>s+(+i.amt||0),0)}}).filter(c=>c.t>0||+cb[c.k]>0).sort((a,b)=>b.t-a.t||(+cb[b.k]||0)-(+cb[a.k]||0));
   drawRing(byCat.filter(c=>c.t>0),spent,bud);
   const left=bud-spent,big=$("big"),avg0=spent/Math.max(tDay,1);
   if(bud>0){
-    $("biglbl").textContent=byInc?(left>=0?"Left from income":"Over your income"):(left>=0?"Left to spend":"Over budget");big.textContent=rp(Math.abs(left));big.classList.toggle("over",left<0);
-    $("of").textContent=byInc?`${rp(spent)} spent of ${rp(income)} in`:`${rp(spent)} of ${rp(bud)} spent`+(income?` · ${rp(income)} in`:"");$("editb").textContent=budget?"Edit budget":byInc?"Add a budget (optional)":"Set total budget";
+    $("biglbl").textContent=byInc?(left>=0?"Left from salary":"Over your salary"):(left>=0?"Left to spend":"Over budget");big.textContent=rp(Math.abs(left));big.classList.toggle("over",left<0);
+    $("of").textContent=byInc?`${rp(spent)} spent of ${rp(income)} salary`:`${rp(spent)} of ${rp(bud)} spent`+(income?` · ${rp(income)} in`:"");$("editb").textContent=budget?"Edit budget":byInc?"Add a budget (optional)":"Set total budget";
     const dl=dim-tDay+1;const p=$("pace");p.hidden=false;p.classList.toggle("bad",left<0);
-    p.innerHTML=!isNow?`${Math.round(spent/bud*100)}% of ${byInc?"your income":"the budget"} used this month.`:left>=0?`You can spend <strong>${rp(left/dl)}</strong> a day for the next ${dl} day${dl>1?"s":""}.`:`You're <strong>${rp(-left)}</strong> over. Time to slow down.`;
+    p.innerHTML=!isNow?`${Math.round(spent/bud*100)}% of ${byInc?"your salary":"the budget"} used this month.`:left>=0?`You can spend <strong>${rp(left/dl)}</strong> a day for the next ${dl} day${dl>1?"s":""}.`:`You're <strong>${rp(-left)}</strong> over. Time to slow down.`;
   }else{
     $("biglbl").textContent="This month's spending";big.textContent=rp(spent);big.classList.remove("over");const PP=period(vm?vy:vy-1,vm?vm-1:11),pAll=items.filter(i=>!i.skipped&&isEx(i)&&String(i.date)>=PP.s&&String(i.date)<PP.e),pName=cut===1?MON[PP.sd.getMonth()]:"last period",pCut=ymd(new Date(PP.sd.getFullYear(),PP.sd.getMonth(),PP.sd.getDate()+tDay));
     const pTot=pAll.reduce((s,i)=>s+(+i.amt||0),0),pSame=pAll.filter(i=>String(i.date)<pCut).reduce((s,i)=>s+(+i.amt||0),0);
@@ -1589,9 +1591,10 @@ $("bookchip").onclick=()=>openSec("books");
 function renderSettings(){const nb=CATS.filter(c=>+cb[c.k]).length;
   $("sv_books").textContent=CB?CB.name:"This phone";$("sv_w").textContent=wallets.length;$("sv_def").textContent=wName(defW());$("sv_cut").textContent=ord(cut);$("sv_bud").textContent=budget?rp(budget):"Off";$("sv_cb").textContent=nb?nb+" set":"Off";$("sv_r").textContent=recur.length||"None";$("sv_l").textContent=pinh?"On":"Off";$("sv_ai").textContent=hasAI?"Set":"Not set";$("sv_sv").textContent=CFG?(Q.length?Q.length+" waiting":"Synced"):"On this phone";if(document.activeElement!==$("myname"))$("myname").value=myNameRaw();nmStatus()}
 function openSettings(){renderSettings();$("spage").hidden=false;$("spage").scrollTop=0}
-function renderSeg(){document.querySelectorAll("#seglang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(window.PK_LANG||"en")));document.querySelectorAll("#segtheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(window.PK_THEME||"auto")))}
+function renderSeg(){let hm="spend";try{hm=localStorage.getItem("pk_home")||"spend"}catch(e){}document.querySelectorAll("#seghome button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===hm));document.querySelectorAll("#seglang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(window.PK_LANG||"en")));document.querySelectorAll("#segtheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(window.PK_THEME||"auto")))}
 document.querySelectorAll("#seglang button").forEach(b=>b.onclick=()=>{if(b.dataset.l!==(window.PK_LANG||"en")&&window.pkSetLang){try{sessionStorage.setItem("pk_reopen","settings")}catch(e){}pkSetLang(b.dataset.l)}});
 document.querySelectorAll("#segtheme button").forEach(b=>b.onclick=()=>{window.pkSetTheme&&pkSetTheme(b.dataset.t);renderSeg()});
+document.querySelectorAll("#seghome button").forEach(b=>b.onclick=()=>{try{localStorage.setItem("pk_home",b.dataset.h)}catch(e){}renderSeg();render()});
 renderSeg();
 try{if(sessionStorage.getItem("pk_reopen")){sessionStorage.removeItem("pk_reopen");setTimeout(openSettings,700)}}catch(e){}
 function closeSettings(){$("spage").hidden=true}
