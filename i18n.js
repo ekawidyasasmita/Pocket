@@ -178,6 +178,7 @@ var D={
 };
 
 var P=[
+[/^(.+) · by (.+)$/,function(m,a,b){return a+" · dibayar "+b}],
 [/^From (.+)$/,"Dari $1"],
 [/^(Rp [\d.]+) spent of (Rp [\d.]+) salary$/,"$1 terpakai dari gaji $2"],
 [/^(\d+)% of your salary used this month\.$/,"$1% gaji terpakai bulan ini."],
