@@ -174,6 +174,11 @@ var D={
 };
 
 var P=[
+[/^Debt · not spending( · .+)?$/,"Utang · bukan pengeluaran$1"],
+[/^(.+) paid you back$/,"$1 sudah bayar ke kamu"],
+[/^You paid (.+) back$/,"Kamu sudah bayar ke $1"],
+[/^(.+) owes you( · .+)?$/,"$1 utang ke kamu$2"],
+[/^You owe (.+?)( · .+)?$/,"Kamu utang ke $1$2"],
 [/^(paid in full · )?debt · not counted as spending( · .+)?$/,function(m,f,w){return (f?"lunas · ":"")+"utang · tidak dihitung pengeluaran"+(w||"")}],
 [/^Paid first \((.+) owes me\)$/,"Aku bayarin dulu ($1 utang ke aku)"],
 [/^Saved, but couldn't record who owes you\. Add it in Debts\.$/,"Tersimpan, tapi utangnya gagal dicatat. Tambahkan di Utang piutang."],
