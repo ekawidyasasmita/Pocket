@@ -638,6 +638,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="spbody">
     <div class="sgrp"><h4>Account</h4><div class="card">
       <label class="srow"><span>Your name<small>Used to find your items in group orders. Add nicknames too, separated by commas.</small></span><input id="myname" maxlength="200" placeholder="e.g. Eka, Eka W S, Aling" autocomplete="off"></label>
+      <button type="button" class="sbtn" id="mynames" style="margin:-4px 0 10px auto;display:block">Save name</button>
       <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
     </div></div>
     <div class="sgrp"><h4>Appearance</h4><div class="card">
@@ -1569,7 +1570,9 @@ renderSeg();
 try{if(sessionStorage.getItem("pk_reopen")){sessionStorage.removeItem("pk_reopen");setTimeout(openSettings,700)}}catch(e){}
 function closeSettings(){$("spage").hidden=true}
 $("spback").onclick=closeSettings;
-$("myname").addEventListener("change",()=>{try{localStorage.setItem("pk_name",$("myname").value.trim())}catch(e){}showToast("Name saved");render()});
+const saveName=()=>{const v=$("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ");if(v===myNameRaw())return;try{localStorage.setItem("pk_name",v)}catch(e){}$("myname").value=v;showToast(v?"Name saved":"Name cleared");render()};
+$("myname").addEventListener("change",saveName);$("mynames").onclick=()=>{if($("myname").value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).join(", ")===myNameRaw())showToast("Name saved");else saveName()};
+$("myname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("myname").blur()}});
 document.querySelectorAll("#spage [data-open]").forEach(b=>b.onclick=()=>{const k=b.dataset.open;
   if(k==="budget"){closeSettings();setView("home");$("editb").click();return}
   if(k==="export"){$("xport").click();return}
