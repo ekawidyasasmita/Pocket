@@ -462,7 +462,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .pk input{width:20px;height:20px;margin:0}.pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pk small{display:block;color:var(--mute);font-size:12px}.pk b{font-size:14px}
 .pk:has(input:not(:checked)){opacity:.55}
-.help h4{margin:14px 0 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.help .csi{margin-top:0}.cs{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.cs code{font-family:inherit;font-weight:600;font-size:15px;line-height:1.35;color:var(--ink);background:none;padding:0}.cs span{font-size:14px;color:var(--mute);line-height:1.45}.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
+.help h4{margin:14px 0 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.help .csi{margin-top:0}.cs{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.cs code{font-family:inherit;font-weight:600;font-size:15px;line-height:1.35;color:var(--ink);background:none;padding:0}.cs span{font-size:14px;color:var(--mute);line-height:1.45}.pkq{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pkq button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px;text-align:left}.pkq button[aria-pressed=true]{background:var(--hero);color:#fff;border-color:var(--hero)}
+.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
 .tx.dbt{cursor:pointer}.pkl{color:var(--ink);font-weight:600}.pkw{display:grid;gap:4px}.pkm{width:auto;min-height:34px;padding:2px 8px;font-size:13px;margin-left:34px}
 .opt{font-weight:500;color:var(--mute);font-size:12px}
 .tx .det{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -614,7 +615,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="field"><label for="amt">Amount</label><div class="amtbox"><b>Rp</b><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
       <div class="field"><span>Category</span><div class="cats" id="cats"></div></div>
       <div class="field"><label for="note">Note</label><input id="note" maxlength="80" placeholder="e.g. Lunch at the canteen"></div>
-      <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div id="picklist"></div><p class="picks" id="picks"></p><p class="picks pkl" id="pickl" hidden></p></div></div>
+      <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div class="pkq" id="pkq" hidden><button type="button" data-q="me">Only mine</button><button type="button" data-q="treat">I paid for everyone (my treat)</button><button type="button" data-q="first">I paid for everyone first (they owe me)</button></div><div id="picklist"></div><p class="picks" id="picks"></p><p class="picks pkl" id="pickl" hidden></p></div></div>
       <div class="field"><label for="det">Items bought <small class="opt">optional</small></label><textarea id="det" rows="3" maxlength="1500" placeholder="One item per line, e.g. Milk 2x 18.500"></textarea><button type="button" class="ghost splitb" id="splitb" hidden>Split into separate categories</button><a class="phlink" id="phlink" hidden target="_blank" rel="noopener">📷 View receipt photo</a></div>
       <div class="row2f"><div class="field"><label for="date">Date</label><input id="date" type="date"></div><div class="field"><label for="wsel">Wallet</label><select id="wsel"></select></div></div>
       <div class="err" id="err"></div>
@@ -1730,7 +1731,9 @@ function sharesSetup(r){const sh=(Array.isArray(r.shares)?r.shares:[]).map(x=>({
 let scanPick=null;
 const pkOwner=(P,x)=>P.shares?x.name:(x.person||"");
 const pkClean=n=>cap(String(n||"").replace(/\s*\([^)]*\)\s*$/,"").trim()).slice(0,30);
+function pickMode(P){const oth=P.items.filter(x=>!isMe(pkOwner(P,x)));if(!oth.length)return "";if(oth.every(x=>!x.on))return "me";if(oth.every(x=>x.on&&x.lent))return "first";if(oth.every(x=>x.on&&!x.lent))return "treat";return ""}
 function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
+  const hasMe=P.items.some(x=>isMe(pkOwner(P,x)));$("pkq").hidden=!(P.group&&hasMe);const md=pickMode(P);$("pkq").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.q===md));
   $("picklist").innerHTML=P.items.map((x,k)=>{const o=pkOwner(P,x),other=P.group&&o&&!isMe(o);return `<div class="pkw"><label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>${other&&x.on?`<select class="pkm" data-m="${k}" aria-label="How you paid for ${esc(o)}"><option value="t">I treat (my spending)</option><option value="l"${x.lent?" selected":""}>Paid first (${esc(pkClean(o))} owes me)</option></select>`:""}</div>`}).join("");
   $("picklist").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{const x=P.items[+c.dataset.k];x.on=c.checked;if(!c.checked)x.lent=false;pickRender()});
   $("picklist").querySelectorAll("select[data-m]").forEach(sl=>sl.onchange=()=>{const x=P.items[+sl.dataset.m],o=pkOwner(P,x);P.items.forEach(y=>{if(y.on&&pkOwner(P,y)===o)y.lent=sl.value==="l"});pickRender()});
@@ -1752,6 +1755,7 @@ function pickApply(){const P=scanPick;if(!P)return;const c=pickCost(P);
     $("picks").textContent=cntI.length?`Your items ${rp(mine)}${extra?(extra>0?" + your share of fees ":" − your share of discounts ")+rp(Math.abs(extra)):""} = ${rp(amt)}`:"Tick at least one item."}
   $("pickl").textContent=P.lentList.map(l=>`${l.who} owes you ${rp(l.amt)}`).join(" · ");$("pickl").hidden=!P.lentList.length;
   splitShow()}
+$("pkq").querySelectorAll("button").forEach(b=>b.onclick=()=>{const P=scanPick;if(!P)return;const q=b.dataset.q;P.items.forEach(x=>{if(isMe(pkOwner(P,x))){x.on=true;x.lent=false}else{x.on=q!=="me";x.lent=q==="first"}});pickRender()});
 $("pickt").onclick=()=>{$("pickbox").hidden=!$("pickbox").hidden;$("pickt").hidden=!$("pickbox").hidden};
 function pickSetup(r,total){if(sharesSetup(r))return;const its=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,60),qty:+(x&&x.qty)||1,price:Math.round(+(x&&x.price)||0),person:String(x&&x.person||"").trim().slice(0,30)})).filter(x=>x.name&&x.price>0);
   if(its.length<2){scanPick=null;$("pick").hidden=true;return}
