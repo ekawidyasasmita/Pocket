@@ -693,10 +693,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="cs"><code>nasi kemarin jadi 5k</code><span>Changes yesterday's "nasi" to Rp5.000.</span></div>
 <div class="cs"><code>hapus nasi kemarin</code><span>Deletes yesterday's "nasi".</span></div>
 <h4>Paying for friends</h4>
-<div class="cs"><code>i pay first for jeslyn es jeruk 10k</code><span>You paid first. Jeslyn owes you Rp10.000. Not your spending.</span></div>
-<div class="cs"><code>i pay for jeslyn es jeruk 10k</code><span>You treated Jeslyn. Counts as your spending.</span></div>
-<div class="cs"><code>jeslyn bayar</code><span>Jeslyn paid back everything she owes you.</span></div>
-<div class="cs"><code>jeslyn bayar 5k</code><span>Jeslyn paid back Rp5.000. The rest is still owed.</span></div>
+<div class="cs"><code>i pay first for marvin es jeruk 10k</code><span>You paid first. Marvin owes you Rp10.000. Not your spending.</span></div>
+<div class="cs"><code>i pay for marvin es jeruk 10k</code><span>You treated Marvin. Counts as your spending.</span></div>
+<div class="cs"><code>marvin bayar</code><span>Marvin paid back everything she owes you.</span></div>
+<div class="cs"><code>marvin bayar 5k</code><span>Marvin paid back Rp5.000. The rest is still owed.</span></div>
 <div class="cs"><code>pinjam ke budi 100k</code><span>You borrowed Rp100.000 from Budi.</span></div>
 <div class="cs"><code>bayar budi</code><span>You paid Budi back in full.</span></div>
 <h3>Group orders (GoFood, GrabFood, ShopeeFood)</h3><p>Scan the screenshot. Your name (or "You") is ticked and fees and discounts are already split. Tick a friend too, then choose <b>I treat</b> (added to your spending) or <b>Paid first</b> (they owe you, from the same wallet).</p>
@@ -727,10 +727,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="cs"><code>nasi kemarin jadi 5k</code><span>Mengubah catatan "nasi" kemarin jadi Rp5.000.</span></div>
 <div class="cs"><code>hapus nasi kemarin</code><span>Menghapus catatan "nasi" kemarin.</span></div>
 <h4>Bayarin teman</h4>
-<div class="cs"><code>i pay first for jeslyn es jeruk 10k</code><span>Kamu bayarin dulu. Jeslyn utang Rp10.000 ke kamu. Tidak dihitung pengeluaranmu.</span></div>
-<div class="cs"><code>i pay for jeslyn es jeruk 10k</code><span>Kamu traktir Jeslyn. Dihitung pengeluaranmu.</span></div>
-<div class="cs"><code>jeslyn bayar</code><span>Jeslyn melunasi semua utangnya ke kamu.</span></div>
-<div class="cs"><code>jeslyn bayar 5k</code><span>Jeslyn mencicil Rp5.000. Sisanya masih tercatat.</span></div>
+<div class="cs"><code>i pay first for marvin es jeruk 10k</code><span>Kamu bayarin dulu. Marvin utang Rp10.000 ke kamu. Tidak dihitung pengeluaranmu.</span></div>
+<div class="cs"><code>i pay for marvin es jeruk 10k</code><span>Kamu traktir Marvin. Dihitung pengeluaranmu.</span></div>
+<div class="cs"><code>marvin bayar</code><span>Marvin melunasi semua utangnya ke kamu.</span></div>
+<div class="cs"><code>marvin bayar 5k</code><span>Marvin mencicil Rp5.000. Sisanya masih tercatat.</span></div>
 <div class="cs"><code>pinjam ke budi 100k</code><span>Kamu pinjam Rp100.000 dari Budi.</span></div>
 <div class="cs"><code>bayar budi</code><span>Kamu melunasi utangmu ke Budi.</span></div>
 <h3>Pesanan grup (GoFood, GrabFood, ShopeeFood)</h3><p>Scan screenshot-nya. Namamu (atau "You") otomatis dicentang, ongkir dan diskon sudah dibagi. Centang teman juga, lalu pilih <b>Aku traktir</b> (masuk pengeluaranmu) atau <b>Aku bayarin dulu</b> (dia utang ke kamu, dari dompet yang sama).</p>
@@ -1022,8 +1022,8 @@ function parseDebt(raw){
   if(a.err)return {debt:1,err:1,raw,kind,who:cap(who)};
   return {debt:1,kind,who:cap(who),amt:a.amt,raw,line:raw.trim().toLowerCase(),...(kind==="lent"||kind==="borrowed"?{w:a.w}:payW(raw))};
 }
-// "i pay first for jeslyn es jeruk 10k" / "aku bayar dulu jeslyn …" → Jeslyn owes you
-// "i pay for jeslyn es jeruk 10k" / "aku bayarin jeslyn …" → your own spending (a treat)
+// "i pay first for marvin es jeruk 10k" / "aku bayar dulu marvin …" → Marvin owes you
+// "i pay for marvin es jeruk 10k" / "aku bayarin marvin …" → your own spending (a treat)
 const PAY_ME="^(?:i\\s+|aku\\s+|saya\\s+|gue\\s+|gw\\s+)",PAY_NM="([a-z][\\w.-]*)",PAY_STOP=/^(first|for|dulu|dlu|duluan|dl|untuk|utk|buat|ke|to|the|my)$/;
 function payFirst(t){const R=x=>t.match(new RegExp(x));let m;
   if((m=R(PAY_ME+"?(?:pay|paid)\\s+first\\s+(?:for\\s+|to\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin)\\s+(?:dulu|dlu|duluan|dl)\\s+(?:untuk\\s+|utk\\s+|buat\\s+|ke\\s+)?"+PAY_NM))||(m=R(PAY_ME+"?(?:bayar(?:in)?|bayarin|talangin|nalangin)\\s+"+PAY_NM+"\\s+(?:dulu|dlu|duluan|dl)\\b"))||(m=R(PAY_ME+"?(?:talangin|nalangin)\\s+"+PAY_NM)))return PAY_STOP.test(m[1])?null:m;return null}
