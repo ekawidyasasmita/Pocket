@@ -160,6 +160,7 @@ body.plan{overflow:hidden}
 .wtgt{border:0;background:none;padding:0;color:var(--acc,#3b6fd8);font:inherit;font-weight:600;cursor:pointer}
 .dshow{margin:4px 0 18px}
 #wpanel .mhead h2{margin:0}
+.wtl{display:flex;flex-direction:column;line-height:1.25}.wtl span{font-size:13px;color:var(--mute)}.wtl b{font-size:22px}.wtr{text-align:right}.wtr b{font-size:17px}
 .wgoal[role=button]{cursor:pointer}.gdelf{color:var(--hot)!important;margin-top:4px}
 .wgoal{margin:-2px 0 10px 48px;padding:8px 12px;border-radius:10px;background:var(--soft);min-width:0}.wgoal>div:first-child{font-size:13px;font-weight:600;min-width:0}.wgoal>div:first-child span{display:block}.wgoal small{display:block;color:var(--mute);font-weight:500;margin-top:2px;overflow-wrap:anywhere}.wgoal .gbar{margin-top:6px;height:6px}
 .wrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
@@ -582,7 +583,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="wrap money">
   <section class="panel" aria-label="Wallets" id="wpanel">
     <div class="mhead"><h2>Wallets</h2></div>
-    <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button>Spendable</span><b id="wtot" style="font-size:22px">Rp 0</b></div>
+    <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button><span class="wtl"><span>Total balance</span><b id="wall">Rp 0</b></span></span><span class="wtl wtr"><span>Spendable</span><b id="wtot">Rp 0</b></span></div>
     <div id="wl"></div>
     <button type="button" class="tog" id="mvt">Move money</button>
     <form class="mini" id="mvf" hidden novalidate>
@@ -1331,7 +1332,7 @@ function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of 
     if(d.w===id)b-=sg*a;for(const p of pays){const pa=+p.a||0;tr+=pa;if((p.w||d.w)===id)b+=sg*pa}
     const rest=Math.min(+d.paid||0,a)-tr;if(rest>0&&d.w===id)b+=sg*rest}return b}
 var mvPending=null;
-function renderMoney(){if(gatePending&&showBal){const f=gatePending;gatePending=null;setTimeout(()=>{setView0("goals");if(typeof f==="function")f()},0)}if(wDraft&&$("wsl").children.length)renderWset();
+function renderMoney(){if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
@@ -1348,7 +1349,7 @@ function renderMoney(){if(gatePending&&showBal){const f=gatePending;gatePending=
     $("wfixf").onsubmit=async e=>{e.preventDefault();if($("wfa").value.trim()===""){$("wfa").focus();return}const a=digits($("wfa").value),d=a-balOf(wfix);if(!d){wfix=null;renderMoney();showToast("Already matches");return}
       const id="a"+uid2(),wid=wfix,o={amt:Math.abs(d),cat:d<0?$("wfc").value:"income",note:d<0?"Unrecorded spending":"Unrecorded money in",date:today(),w:wid,adj:1,ts:Date.now()};
       try{await api.set(id,o);wfix=null;wfixVal="";showToast(`${wName(wid)} now matches · ${rp(a)}`,()=>api.del(id))}catch(x){showToast("Couldn't save. Try again.")}}}
-  $("wtot").textContent=mask(tot);$("eyeb").innerHTML=showBal?EYE_ON:EYE_OFF;$("eyeb").setAttribute("aria-label",showBal?"Hide balances":"Show balances");$("eyeb").setAttribute("aria-pressed",String(showBal));if(!showBal){$("mvf").hidden=true}
+  $("wtot").textContent=mask(tot);$("wall").textContent=mask(tot+svt);$("eyeb").innerHTML=showBal?EYE_ON:EYE_OFF;$("eyeb").setAttribute("aria-label",showBal?"Hide balances":"Show balances");$("eyeb").setAttribute("aria-pressed",String(showBal));if(!showBal){$("mvf").hidden=true}
   const opts=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.sv?" (savings)":""}</option>`).join("");
   const f=$("mvfrom").value,t=$("mvto").value;$("mvfrom").innerHTML=opts;$("mvto").innerHTML=opts;$("mvfrom").value=f||wallets[1]?.id||wallets[0]?.id;$("mvto").value=t||wallets[2]?.id||wallets[0]?.id;
   // goals
@@ -1360,7 +1361,7 @@ function renderMoney(){if(gatePending&&showBal){const f=gatePending;gatePending=
   $("gl").innerHTML=goals.length?goals.map(g=>{const sv=gSaved(g),tg=+g.target||0,lk=gLock(g),pc=lk?0:tg?Math.min(sv/tg,1)*100:0,W=gWal(g);return `<div class="grow"><div class="gt"><span>${esc(g.name)}</span><small>${lk?`Rp •••••• of ${rp(tg)}`:`${rp(sv)} of ${rp(tg)} · ${Math.round(pc)}%`}</small></div><div class="gbar${lk?" glk":""}"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>${W?`<div class="gw">${lk?`<button type="button" class="gshow" data-gshow="1">🔒 Balance hidden · tap to show</button>`:"Follows the balance of "+esc(W.name)}</div>`:""}<div class="gadd">${W?"":`<input inputmode="numeric" placeholder="${pc>=100?"Goal reached":"Add, e.g. 200.000"}" data-gin="${esc(g.id)}" aria-label="Amount to add to ${esc(g.name)}"><button type="button" class="sbtn" data-gadd="${esc(g.id)}">Add</button>`}<select class="gsel" data-gw="${esc(g.id)}" aria-label="How to track ${esc(g.name)}">${gOpts(g)}</select><button type="button" class="lnk" data-gedit="${esc(g.id)}">Edit</button><button type="button" class="lnk" data-gdel="${esc(g.id)}">Remove</button></div></div>`}).join(""):`<div class="mt">No goals yet. Give your savings a name and a target.</div>`;
   $("gl").querySelectorAll("[data-gin]").forEach(el=>el.oninput=()=>fmtIn(el));
   $("gl").querySelectorAll("[data-gadd]").forEach(b=>b.onclick=async()=>{const id=b.dataset.gadd,inp=$("gl").querySelector(`[data-gin="${CSS.escape(id)}"]`),v=digits(inp.value);if(!v){inp.focus();return}const prev=goals;try{await api.prof({goals:goals.map(g=>g.id===id?{...g,saved:(+g.saved||0)+v}:g)});showToast("Added "+rp(v),()=>api.prof({goals:prev}))}catch(e){showToast("Couldn't save. Try again.")}});
-  $("gl").querySelectorAll("[data-gshow]").forEach(b=>b.onclick=()=>{if(showBal)return;if(fpId())tryFp();else setLocked(true)});
+  $("gl").querySelectorAll("[data-gshow]").forEach(b=>b.onclick=()=>{if(showBal)return;if(wAuth){showBal=true;renderMoney();return}if(fpId())tryFp();else setLocked(true)});
   $("gl").querySelectorAll("[data-gw]").forEach(sl=>sl.onchange=async()=>{const prev=goals,id=sl.dataset.gw,v=sl.value;try{await api.prof({goals:goals.map(g=>{if(g.id!==id)return g;const n={...g};if(v)n.w=v;else{delete n.w;if(g.w)n.saved=gSaved(g)}return n})});showToast(v?"Now follows "+(v==="*all"?"all wallets":wName(v)):"Tracking by hand",()=>api.prof({goals:prev}))}catch(e){showToast("Couldn't save. Try again.")}});
   $("gl").querySelectorAll("[data-gedit]").forEach(b=>b.onclick=()=>goalEdit(b.dataset.gedit));
   $("gl").querySelectorAll("[data-gdel]").forEach(b=>b.onclick=async()=>{const prev=goals,g=goals.find(x=>x.id===b.dataset.gdel);try{await api.prof({goals:goals.filter(x=>x!==g)});showToast("Removed "+(g?.name||"goal"),()=>api.prof({goals:prev}))}catch(e){showToast("Couldn't remove. Try again.")}});
@@ -1549,7 +1550,7 @@ async function lkPress(k){if(!pinh)return;if(k==="b")lkEntry=lkEntry.slice(0,-1)
   if(lkEntry.length===6){const tryPin=lkEntry;const h=await hashPin(tryPin,pins);if(h===pinh){setLocked(false);showBal=true;renderMoney()}else{lkEntry="";$("ldots").classList.remove("shake");void $("ldots").offsetWidth;$("ldots").classList.add("shake");$("lmsg").className="bad";$("lmsg").textContent="Wrong PIN. Try again.";setTimeout(drawDots,350)}}}
 $("lpad").querySelectorAll("button").forEach(b=>b.onclick=()=>lkPress(b.dataset.k));
 document.addEventListener("keydown",e=>{if($("lock").hidden)return;if(/^[0-9]$/.test(e.key))lkPress(e.key);else if(e.key==="Backspace")lkPress("b")});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(showBal){showBal=false;wfix=null;renderMoney()}if(!$("lock").hidden)setLocked(false)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){try{wAuth=false}catch(e){}if(showBal){showBal=false;wfix=null;renderMoney()}if(!$("lock").hidden)setLocked(false)}});
 $("dshow").onclick=()=>{dShow=true;renderMoney();$("dsec").scrollIntoView({block:"start",behavior:"smooth"})};
 $("lkcancel").onclick=()=>{gatePending=null;setLocked(false)};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1558,7 +1559,7 @@ async function fpCheck(){await navigator.credentials.get({publicKey:{challenge:c
 async function fpRegister(){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Pocket"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"pocket",displayName:"Pocket"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});try{localStorage.setItem("pk_fp",b64(c.rawId))}catch(e){}}
 const revealBal=()=>{setLocked(false);showBal=true;renderMoney()};
 async function tryFp(){try{await fpCheck();revealBal()}catch(e){if(!$("lock").hidden){$("lmsg").textContent="Fingerprint didn't work. Enter your PIN."}else setLocked(true)}}
-$("eyeb").onclick=()=>{if(showBal){showBal=false;wfix=null;renderMoney();return}if(!pinh){showBal=true;renderMoney();return}if(fpId())tryFp();else setLocked(true)};
+$("eyeb").onclick=()=>{if(showBal){showBal=false;wfix=null;renderMoney();return}if(!pinh||(wAuth&&curViewIs("goals"))){showBal=true;renderMoney();return}if(fpId())tryFp();else setLocked(true)};
 $("lkfp").onclick=tryFp;
 setTimeout(()=>{if(!lkReady){$("lmsg").textContent="Still opening… check your connection."}},10000);
 $("pm_lock").onclick=()=>{try{sessionStorage.removeItem(UKEY)}catch(e){}setLocked(true)};
@@ -1571,9 +1572,9 @@ $("pinf").addEventListener("submit",async e=>{e.preventDefault();const a=$("pin1
 $("pinoff").onclick=async()=>{try{await api.prof({pinh:"",pins:""});pinh="";pins="";showToast("Balance PIN turned off");renderLockSec()}catch(x){showToast("Couldn't save. Try again.")}};
 
 // tabs
-var gatePending=null,dShow=false;
-function setView(v,after){if(v==="goals"&&pinh&&!showBal){gatePending=after||true;if(fpId())tryFp();else setLocked(true);return}
-  if(v!=="goals"&&pinh&&showBal&&curViewIs("goals")){showBal=false;try{renderMoney()}catch(e){}}
+var gatePending=null,dShow=false,wAuth=false;
+function setView(v,after){if(v==="goals"&&pinh&&!showBal&&!wAuth){gatePending=after||true;if(fpId())tryFp();else setLocked(true);return}
+  if(v!=="goals"&&curViewIs("goals")){wAuth=false;if(showBal){showBal=false;wfix=null;try{renderMoney()}catch(e){}}}
   setView0(v);if(typeof after==="function")setTimeout(after,0)}
 const curViewIs=v=>{const x=document.querySelector('.view[data-v="'+v+'"]');return !!x&&!x.hidden};
 function setView0(v){document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
