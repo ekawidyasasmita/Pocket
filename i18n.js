@@ -57,7 +57,7 @@ var D={
 "New debt":"Catat utang","I lent money":"Aku meminjamkan","I borrowed":"Aku meminjam","Save debt":"Simpan",
 "Or just type in the bar:":"Atau langsung ketik di kolom input:",
 "owes you":"utang ke kamu","paid you back":"sudah bayar ke kamu","You paid":"Kamu bayar",
-"debt · not counted as spending":"utang · tidak dihitung pengeluaran",
+"debt · not counted as spending":"utang · tidak dihitung pengeluaran","paid in full · debt · not counted as spending":"lunas · utang · tidak dihitung pengeluaran",
 "savings · not counted as spending":"tabungan · tidak dihitung pengeluaran",
 "Add expense":"Tambah pengeluaran","Quick type":"Ketik cepat","Detailed":"Detail",
 "Type what and how much; the category fills itself. Add several at once with commas:":"Ketik apa dan berapa, kategorinya terisi sendiri. Bisa sekaligus banyak, pisahkan dengan koma:",
@@ -174,6 +174,7 @@ var D={
 };
 
 var P=[
+[/^(paid in full · )?debt · not counted as spending( · .+)?$/,function(m,f,w){return (f?"lunas · ":"")+"utang · tidak dihitung pengeluaran"+(w||"")}],
 [/^Paid first \((.+) owes me\)$/,"Aku bayarin dulu ($1 utang ke aku)"],
 [/^Saved, but couldn't record who owes you\. Add it in Debts\.$/,"Tersimpan, tapi utangnya gagal dicatat. Tambahkan di Utang piutang."],
 [/^Your share (Rp [\d.]+) \(fees and discounts already split\)$/,"Bagianmu $1 (ongkir dan diskon sudah dibagi)"],
