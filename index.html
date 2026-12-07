@@ -1736,7 +1736,7 @@ function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
   const hasMe=P.items.some(x=>isMe(pkOwner(P,x)));$("pkq").hidden=!(P.group&&hasMe);const md=pickMode(P);$("pkq").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.q===md));
   $("picklist").innerHTML=P.items.map((x,k)=>{const o=pkOwner(P,x),other=P.group&&o&&!isMe(o);return `<div class="pkw"><label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>${other&&x.on?`<select class="pkm" data-m="${k}" aria-label="How you paid for ${esc(o)}"><option value="t">I treat (my spending)</option><option value="l"${x.lent?" selected":""}>Paid first (${esc(pkClean(o))} owes me)</option></select>`:""}</div>`}).join("");
   $("picklist").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{const x=P.items[+c.dataset.k];x.on=c.checked;if(!c.checked)x.lent=false;pickRender()});
-  $("picklist").querySelectorAll("select[data-m]").forEach(sl=>sl.onchange=()=>{const x=P.items[+sl.dataset.m],o=pkOwner(P,x);P.items.forEach(y=>{if(y.on&&pkOwner(P,y)===o)y.lent=sl.value==="l"});pickRender()});
+  $("picklist").querySelectorAll("select[data-m]").forEach(sl=>sl.onchange=()=>{P.items[+sl.dataset.m].lent=sl.value==="l";pickRender()});
   pickApply()}
 function pickCost(P){if(P.shares)return P.items.map(x=>x.price);
   const all=P.items.reduce((s,x)=>s+x.price,0)||1,me=P.items.filter(x=>isMe(x.person)),mp=me.reduce((s,x)=>s+x.price,0);
