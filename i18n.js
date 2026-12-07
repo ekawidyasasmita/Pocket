@@ -7,7 +7,11 @@ var R=document.documentElement;
 if(THEME==="light"||THEME==="dark")R.setAttribute("data-theme",THEME);
 window.PK_LANG=LANG;window.PK_THEME=THEME;
 window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}location.reload()};
-window.pkSetTheme=function(t){try{localStorage.setItem("pk_theme",t)}catch(e){}window.PK_THEME=t;if(t==="auto")R.removeAttribute("data-theme");else R.setAttribute("data-theme",t)};
+var MQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function barColor(){var t=window.PK_THEME,dark=t==="dark"||(t!=="light"&&MQ&&MQ.matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0e1d3f":"#ffffff")}
+if(MQ&&MQ.addEventListener)MQ.addEventListener("change",barColor);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",barColor);else barColor();barColor();
+window.pkSetTheme=function(t){try{localStorage.setItem("pk_theme",t)}catch(e){}window.PK_THEME=t;if(t==="auto")R.removeAttribute("data-theme");else R.setAttribute("data-theme",t);barColor()};
 if(LANG!=="id")return;
 R.lang="id";
 
