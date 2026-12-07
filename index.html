@@ -1002,7 +1002,8 @@ function parseLine(raw){
   let note=(s.slice(0,last.index)+" "+s.slice(last.index+last[0].length)).replace(/\s+/g," ").replace(/^[\s:,-]+|[\s:,-]+$/g,"");
   if(note)note=note[0].toUpperCase()+note.slice(1);
   const line=raw.trim().toLowerCase();
-  return {amt:v,cat:guessCat(note,line,plus),note,date,guess,line,w:ovw[line]||w||defW()};
+  const cat0=guessCat(note,line,plus),salW=!w&&cat0==="income"&&/(^|[^a-z])(gaji|gajian|salary|payroll|thr\b)/i.test(note)?wallets.find(x=>!x.sv&&/ocbc/i.test(x.name)):null;
+  return {amt:v,cat:cat0,note,date,guess,line,w:ovw[line]||w||(salW&&salW.id)||defW()};
 }
 const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
 const openDebt=(person,dir)=>debts.filter(d=>d.dir===dir&&d.person.toLowerCase()===person.toLowerCase()&&(+d.paid||0)<(+d.amt||0)).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
