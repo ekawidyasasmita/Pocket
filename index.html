@@ -454,6 +454,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .fav .fw{font-size:11px;font-weight:600;opacity:.7;margin-left:4px}
 .phlink{display:inline-block;margin-top:8px;font-weight:600;color:var(--acc,#3b6fd8);text-decoration:none}
 .phl{margin-left:6px;text-decoration:none}
+.pick{margin:0 0 14px}.pickt{width:100%;border:1px dashed var(--line);border-radius:12px;padding:9px;font-weight:600}
+.pickh{margin:4px 0 8px;font-weight:700;font-size:15px}
+#picklist{display:grid;gap:6px}
+.pk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.pk input{width:20px;height:20px;margin:0}.pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pk small{display:block;color:var(--mute);font-size:12px}.pk b{font-size:14px}
+.pk:has(input:not(:checked)){opacity:.55}
+.picks{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.5}
 .opt{font-weight:500;color:var(--mute);font-size:12px}
 .tx .det{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats .sn{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:500}
@@ -604,6 +611,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="field"><label for="amt">Amount</label><div class="amtbox"><b>Rp</b><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
       <div class="field"><span>Category</span><div class="cats" id="cats"></div></div>
       <div class="field"><label for="note">Note</label><input id="note" maxlength="80" placeholder="e.g. Lunch at the canteen"></div>
+      <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div id="picklist"></div><p class="picks" id="picks"></p></div></div>
       <div class="field"><label for="det">Items bought <small class="opt">optional</small></label><textarea id="det" rows="3" maxlength="1500" placeholder="One item per line, e.g. Milk 2x 18.500"></textarea><button type="button" class="ghost splitb" id="splitb" hidden>Split into separate categories</button><a class="phlink" id="phlink" hidden target="_blank" rel="noopener">📷 View receipt photo</a></div>
       <div class="row2f"><div class="field"><label for="date">Date</label><input id="date" type="date"></div><div class="field"><label for="wsel">Wallet</label><select id="wsel"></select></div></div>
       <div class="err" id="err"></div>
@@ -627,8 +635,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section class="spage" id="spage" hidden aria-label="Settings">
   <div class="sphead"><button type="button" class="spback" id="spback" aria-label="Back">‹</button><h2>Settings</h2></div>
   <div class="spbody">
-    <div class="sgrp" hidden><h4>Account</h4><div class="card">
-      <label class="srow"><span>Your name<small>Shown on entries in shared books</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
+    <div class="sgrp"><h4>Account</h4><div class="card">
+      <label class="srow"><span>Your name<small>Used to find your items in group orders</small></span><input id="myname" maxlength="20" placeholder="e.g. Eka" autocomplete="off"></label>
       <button type="button" class="srow" data-open="books" hidden><span>Books<small>Personal and shared books</small></span><span class="v" id="sv_books"></span></button>
     </div></div>
     <div class="sgrp"><h4>Appearance</h4><div class="card">
@@ -906,7 +914,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
 
 function fillWsel(v){$("wsel").innerHTML=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");$("wsel").value=v||defW()}
 function startEdit(id){const i=items.find(x=>x.id===id);if(!i)return;if(isMove(i)){editMove(id);return}openSheet();editing=id;$("amt").value=Math.abs(+i.amt).toLocaleString("id-ID");$("note").value=i.note||"";$("det").value=i.det||"";if(i.ph){$("phlink").href=phUrl(i.ph);$("phlink").hidden=false}else $("phlink").hidden=true;$("date").value=i.date;fillWsel(wOf(i));document.querySelector(`input[name=cat][value="${CAT[i.cat]?i.cat:"lain"}"]`).checked=true;$("ftitle").textContent="Edit expense";$("save").textContent="Update";$("cancel").hidden=false;if(!isPhone())$("amt").focus();render()}
-function resetForm(){editing=null;pendingPhoto=null;if($("phlink"))$("phlink").hidden=true;$("amt").value="";$("note").value="";$("det").value="";$("splitb").hidden=true;$("ftitle").textContent="Add expense";$("save").textContent="Save";$("cancel").hidden=true;$("err").textContent="";if(!document.body.classList.contains("sheet"))setMode(pref);render()}
+function resetForm(){editing=null;scanPick=null;if($("pick"))$("pick").hidden=true;pendingPhoto=null;if($("phlink"))$("phlink").hidden=true;$("amt").value="";$("note").value="";$("det").value="";$("splitb").hidden=true;$("ftitle").textContent="Add expense";$("save").textContent="Save";$("cancel").hidden=true;$("err").textContent="";if(!document.body.classList.contains("sheet"))setMode(pref);render()}
 async function remove(id){const i=items.find(x=>x.id===id);if(!i||!api)return;const {id:_,...o}=i;
   try{if(i.rid)await api.set(id,{...o,skipped:true});else await api.del(id);showToast("Deleted "+(i.note||CAT[i.cat]?.n||"expense"),()=>api.set(id,o))}catch(e){showToast("Couldn't delete. Try again.")}if(editing===id)resetForm()}
 function showToast(msg,fn){if(/^(Saved|Updated|Deleted|Synced)/.test(msg)){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}$("tmsg").textContent=msg;undoFn=typeof fn==="function"?fn:null;$("undo").hidden=!undoFn;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,5000)}
@@ -1354,7 +1362,7 @@ async function scanReceipt(file){
   showToast("Reading your receipt…");clearTimeout(toastT);
   const cats=ALL.filter(c=>c.k!=="income").map(c=>`"${c.k}" (${c.n})`).join(", ");
   const prompt=`The image is a photo or screenshot of a receipt, bill, invoice or payment confirmation, most likely from Indonesia. Reply with only a JSON object, nothing else:
-{"is_receipt": true or false, "merchant": short store or payee name (max 30 characters), "total": the final amount paid as a whole number of rupiah after discounts and including tax, "date": "YYYY-MM-DD" if a transaction date is visible else null, "items": array of the purchased lines as {"name": short item name in the receipt language, "qty": number or null, "price": line total in whole rupiah or null}, empty array if none are listed, "category": one of ${cats}, "wallet": one of ${JSON.stringify(wallets.map(w=>w.name))} only if the payment method clearly matches (GoPay, OVO, ShopeePay, DANA; GrabPay in Indonesia is OVO; debit, card or bank transfer means the bank wallet; cash or tunai means cash), else null}
+{"is_receipt": true or false, "merchant": short store or payee name (max 30 characters), "total": the final amount paid as a whole number of rupiah after discounts and including tax, "date": "YYYY-MM-DD" if a transaction date is visible else null, "items": array of the purchased lines as {"name": short item name in the receipt language, "qty": number or null, "price": line total in whole rupiah before order-level fees and discounts or null, "person": name of the participant this line belongs to if the receipt is a group order (GoFood/GrabFood/ShopeeFood group order, patungan, split bill) else null}, empty array if none are listed, "group": true if this is a group order shared by several people else false, "fees": total of delivery, service, platform, packaging and other order-level fees in whole rupiah (0 if none), "discount": total of order-level discounts, vouchers and promos in whole rupiah as a positive number (0 if none), "category": one of ${cats}, "wallet": one of ${JSON.stringify(wallets.map(w=>w.name))} only if the payment method clearly matches (GoPay, OVO, ShopeePay, DANA; GrabPay in Indonesia is OVO; debit, card or bank transfer means the bank wallet; cash or tunai means cash), else null}
 Indonesian receipts write thousands with dots (154.000 is one hundred fifty-four thousand). Use the grand total, not a subtotal or the cash handed over or the change.`;
   try{
     const img=await shrink(file);pendingPhoto={data:img.data,mime:img.mime};
@@ -1370,7 +1378,7 @@ Indonesian receipts write thousands with dots (154.000 is one hundred fifty-four
     $("amt").value=total.toLocaleString("id-ID");$("note").value=String(r.merchant||"").slice(0,80);$("det").value=Array.isArray(r.items)?r.items.slice(0,60).map(x=>{const n=String(x&&x.name||"").trim().slice(0,60);if(!n)return"";const q=+x.qty>1?" "+(+x.qty)+"x":"",pr=+x.price?" "+Math.round(+x.price).toLocaleString("id-ID"):"";return n+q+pr}).filter(Boolean).join("\n"):"";$("date").value=date;fillWsel(w?w.id:defW());
     document.querySelector(`input[name=cat][value="${cat}"]`).checked=true;
     $("ftitle").textContent="Check and save";$("save").textContent="Save";
-    splitShow();showToast("Receipt read. Check the details, then tap Save.");
+    pickSetup(r,total);splitShow();showToast(scanPick&&!$("pickbox").hidden?"Group order: check which items are yours, then Save.":"Receipt read. Check the details, then tap Save.");
     if(!isPhone())$("amt").focus();
   }catch(e){const c=e&&e.code;if(c==="cancelled")return;if(c==="not_granted"){btns.forEach(b=>b.hidden=true);showToast("Receipt scanning is turned off.");return}
     showToast(aiErr(c))}
@@ -1617,6 +1625,27 @@ $("splitb").onclick=()=>{const L=detLines();if(!L.every(Boolean))return;const to
   forceDate=/^\d{4}-\d\d-\d\d$/.test(d)?d:null;splitPhoto=pendingPhoto;
   resetForm();if(document.body.classList.contains("sheet"))closeSheet();setView("home");
   $("bin").value=txt;preview($("bin"),$("bprev"));$("bin").scrollIntoView({block:"center"});showToast("Pick a category for each item, then tap Save.")};
+
+// group orders: pick your own items, fees shared by your portion
+let scanPick=null;
+function pickRender(){const P=scanPick;if(!P){$("pick").hidden=true;return}
+  $("picklist").innerHTML=P.items.map((x,k)=>`<label class="pk"><input type="checkbox" data-k="${k}"${x.on?" checked":""}><span>${esc(x.name)}${x.qty>1?" "+x.qty+"×":""}${x.person?`<small>${esc(x.person)}</small>`:""}</span><b>${rp(x.price)}</b></label>`).join("");
+  $("picklist").querySelectorAll("input").forEach(c=>c.onchange=()=>{P.items[+c.dataset.k].on=c.checked;pickApply()});pickApply()}
+function pickApply(){const P=scanPick;if(!P)return;const all=P.items.reduce((s,x)=>s+x.price,0)||1,mineI=P.items.filter(x=>x.on),mine=mineI.reduce((s,x)=>s+x.price,0);
+  const extra=Math.round((P.total-all)*mine/all);const amt=Math.max(0,mine+extra);
+  $("amt").value=amt?amt.toLocaleString("id-ID"):"";
+  $("det").value=mineI.map(x=>x.name+(x.qty>1?" "+x.qty+"x":"")+" "+x.price.toLocaleString("id-ID")).join("\n");
+  $("picks").textContent=mineI.length?`Your items ${rp(mine)}${extra?(extra>0?" + your share of fees ":" − your share of discounts ")+rp(Math.abs(extra)):""} = ${rp(amt)}`:"Tick at least one item.";
+  splitShow()}
+$("pickt").onclick=()=>{$("pickbox").hidden=!$("pickbox").hidden;$("pickt").hidden=!$("pickbox").hidden};
+function pickSetup(r,total){const its=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,60),qty:+(x&&x.qty)||1,price:Math.round(+(x&&x.price)||0),person:String(x&&x.person||"").trim().slice(0,30)})).filter(x=>x.name&&x.price>0);
+  if(its.length<2){scanPick=null;$("pick").hidden=true;return}
+  const me=myName().trim().toLowerCase(),group=!!r.group||new Set(its.map(x=>x.person).filter(Boolean)).size>1;
+  const anyMine=me&&its.some(x=>x.person&&x.person.toLowerCase().includes(me));
+  its.forEach(x=>x.on=group&&anyMine?x.person.toLowerCase().includes(me):true);
+  scanPick={items:its,total};$("pick").hidden=false;$("pickbox").hidden=!group;$("pickt").hidden=group;
+  $("pickh").textContent=group?(anyMine?"Group order: your items are ticked":"Group order: tick the items that are yours"):"Tick the items that are yours";
+  pickRender()}
 
 // Home notes: bills due soon + unusual spending
 function renderNotes(P,isNow,tDay){const box=$("hnotes");box.innerHTML="";if(!isNow)return;
