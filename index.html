@@ -105,6 +105,9 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 :root:is([data-skin=cozy],[data-skin=candy]) .heye{top:10px;right:10px;width:28px;height:28px;background:rgba(255,255,255,.16)}
 .ringwrap .heye svg{position:static!important;width:16px!important;height:16px!important;filter:none!important}
 body.hmask :is(#big,#of,#pace,.brk .amt,.brk .nm small:not(.mom),#hnotes .hnote span,#bfav b,.cdet b,.cds,#list .tx .a,#list .day span:last-child,#list .det,#sumbalv,#sumin,#sumout,#sumnet,.snets,.sumsvg text,.pdrow b,.pdx b,.cal small,#stats b,#chart,#tr6,#tr6n,.ctab td:not(:first-child),#recap){filter:blur(7px);pointer-events:none}
+#errbox{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:10000;background:#2b2017;color:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:14px}#errbox[hidden]{display:none}#errbox span{opacity:.8}#errbox div{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}#errbox button{min-height:40px;padding:0 14px;border-radius:12px;border:0;font:inherit;font-weight:700;background:#f0c98a;color:#2b2017}#errbox button+button{background:rgba(255,255,255,.14);color:#fff}
+body.kbd .tabbar,body.kbd .fab{display:none!important}
+@media(max-height:500px) and (orientation:landscape){.hgrid{align-items:start!important}#ringcol{position:sticky;top:8px}.tabbar button{min-height:44px!important}.tabbar{bottom:6px!important}}
 .cnrow{margin:6px 0 4px}.cnlbl{font-size:13px;color:var(--mute);font-weight:700}.cnbox{display:flex;gap:8px;align-items:center;margin-top:6px}.cnbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink)}.cnbox .sbtn{flex:0 0 auto}.cnbox code.tap{cursor:pointer}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
@@ -518,7 +521,7 @@ body.home .views{padding-top:0}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape){
 #editb{display:none}
 .hgrid{margin-top:16px;gap:16px}
 .ringwrap{width:100%;aspect-ratio:auto;display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center}
@@ -1018,6 +1021,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
 
 <script>
+(function(){let shown=0,last="";const box=()=>{let b=document.getElementById("errbox");if(b)return b;b=document.createElement("div");b.id="errbox";b.setAttribute("role","alert");b.innerHTML='<b>Oops, something went wrong.</b><span>Your data is safe in your Google Sheet.</span><div><button type="button" id="errre">Reload</button><button type="button" id="errcp">Copy details</button><button type="button" id="errx">Close</button></div>';document.body.appendChild(b);b.querySelector("#errre").onclick=()=>location.reload();b.querySelector("#errx").onclick=()=>b.hidden=true;b.querySelector("#errcp").onclick=async()=>{try{await navigator.clipboard.writeText("Pocket error: "+last)}catch(e){}b.querySelector("#errcp").textContent="Copied"};return b};
+ const show=m=>{last=String(m).slice(0,500)+" · "+navigator.userAgent.slice(0,80)+" · "+(document.title||"");if(++shown>20)return;try{const b=box();b.hidden=false}catch(e){}};
+ window.addEventListener("error",e=>{if(!e.message||/ResizeObserver|Script error/.test(e.message))return;show(e.message+" @"+(e.lineno||"")+":"+(e.colno||""))});
+ window.addEventListener("unhandledrejection",e=>{const r=e.reason;const m=r&&(r.stack||r.message)||String(r);if(/AbortError|NotAllowedError|Failed to fetch|NetworkError|Load failed|bad_key|timeout/i.test(m)||(r&&r.code))return;show(m)});})();
+
 {
 const CATS=[["makan","Food & drinks","#ff8a5b"],["belanja","Groceries","#c6f36b"],["transport","Transport","#7fe3ff"],["tagihan","Bills & top-ups","#ffd24a"],["kesehatan","Health","#6be3b5"],["hiburan","Fun & shopping","#a98bff"],["keluarga","Family & giving","#ff7eb6"],["lain","Other","#9fb0aa"]].map(([k,n,c])=>({k,n,c}));
 const INC={k:"income",n:"Income",c:"#4ade80"},ALL=[...CATS,INC];
@@ -1057,7 +1065,7 @@ $("cats").innerHTML=ALL.map((c,i)=>`<label><input type="radio" name="cat" value=
 $("date").value=today();
 
 const LKEY="pengeluaranku_v1";
-const lload=()=>{try{const d=JSON.parse(localStorage.getItem(LKEY)||"{}");items=d.items||[];budget=d.budget||0;learn=d.learn||{};cb=d.cb||{};recur=d.recur||[];cut=+d.cut||1;wallets=Array.isArray(d.wallets)&&d.wallets.length&&!oldDef(d.wallets)?d.wallets:DEFW.slice();wallets=migW(wallets)||wallets;wallets=migG(wallets)||wallets;if(!svm){wallets=migS(wallets)||wallets;svm=1}debts=d.debts||[];goals=d.goals||[];dw=d.dw||"bank";svm=+d.svm||0;pinh=d.pinh||"";pins=d.pins||""}catch(e){}};
+const lload=()=>{try{const d=JSON.parse(localStorage.getItem(LKEY)||"{}");items=cleanItems(d.items);budget=d.budget||0;learn=d.learn||{};cb=d.cb||{};recur=d.recur||[];cut=+d.cut||1;wallets=Array.isArray(d.wallets)&&d.wallets.length&&!oldDef(d.wallets)?d.wallets:DEFW.slice();wallets=migW(wallets)||wallets;wallets=migG(wallets)||wallets;if(!svm){wallets=migS(wallets)||wallets;svm=1}debts=d.debts||[];goals=d.goals||[];dw=d.dw||"bank";svm=+d.svm||0;pinh=d.pinh||"";pins=d.pins||""}catch(e){}};
 const DEMO=location.hash==="#demo";
 const lsave=()=>{if(DEMO)return;try{localStorage.setItem(LKEY,JSON.stringify({items,budget,learn,cb,recur,cut,wallets,debts,goals,dw,svm,pinh,pins}))}catch(e){}};
 const localApi={add:async o=>{items.push({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o});lsave();render()},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});lsave();render()},del:async id=>{items=items.filter(i=>i.id!==id);lsave();render()},prof:async o=>{({budget=budget,learn=learn,cb=cb,recur=recur,cut=cut,wallets=wallets,debts=debts,goals=goals,dw=dw,svm=svm,pinh=pinh,pins=pins}=o);lsave();render()}};
@@ -1835,8 +1843,10 @@ document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLI
  const save=()=>{try{localStorage.setItem("pk_hhide",hHide?"1":"0")}catch(e){}paint()};
  $("heye").onclick=e=>{e.stopPropagation();if(!hHide){hHide=true;save();return}if(!pinh||showBal){hHide=false;save();return}hPend=true;if(fpId())tryFp();else setLocked(true)};
  window.pkHomeUnlock=()=>{if(hPend&&showBal){hPend=null;hHide=false;save();showBal=false;setTimeout(()=>{try{renderMoney()}catch(e){}},0)}};paint()}
+{let maxH=innerHeight;const chk=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;if(innerHeight>maxH)maxH=innerHeight;const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=="file";document.body.classList.toggle("kbd",typing&&h<maxH*0.78)};(window.visualViewport||window).addEventListener("resize",chk);addEventListener("orientationchange",()=>{maxH=0;setTimeout(()=>{maxH=innerHeight;chk()},400)});document.addEventListener("focusout",()=>setTimeout(chk,250))}
+function cleanItems(a){return (Array.isArray(a)?a:[]).filter(i=>i&&typeof i==="object"&&i.id!=null).map(i=>{const o={...i};o.id=String(o.id);o.date=typeof o.date==="string"?o.date.slice(0,10):(o.date?String(o.date).slice(0,10):"");if(!/^\d{4}-\d\d-\d\d$/.test(o.date)){const d=new Date(o.date);o.date=isNaN(d)?"":ymd(d)}const n=+o.amt;o.amt=isFinite(n)?n:0;if(o.note!=null&&typeof o.note!=="string")o.note=String(o.note);if(o.det!=null&&typeof o.det!=="string")o.det=String(o.det);if(typeof o.cat!=="string")o.cat="lain";return o}).filter(o=>o.date)}
 document.addEventListener("submit",e=>{const f=e.target,t=Date.now();if(f._pkT&&t-f._pkT<1500){e.preventDefault();e.stopImmediatePropagation();return}f._pkT=t},true);
-$("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
+$("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=cleanItems(j.items);applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
 $("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
 // ---- books
 function syncBooks(j){if(!CB)return;
@@ -1907,9 +1917,9 @@ async function boot(){
     lload();applyProf({...profObj()});goNow();api=localApi;hasAI=!!gkey();itemsReady=profReady=true;$("status").textContent="";render();renderPlan();runRecur();autoBackup();return}
   mode="srv";api=srvApi;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-  try{const c=JSON.parse(localStorage.getItem("pk_cache_"+BH)||"null");if(c){items=c.items||[];applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem("pk_cache_"+BH)||"null");if(c){items=cleanItems(c.items);applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
   if(!itemsReady)$("status").textContent="Loading…";
-  try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;
+  try{const j=await srv({a:"load"});items=cleanItems(j.items);applyProf(j.prof);hasAI=!!j.ai;
     {let loc=null;try{loc=JSON.parse(localStorage.getItem(LKEY)||"null")}catch(e){}
      if(loc&&CFG.book==="main"&&!localStorage.getItem("pk_migrated")){const li=Array.isArray(loc.items)?loc.items:[];const have=new Set(items.map(i=>i.id));
        for(const i of li)if(!have.has(i.id)){const {id,...d}=i;Q.push({t:"set",id,d:enrich(d)})}
