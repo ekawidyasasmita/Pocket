@@ -2067,7 +2067,7 @@ function sumBuckets(){const t=today(),out=[];
   else{let P=period(...periodOf(t));const ps=[P];for(let k=0;k<5;k++){P=prevPeriod(P);ps.unshift(P)}ps.forEach((Q,k)=>out.push({a:Q.s,b:ymd(new Date(Q.ed.getTime()-864e5)),l:cut===1?MON[Q.sd.getMonth()].slice(0,3):sh(Q.sd),cur:k===5}))}
   return out}
 const rpC=v=>innerWidth<520?shortRp(Math.abs(+v)):rp(v);
-function renderGreet(){const g=$("greet");if(!g)return;const h=new Date().getHours(),n=myName(),w=h<4?"night":h<11?"morning":h<15?"afternoon":h<18?"evening":"night",e={morning:"☀️",afternoon:"🌤️",evening:"🌇",night:"🌙"}[w];g.textContent=(n?`Good ${w}, ${n}`:`Good ${w}`)+" "+e}
+function renderGreet(){const g=$("greet");if(!g)return;const h=new Date().getHours(),n=(()=>{try{return localStorage.getItem("pk_nick")||"Cia"}catch(e){return "Cia"}})(),w=h<4?"night":h<11?"morning":h<15?"afternoon":h<18?"evening":"night",e={morning:"☀️",afternoon:"🌤️",evening:"🌇",night:"🌙"}[w];g.textContent=(n?`Good ${w}, ${n}`:`Good ${w}`)+" "+e}
 function fitAll(){document.querySelectorAll(".fitn,#big,.sumc b,.pdrow b").forEach(el=>{if(!el.offsetParent)return;el.style.fontSize="";let fs=parseFloat(getComputedStyle(el).fontSize),mn=+el.dataset.min||11,k=0;while(el.scrollWidth>el.clientWidth+1&&fs>mn&&k++<30){fs-=1;el.style.fontSize=fs+"px"}})}
 let fitT=0;function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(()=>requestAnimationFrame(fitAll))}
 addEventListener("resize",fitSoon);
