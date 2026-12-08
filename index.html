@@ -88,6 +88,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdx div b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdtot{font-weight:800}
 #big,.sumc b,.pdrow b{white-space:nowrap;overflow:hidden;display:block;max-width:100%;text-overflow:clip!important}.center{min-width:0;max-width:100%}.sumc{min-width:0}
+.fav.yday{font-weight:700}
+:root[data-font] :is(.tx .n,.brk .nm>span,.cdn,.pdrow span){line-height:1.25}:root:is([data-font=hand],[data-font=mono],[data-font=comic]) :is(.tx .n,.brk .nm>span){font-size:.96em}
+.dleft{font-size:12.5px;color:var(--hmute);font-weight:600;margin-top:1px}.dleft:empty{display:none}
 .greet{font-size:15px;font-weight:700;color:var(--hink);margin:2px 0 0}.greet:empty{display:none}
 .emptyb{margin-top:12px;min-height:44px;padding:0 18px;border-radius:14px;border:0;background:var(--lime);color:var(--on);font:inherit;font-weight:700}
 .sumtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.sumcp{min-height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
@@ -582,8 +585,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media(max-width:700px){.rrow{grid-template-columns:42px minmax(0,1fr) auto}.rrow .acts{grid-column:2/4;justify-content:flex-end;margin-top:-6px}}
 @media(prefers-reduced-motion:reduce){.dots.shake{animation:none}.formp,.planp,body.plan .planp,body.sheet .formp{transition:none}.scrim,.pmenu{animation:none}}
 /* ---------- Skins: Cozy (cream, grid paper) and Candy (pastel dots). Classic is the default above. ---------- */
-:root[data-skin=cozy]{--bg:light-dark(#f8eedc,#16110d);--panel:light-dark(#fffaf1,#201812);--ink:light-dark(#3a2a1c,#e2d5c1);--mute:light-dark(#8a735a,#bca78c);--line:light-dark(#ecdcc2,#30261d);--soft:light-dark(#f6e6cc,#281f18);--hero:light-dark(#3a2a1c,#f6b04d);--hsurf:light-dark(#f8eedc,#16110d);--hink:light-dark(#3a2a1c,#e2d5c1);--hmute:light-dark(#8a735a,#bca78c);--hfx:light-dark(rgba(58,42,28,.07),rgba(255,230,190,.08));--hfx2:light-dark(rgba(58,42,28,.14),rgba(255,230,190,.16));--lime:#f6b04d;--on:#3a2a1c;--tabon:light-dark(#d9771a,#f6b04d);--bar:light-dark(#f0a33c,#f6b04d);--grid:light-dark(rgba(170,125,70,.11),rgba(255,220,170,.045));--sk1:#f6a93b;--sk2:#2fb6e8;--sk3:#7cc04b;--sk4:#d23f72;--skline:light-dark(#2b2017,#0c0906)}
-:root[data-skin=candy]{--bg:light-dark(#f6f0ff,#120e1b);--panel:light-dark(#ffffff,#1b1527);--ink:light-dark(#3b2a5a,#dad1e8);--mute:light-dark(#8b7aa9,#b8a8d8);--line:light-dark(#ebe0fb,#2b223c);--soft:light-dark(#f2eaff,#221a32);--hero:light-dark(#7c4dff,#c4a8ff);--hsurf:light-dark(#f6f0ff,#120e1b);--hink:light-dark(#3b2a5a,#dad1e8);--hmute:light-dark(#8b7aa9,#b8a8d8);--hfx:light-dark(rgba(124,77,255,.08),rgba(255,255,255,.08));--hfx2:light-dark(rgba(124,77,255,.16),rgba(255,255,255,.16));--lime:#ff8cc6;--on:#3b1736;--tabon:light-dark(#7c4dff,#ff9ccd);--bar:light-dark(#a78bfa,#c4a8ff);--grid:light-dark(#e2d3ff,rgba(255,255,255,.07));--sk1:#ff8cc6;--sk2:#a78bfa;--sk3:#5fdcb8;--sk4:#ffb27a;--skline:light-dark(#3b2a5a,#0b0712)}
+:root[data-skin=cozy]{--bg:light-dark(#f8eedc,#16110d);--panel:light-dark(#fffaf1,#201812);--ink:light-dark(#3a2a1c,#e2d5c1);--mute:light-dark(#8a735a,#bca78c);--line:light-dark(#ecdcc2,#3a2e24);--soft:light-dark(#f6e6cc,#281f18);--hero:light-dark(#3a2a1c,#f6b04d);--hsurf:light-dark(#f8eedc,#16110d);--hink:light-dark(#3a2a1c,#e2d5c1);--hmute:light-dark(#8a735a,#bca78c);--hfx:light-dark(rgba(58,42,28,.07),rgba(255,230,190,.08));--hfx2:light-dark(rgba(58,42,28,.14),rgba(255,230,190,.16));--lime:#f6b04d;--on:#3a2a1c;--tabon:light-dark(#d9771a,#f6b04d);--bar:light-dark(#f0a33c,#f6b04d);--grid:light-dark(rgba(170,125,70,.11),rgba(255,220,170,.045));--sk1:#f6a93b;--sk2:#2fb6e8;--sk3:#7cc04b;--sk4:#d23f72;--skline:light-dark(#2b2017,#0c0906)}
+:root[data-skin=candy]{--bg:light-dark(#f6f0ff,#120e1b);--panel:light-dark(#ffffff,#1b1527);--ink:light-dark(#3b2a5a,#dad1e8);--mute:light-dark(#8b7aa9,#b8a8d8);--line:light-dark(#ebe0fb,#362b4a);--soft:light-dark(#f2eaff,#221a32);--hero:light-dark(#7c4dff,#c4a8ff);--hsurf:light-dark(#f6f0ff,#120e1b);--hink:light-dark(#3b2a5a,#dad1e8);--hmute:light-dark(#8b7aa9,#b8a8d8);--hfx:light-dark(rgba(124,77,255,.08),rgba(255,255,255,.08));--hfx2:light-dark(rgba(124,77,255,.16),rgba(255,255,255,.16));--lime:#ff8cc6;--on:#3b1736;--tabon:light-dark(#7c4dff,#ff9ccd);--bar:light-dark(#a78bfa,#c4a8ff);--grid:light-dark(#e2d3ff,rgba(255,255,255,.07));--sk1:#ff8cc6;--sk2:#a78bfa;--sk3:#5fdcb8;--sk4:#ffb27a;--skline:light-dark(#3b2a5a,#0b0712)}
 :root[data-skin=cozy] body,:root[data-skin=candy] body{font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-serif}
 :root[data-skin=cozy] body,:root[data-skin=cozy] body.home{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:30px 30px;background-attachment:fixed}
 :root[data-skin=candy] body,:root[data-skin=candy] body.home{background-color:var(--bg);background-image:radial-gradient(var(--grid) 1.6px,transparent 1.8px);background-size:22px 22px;background-attachment:fixed}
@@ -651,7 +654,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-skin=cozy] .brk>button[aria-pressed=true],:root[data-skin=candy] .brk>button[aria-pressed=true]{background:var(--soft)}
 :root[data-skin=cozy] .tabbar button{background:#f6e7cc!important;box-shadow:inset 0 -4px 0 #e2cba6!important}
 :root[data-skin=cozy] .tabbar button[aria-current=page]{background:#f0c98a!important;box-shadow:inset 0 -4px 0 #d9a85e!important;color:#3a2a1c}
-:root[data-skin=cozy][data-cream]{--bg:light-dark(#fbf4e6,#1d1813);--panel:light-dark(#fffdf7,#29211b);--ink:light-dark(#3a2a1c,#e2d5c1);--mute:light-dark(#8a735a,#c9b498);--line:light-dark(#efe2cb,#3a3027);--soft:light-dark(#f6ebd6,#332a21);--hsurf:var(--bg);--grid:light-dark(rgba(170,125,70,.12),rgba(255,230,190,.06));--sk1:#e9b872;--lime:#e9b872;--tabon:light-dark(#b9802f,#f0c98a);--pace:light-dark(#b9802f,#f0c98a);--skline:light-dark(#3a2a1c,#120d09)}
+:root[data-skin=cozy][data-cream]{--bg:light-dark(#fbf4e6,#1d1813);--panel:light-dark(#fffdf7,#29211b);--ink:light-dark(#3a2a1c,#e2d5c1);--mute:light-dark(#8a735a,#c9b498);--line:light-dark(#efe2cb,#45392e);--soft:light-dark(#f6ebd6,#332a21);--hsurf:var(--bg);--grid:light-dark(rgba(170,125,70,.12),rgba(255,230,190,.06));--sk1:#e9b872;--lime:#e9b872;--tabon:light-dark(#b9802f,#f0c98a);--pace:light-dark(#b9802f,#f0c98a);--skline:light-dark(#3a2a1c,#120d09)}
 :root[data-skin=cozy][data-cream] .ringwrap{--hink:var(--ink);--hmute:var(--mute);--hfx:light-dark(rgba(58,42,28,.12),rgba(255,240,215,.16));--hfx2:light-dark(rgba(58,42,28,.2),rgba(255,240,215,.26));background:#f6e4c4 url(art/cream-day.svg) right bottom/cover no-repeat;color:var(--ink)}
 :root[data-skin=cozy][data-cream][data-theme=dark] .ringwrap{background-color:#3a2e23;background-image:url(art/cream-night.svg)}
 @media(prefers-color-scheme:dark){:root[data-skin=cozy][data-cream]:not([data-theme=light]) .ringwrap{background-color:#3a2e23;background-image:url(art/cream-night.svg)}}
@@ -680,12 +683,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="pad" id="lpad"></div>
   <button type="button" class="lkcancel" id="lkfp" hidden>Use fingerprint</button>
   <button type="button" class="lkcancel" id="lkcancel">Cancel</button>
-  <div class="forgot" id="lforgot">Forgot your PIN? Ask Claude in your chat to reset it.</div>
+  <div class="forgot" id="lforgot">Forgot your PIN? See Help → Forgot your PIN.</div>
 </div>
 <section class="hero band">
   <div class="wrap">
     <div class="topbar">
-      <div><h1 class="logo">Pocket<span>.</span></h1><div class="greet" id="greet"></div><button type="button" class="bookchip" id="bookchip" hidden></button><div class="status" id="status">Loading…</div></div>
+      <div><h1 class="logo">Pocket<span>.</span></h1><div class="greet" id="greet"></div><div class="dleft" id="dleft"></div><button type="button" class="bookchip" id="bookchip" hidden></button><div class="status" id="status">Loading…</div></div>
       <div class="tright"><button type="button" class="cutb" id="cutb"></button><div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div></div><button class="planbtn" id="planb" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
     </div>
     <div class="hgrid" id="hgrid">
@@ -902,12 +905,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="cs"><code>Bayar Budi</code><span>You paid Budi back in full.</span></div>
 <h3>Group orders (GoFood, GrabFood, ShopeeFood)</h3><p>Scan the screenshot. Your name (or "You") is ticked and fees and discounts are already split. Tick a friend too, then choose <b>I treat</b> (added to your spending) or <b>Paid first</b> (they owe you, from the same wallet).</p>
 <h3>Settings look empty, or Sync says "On this phone"</h3><p>Pocket lost its link to your server (usually after phone cleaning or clearing Chrome data). Your data is safe in the Google Sheet. Open your saved <b>connect link</b> on this phone, then close and reopen Pocket. Everything comes back.</p>
-<h3>Balances show Rp ••••••</h3><p>That's the Balance PIN. Open Balances, tap the eye, and use your fingerprint or PIN.</p>
-<h3>A balance doesn't match the bank</h3><p>Balances → tap <b>Fix</b> on that wallet → type the real balance. Pocket records the difference so it matches.</p>
+<h3>Amounts are blurred or show Rp ••••••</h3><p>Amounts are hidden every time Pocket opens. Tap the eye on the Home card and use your fingerprint or PIN. In Wallets, tap the eye there too.</p>
+<h3>Forgot your PIN</h3><p>On a laptop: open your Pocket Apps Script, pick <b>resetPin</b> in the function menu and press Run. Then set a new PIN in Settings. Your data isn't touched.</p>
+<h3>A balance doesn't match the bank</h3><p>Wallets → tap <b>Fix</b> on that wallet → type the real balance. Pocket records the difference so it matches.</p>
 <h3>Ask Pocket or receipt scan says the key isn't valid</h3><p>Get a new free key at aistudio.google.com (Get API key), then Settings → Gemini key → paste it.</p>
 <h3>"Free limit reached"</h3><p>Gemini's free quota is used up for now. Wait an hour or until tomorrow. Typing entries still works, since it doesn't use AI.</p>
-<h3>Offline</h3><p>Keep using Pocket. Entries wait on the phone and sync by themselves when you're back online. Pull down on Home to sync now.</p>
-<h3>The app looks old after an update</h3><p>Close Pocket from recent apps and open it again (sometimes twice).</p>
+<h3>Offline</h3><p>Keep using Pocket. Entries wait on the phone and sync by themselves when you're back online. Pull down on Home to sync.</p>
+<h3>The app looks old after an update</h3><p>Close Pocket from recent apps and open it again. Settings → Pocket server shows the version number.</p>
 <h3>New phone</h3><p>Install Pocket from Chrome (⋮ → Install app), then open your connect link. All data comes from the Google Sheet.</p>
 <h3>Changing the server code</h3><p class="muted">Only needed if told to. On a laptop: Apps Script → paste code → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Never "New deployment", or the link changes.</p>
 </div>
@@ -919,7 +923,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="cs"><code>Kopi 18k GoPay</code><span>Keluar Rp18.000, dibayar pakai GoPay. Sebut nama dompet untuk memilih dompetnya.</span></div>
 <div class="cs"><code>Nasi 15k (ayam, es teh)</code><span>Isi dalam kurung disimpan sebagai daftar barang.</span></div>
 <div class="cs"><code>Gaji 8jt</code><span>Uang masuk Rp8.000.000.</span></div>
-<div class="cs"><code>Refund 25k</code><span>Uang kembali. Mengurangi total pengeluaran.</span></div>
+<div class="cs"><code>Refund 25k</code><span>Uang kembali (otomatis mengurangi pengeluaran).</span></div>
 <h4>Pindah uang antar dompetmu (bukan pengeluaran)</h4>
 <div class="cs"><code>GoPay ke Bank 100k</code><span>Saldo GoPay berkurang Rp100.000, saldo Bank bertambah Rp100.000.</span></div>
 <div class="cs"><code>Tarik tunai 200k</code><span>Ambil uang di ATM: Bank berkurang, Cash bertambah.</span></div>
@@ -936,12 +940,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="cs"><code>Bayar Budi</code><span>Kamu melunasi utangmu ke Budi.</span></div>
 <h3>Pesanan grup (GoFood, GrabFood, ShopeeFood)</h3><p>Scan screenshot-nya. Namamu (atau "You") otomatis dicentang, ongkir dan diskon sudah dibagi. Centang teman juga, lalu pilih <b>Aku traktir</b> (masuk pengeluaranmu) atau <b>Aku bayarin dulu</b> (dia utang ke kamu, dari dompet yang sama).</p>
 <h3>Pengaturan kosong, atau Sync tertulis "On this phone"</h3><p>Pocket kehilangan sambungan ke server (biasanya setelah HP dibersihkan atau data Chrome dihapus). Datamu aman di Google Sheet. Buka <b>link connect</b> yang kamu simpan di HP ini, lalu tutup dan buka lagi Pocket. Semua kembali.</p>
-<h3>Saldo tampil Rp ••••••</h3><p>Itu PIN saldo. Buka Saldo, ketuk ikon mata, lalu pakai sidik jari atau PIN.</p>
-<h3>Saldo tidak sama dengan di bank</h3><p>Saldo → ketuk <b>Sesuaikan</b> di dompet itu → ketik saldo yang sebenarnya. Pocket mencatat selisihnya supaya sama.</p>
+<h3>Angka buram atau tampil Rp ••••••</h3><p>Angka disembunyikan tiap Pocket dibuka. Ketuk ikon mata di kartu Beranda, lalu pakai sidik jari atau PIN. Di Dompet, ketuk ikon mata di sana juga.</p>
+<h3>Lupa PIN</h3><p>Di laptop: buka Apps Script Pocket-mu, pilih <b>resetPin</b> di menu fungsi, lalu tekan Run. Setelah itu pasang PIN baru di Pengaturan. Datamu tidak tersentuh.</p>
+<h3>Saldo tidak sama dengan di bank</h3><p>Dompet → ketuk <b>Sesuaikan</b> di dompet itu → ketik saldo yang sebenarnya. Pocket mencatat selisihnya supaya sama.</p>
 <h3>Tanya Pocket atau scan struk bilang kunci tidak valid</h3><p>Ambil kunci gratis baru di aistudio.google.com (Get API key), lalu Pengaturan → Kunci Gemini → tempel.</p>
 <h3>"Batas gratis habis"</h3><p>Kuota gratis Gemini sedang habis. Tunggu sejam atau sampai besok. Mencatat dengan mengetik tetap bisa, karena tidak memakai AI.</p>
-<h3>Offline</h3><p>Pakai saja seperti biasa. Catatan menunggu di HP dan tersinkron sendiri saat online lagi. Tarik layar Beranda ke bawah untuk sinkron sekarang.</p>
-<h3>Tampilan belum berubah setelah update</h3><p>Tutup Pocket dari daftar aplikasi terakhir, lalu buka lagi (kadang perlu dua kali).</p>
+<h3>Offline</h3><p>Pakai saja seperti biasa. Catatan menunggu di HP dan tersinkron sendiri saat online lagi. Tarik ke bawah di Beranda untuk sinkron.</p>
+<h3>Tampilan belum ter-update</h3><p>Tutup Pocket dari daftar aplikasi terakhir, lalu buka lagi. Nomor versi ada di Pengaturan → Pocket server.</p>
 <h3>Ganti HP</h3><p>Pasang Pocket dari Chrome (⋮ → Install app), lalu buka link connect-mu. Semua data diambil dari Google Sheet.</p>
 <h3>Mengganti kode server</h3><p class="muted">Hanya kalau memang diminta. Di laptop: Apps Script → tempel kode → Save → Deploy → Manage deployments → ✏️ → New version → Deploy. Jangan pilih "New deployment", karena link-nya akan berubah.</p>
 </div>
@@ -1150,7 +1155,7 @@ function renderFavs(){
   items.filter(i=>!i.skipped&&!i.rid&&!isMove(i)&&String(i.date)>=cut).forEach(i=>{const note=String(i.note||"").trim();if(!note)return;const k=note.toLowerCase()+"|"+i.amt+"|"+wOf(i);const e=m.get(k)||{note,amt:+i.amt,cat:i.cat,w:wOf(i),n:0,last:0};e.n++;e.last=Math.max(e.last,i.ts||0);m.set(k,e)});
   const favs=[...m.values()].filter(e=>e.n>=2).sort((a,b)=>b.n-a.n||b.last-a.last).slice(0,8);
   const html=favs.map((f,i)=>`<button type="button" class="fav" data-f="${i}" aria-label="Add ${esc(f.note)} ${rp(f.amt)} today"><i style="background:${(CAT[f.cat]||CAT.lain).c}"></i>${esc(f.note)}<b>${esc(kfmt(f.amt))}</b>${f.w!==defW()?`<small class="fw">${esc(wName(f.w))}</small>`:""}</button>`).join("");
-  ["qfav","bfav"].forEach(id=>{const box=$(id);box.innerHTML=html;box.querySelectorAll(".fav").forEach(b=>b.onclick=async()=>{const f=favs[+b.dataset.f];if(!api)return;const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  ["qfav","bfav"].forEach(id=>{const box=$(id);box.innerHTML=(id==="bfav"?`<button type="button" class="fav yday" id="ydchip">↩ Yesterday</button>`:"")+html;const yd=box.querySelector("#ydchip");if(yd)yd.onclick=()=>{const b=$("bin");if(!/\b(kemarin|yesterday)\b/i.test(b.value))b.value="kemarin "+b.value.replace(/^\s+/,"");b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(e){}};box.querySelectorAll(".fav[data-f]").forEach(b=>b.onclick=async()=>{const f=favs[+b.dataset.f];if(!api)return;const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     try{await api.set(nid,{amt:f.amt,cat:f.cat,note:f.note,date:today(),w:f.w,ts:Date.now()});jumpTo(today());showToast(`Saved ${f.note} · ${rp(f.amt)}`,()=>api.del(nid))}catch(e){showToast("Couldn't save. Try again.")}})});
 }
 
@@ -1994,7 +1999,8 @@ $("tcat").onchange=()=>{tcat=$("tcat").value;renderTrend()};
 // ask for a fee after a transfer saved without one
 let feeT=null;
 function askFee(from,to,date){const box=$("feeask");if(!box)return;$("fatitle").textContent=`Any fee for ${wName(from)} → ${wName(to)}?`;
-  const ch=[["No fee",0],["Rp 1.000",1000],["Rp 2.500",2500],["Rp 6.500",6500],["Other…",-1]];
+  const lastFee=(()=>{const re=new RegExp("^Fee "+wName(from).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" → "+wName(to).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$");const f=items.filter(i=>!i.skipped&&re.test(String(i.note||""))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0))[0];return f?+f.amt||0:0})();
+  let ch=[["No fee",0],["Rp 1.000",1000],["Rp 2.500",2500],["Rp 6.500",6500],["Other…",-1]];if(lastFee>0){ch=ch.filter(c=>c[1]!==lastFee);ch.splice(1,0,["Last time · "+rp(lastFee),lastFee])}
   $("fachips").innerHTML=ch.map(([l,v],i)=>`<button type="button" data-v="${v}"${i===0?' class="no"':""}>${l}</button>`).join("");
   $("fachips").querySelectorAll("button").forEach(b=>b.onclick=async()=>{const v=+b.dataset.v;box.hidden=true;clearTimeout(feeT);
     if(v>0){try{await api.add({amt:v,cat:"tagihan",note:"Fee "+wName(from)+" → "+wName(to),date:date||today(),w:from,ts:Date.now()});showToast("Saved fee · "+rp(v))}catch(e){showToast("Couldn't save. Try again.")}}
@@ -2114,7 +2120,7 @@ function sumBuckets(){const t=today(),out=[];
   else{let P=period(...periodOf(t));const ps=[P];for(let k=0;k<5;k++){P=prevPeriod(P);ps.unshift(P)}ps.forEach((Q,k)=>out.push({a:Q.s,b:ymd(new Date(Q.ed.getTime()-864e5)),l:cut===1?MON[Q.sd.getMonth()].slice(0,3):sh(Q.sd),cur:k===5}))}
   return out}
 const rpC=v=>innerWidth<520?shortRp(Math.abs(+v)):rp(v);
-function renderGreet(){const g=$("greet");if(!g)return;const h=new Date().getHours(),n=(()=>{try{return localStorage.getItem("pk_nick")||"Cia"}catch(e){return "Cia"}})(),w=h<4?"night":h<11?"morning":h<15?"afternoon":h<18?"evening":"night",e={morning:"☀️",afternoon:"🌤️",evening:"🌇",night:"🌙"}[w];g.textContent=(n?`Good ${w}, ${n}`:`Good ${w}`)+" "+e}
+function renderGreet(){try{const P=period(...periodOf(today())),cur=P.s===period(vy,vm).s,dl=Math.round((P.ed-new Date(today()+"T00:00:00"))/864e5);$("dleft").textContent=cur?(dl<=1?"Last day of this period":dl+" days left in this period"):""}catch(e){}const g=$("greet");if(!g)return;const h=new Date().getHours(),n=(()=>{try{return localStorage.getItem("pk_nick")||"Cia"}catch(e){return "Cia"}})(),w=h<4?"night":h<11?"morning":h<15?"afternoon":h<18?"evening":"night",e={morning:"☀️",afternoon:"🌤️",evening:"🌇",night:"🌙"}[w];g.textContent=(n?`Good ${w}, ${n}`:`Good ${w}`)+" "+e}
 function fitAll(){document.querySelectorAll(".fitn,#big,.sumc b,.pdrow b").forEach(el=>{if(!el.offsetParent)return;el.style.fontSize="";let fs=parseFloat(getComputedStyle(el).fontSize),mn=+el.dataset.min||11,k=0;while(el.scrollWidth>el.clientWidth+1&&fs>mn&&k++<30){fs-=1;el.style.fontSize=fs+"px"}})}
 let fitT=0;function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(()=>requestAnimationFrame(fitAll))}
 addEventListener("resize",fitSoon);
