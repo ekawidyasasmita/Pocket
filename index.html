@@ -980,7 +980,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="err" id="aierr" style="margin-top:8px"></div>
   </div>
   <div class="psec" data-sec="server">
-    <p class="hint" style="margin-top:10px" id="svstate"></p>
+    <p class="hint" style="margin-top:10px" id="svstate"></p><p class="hint" id="pkver" data-noi18n style="margin:0 0 8px;opacity:.7"></p>
     <div class="cnrow" id="cnrow" hidden><span class="cnlbl">Connect link</span><div class="cnbox"><code id="cnlink" data-noi18n></code><button type="button" class="sbtn" id="cncopy">Copy</button></div><p class="hint" style="margin:6px 0 10px">Open this link on another phone, tablet or laptop to see the same data. Keep it private: anyone with it can see and change your Pocket.</p></div>
     <button type="button" class="go" id="svsync">Sync now</button>
     <button type="button" class="go" id="bkdl" style="margin-top:8px">Download backup</button>
@@ -1920,7 +1920,9 @@ async function boot(){
   catch(e){$("status").textContent=e.code==="bad_key"?"Server key changed. Reconnect in ⋮ → Pocket server.":"Offline. Showing your last saved data.";if(itemsReady){render();runRecur()}}
 }
 function recat(){try{let n=0;items=items.map(i=>{if(i.cat!=="lain"||i.skipped||!(i.note||i.det))return i;const c=guessCat(String(i.note||"")+" "+String(i.det||"").split("\n")[0],"");if(!c||c==="lain"||c==="income"||!CAT[c])return i;const {id,...d}=i;const nd={...d,cat:c};enqueue({t:"set",id,d:enrich(nd)});n++;return {id,...nd}});if(n)saveQ()}catch(e){}}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{try{r.update()}catch(e){}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")try{r.update()}catch(e){}})}).catch(()=>{});
+if("serviceWorker" in navigator){let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done)return;done=true;const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.value;if(!busy)location.reload()})}
+fetch("sw.js",{cache:"no-cache"}).then(r=>r.text()).then(t=>{const m=t.match(/pocket-v(\d+)/);if(m&&$("pkver"))$("pkver").textContent="Pocket v"+m[1]}).catch(()=>{});
 
 // Android Back: close the top layer first, then go Home, then leave the app
 const curView=()=>{const b=document.querySelector('#tabbar button[aria-current="page"]');return b?b.dataset.v:"home"};
