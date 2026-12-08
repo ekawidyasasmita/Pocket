@@ -87,6 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdx div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0}.pdx div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdx div b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdtot{font-weight:800}
+.cnrow{margin:6px 0 4px}.cnlbl{font-size:13px;color:var(--mute);font-weight:700}.cnbox{display:flex;gap:8px;align-items:center;margin-top:6px}.cnbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink)}.cnbox .sbtn{flex:0 0 auto}.cnbox code.tap{cursor:pointer}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
 .sumc span{font-size:13px;color:var(--mute)}.sumc b{font-size:19px;font-weight:800;overflow-wrap:anywhere}.sumc small{font-size:12px;color:var(--mute)}
@@ -957,6 +958,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   </div>
   <div class="psec" data-sec="server">
     <p class="hint" style="margin-top:10px" id="svstate"></p>
+    <div class="cnrow" id="cnrow" hidden><span class="cnlbl">Connect link</span><div class="cnbox"><code id="cnlink" data-noi18n></code><button type="button" class="sbtn" id="cncopy">Copy</button></div><p class="hint" style="margin:6px 0 10px">Open this link on another phone, tablet or laptop to see the same data. Keep it private: anyone with it can see and change your Pocket.</p></div>
     <button type="button" class="go" id="svsync">Sync now</button>
     <button type="button" class="go" id="bkdl" style="margin-top:8px">Download backup</button>
     <label class="tog" style="display:flex;justify-content:center;width:100%;margin-top:8px;cursor:pointer">Restore from backup<input type="file" id="bkin" accept="application/json,.json" hidden></label>
@@ -1345,7 +1347,7 @@ $("cutsel").onchange=async()=>{const c=+$("cutsel").value;try{await api.prof({cu
 $("rcat").innerHTML=ALL.map(c=>`<option value="${c.k}">${c.n}</option>`).join("");
 let rcatTouched=false;$("rcat").onchange=()=>rcatTouched=true;
 $("rin").addEventListener("input",()=>{if(rcatTouched)return;const p=parseLine($("rin").value);if(!p.err)$("rcat").value=p.cat});
-function renderPlan(){
+function renderPlan(){try{renderConnect()}catch(e){}
   $("cutsel").value=String(cut);
   const CP=period(...periodOf(today()));
   const used=k=>items.filter(i=>!i.skipped&&i.cat===k&&String(i.date)>=CP.s&&String(i.date)<CP.e).reduce((s,i)=>s+(+i.amt||0),0);
@@ -1359,7 +1361,7 @@ function renderPlan(){
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
 const SECT={help:"Help & troubleshooting",bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
-function openSec(sec){if(sec==="bal"){try{if(!$("spage").hidden)closeSettings()}catch(e){}setView("goals");return}if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
+function openSec(sec){try{renderConnect()}catch(e){}if(sec==="bal"){try{if(!$("spage").hidden)closeSettings()}catch(e){}setView("goals");return}if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
 $("planb").onclick=e=>{e.stopPropagation();const m=$("pmenu");if(!m.hidden){closeMenu();return}
@@ -1482,7 +1484,7 @@ function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of 
     if(d.w===id)b-=sg*a;for(const p of pays){const pa=+p.a||0;tr+=pa;if((p.w||d.w)===id)b+=sg*pa}
     const rest=Math.min(+d.paid||0,a)-tr;if(rest>0&&d.w===id)b+=sg*rest}return b}
 var mvPending=null;
-function renderMoney(){try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
+function renderMoney(){try{renderConnect()}catch(e){}try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
@@ -1775,6 +1777,13 @@ function saveBackup(auto){const data=JSON.stringify({...profObj(),items}),bl=new
 function autoBackup(){try{if(!items.length)return;const P=period(...periodOf(today())),last=localStorage.getItem("pk_lastbk")||"";if(last<P.s)setTimeout(()=>saveBackup(true),1500)}catch(e){}}
 $("bkdl").onclick=()=>saveBackup(false);
 $("bkin").onchange=async()=>{const f=$("bkin").files[0];$("bkin").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const prev={...profObj(),items};items=d.items;applyProf(d);if(CFG){for(const i of items)enqueue({t:"set",id:i.id,d:enrich(i)});enqueue({t:"prof",d:profObj()})}else lsave();render();renderPlan();closePlan();showToast("Backup restored")}catch(e){showToast("That file isn't a Pocket backup.")}};
+function connectLink(){const b=BOOKS.find(x=>uidOf(x)===CUR&&x.owner)||BOOKS.find(x=>x.owner);return b?APPURL+"#connect="+encodeURIComponent(b.url)+"~"+encodeURIComponent(b.key):""}
+let cnPending=null;
+function renderConnect(){const r=$("cnrow");if(!r)return;if(cnPending&&showBal){const f=cnPending;cnPending=null;setTimeout(f,0)}const L=connectLink();r.hidden=!L;if(!L)return;const hid=!pinh||!showBal;$("cnlink").textContent=hid?APPURL+"#connect=••••••••":L;$("cnlink").classList.toggle("tap",hid)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(x){return false}}}
+function cnGate(f){if(!pinh){showToast("Set a PIN first: ⋮ → Balance PIN");return}if(showBal){f();return}cnPending=f;if(fpId())tryFp();else setLocked(true)}
+$("cnlink").onclick=()=>cnGate(()=>renderConnect());
+$("cncopy").onclick=()=>cnGate(async()=>{const L=connectLink();if(!L)return;const ok=await copyText(L);showToast(ok?"Connect link copied":"Unlocked. Tap Copy again.");renderConnect()});
 $("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
 $("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
 // ---- books
