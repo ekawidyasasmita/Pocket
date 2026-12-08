@@ -101,6 +101,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fontsel{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;padding:0 10px;max-width:60%}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,code,[contenteditable]{-webkit-user-select:text;user-select:text}
 .lpchip{position:fixed;z-index:9999;display:flex;gap:4px;background:#2b2017;padding:5px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}.lpchip[hidden]{display:none}.lpchip button{border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:0 12px;border-radius:10px}.lpchip button+button{border-left:1px solid rgba(255,255,255,.2);border-radius:0 10px 10px 0}.lpsel{background:rgba(255,200,60,.25)!important;border-radius:8px}
+.ringwrap{position:relative}.heye{position:absolute;top:8px;right:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:var(--hfx);color:var(--hink);display:grid;place-items:center;padding:0}
+:root:is([data-skin=cozy],[data-skin=candy]) .heye{top:10px;left:10px;right:auto}
+.ringwrap .heye svg{position:static!important;width:20px!important;height:20px!important;filter:none!important}
+body.hmask :is(#big,#of,#pace,.brk .amt,.brk .nm small:not(.mom),#hnotes .hnote span,#bfav b,.cdet b,.cds){filter:blur(7px);pointer-events:none}
 .cnrow{margin:6px 0 4px}.cnlbl{font-size:13px;color:var(--mute);font-weight:700}.cnbox{display:flex;gap:8px;align-items:center;margin-top:6px}.cnbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink)}.cnbox .sbtn{flex:0 0 auto}.cnbox code.tap{cursor:pointer}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
@@ -680,7 +684,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="tright"><button type="button" class="cutb" id="cutb"></button><div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div></div><button class="planbtn" id="planb" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
     </div>
     <div class="hgrid" id="hgrid">
-      <div class="ringcol" id="ringcol"><div class="ringwrap" id="ringwrap"><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg>
+      <div class="ringcol" id="ringcol"><div class="ringwrap" id="ringwrap"><button type="button" class="heye" id="heye" aria-label="Hide amounts"></button><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg>
         <div class="center"><div class="lbl" id="biglbl">This month's spending</div><div class="bignum" id="big">Rp 0</div><div class="of" id="of"></div><button class="linkb" id="editb">Set a budget</button></div>
       </div>
       <div class="qbar" id="bar"><form id="bf" novalidate><button type="button" id="bdet" aria-label="Detailed form">☰</button><button type="button" id="bcam" class="camb" aria-label="Scan a receipt" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="bin" autocomplete="off" placeholder="Add expense…" aria-label="Type an expense" enterkeyhint="send"><button class="send">Save</button></form><div class="qprev" id="bprev"></div><div class="favs" id="bfav"></div></div></div>
@@ -1505,7 +1509,7 @@ function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of 
     if(d.w===id)b-=sg*a;for(const p of pays){const pa=+p.a||0;tr+=pa;if((p.w||d.w)===id)b+=sg*pa}
     const rest=Math.min(+d.paid||0,a)-tr;if(rest>0&&d.w===id)b+=sg*rest}return b}
 var mvPending=null;
-function renderMoney(){try{renderConnect()}catch(e){}try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
+function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pkHomeUnlock()}catch(e){}try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
@@ -1812,7 +1816,7 @@ function fmtThou(el,free){const v=el.value,c=el.selectionStart==null?v.length:el
 document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||e.isComposing)return;if(el.inputMode==="numeric"&&!/^pin|^lk/.test(el.id)&&el.type!=="password")fmtThou(el,false);else if(el.id==="bin"||el.id==="ain")fmtThou(el,true)});
 {let lpT=0,lpX=0,lpY=0,lpEl=null,lpEat=false;const chip=document.createElement("div");chip.className="lpchip";chip.hidden=true;document.body.appendChild(chip);
  const hide=()=>{chip.hidden=true};
- const pick=t=>{let el=t.nodeType===3?t.parentElement:t;if(!el||el.closest("input,textarea,select,.lpchip,.tabbar,svg,.pad"))return null;
+ const pick=t=>{let el=t.nodeType===3?t.parentElement:t;if(!el||el.closest("input,textarea,select,.lpchip,.tabbar,svg,.pad"))return null;if(document.body.classList.contains("hmask")&&el.closest("#hgrid"))return null;
    while(el&&el!==document.body){const tx=(el.innerText||"").trim();if(tx&&tx.length<=140&&!/\n.*\n.*\n/.test(tx))return {el,tx};if(tx.length>140)return null;el=el.parentElement}return null};
  document.addEventListener("touchstart",e=>{hide();if(e.touches.length!==1)return;const t=e.touches[0];lpX=t.clientX;lpY=t.clientY;const p=pick(e.target);if(!p)return;clearTimeout(lpT);
    lpT=setTimeout(()=>{lpEl=p;lpEat=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}
@@ -1826,6 +1830,11 @@ document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLI
  document.addEventListener("click",e=>{if(lpEat&&!e.target.closest(".lpchip")){e.preventDefault();e.stopImmediatePropagation();lpEat=false;return}lpEat=false;if(!e.target.closest(".lpchip"))hide()},true);
  document.addEventListener("contextmenu",e=>{if(lpEl&&!chip.hidden)e.preventDefault()});
  addEventListener("scroll",hide,{passive:true});}
+{let hHide=false;try{hHide=localStorage.getItem("pk_hhide")==="1"}catch(e){}let hPend=null;
+ const paint=()=>{document.body.classList.toggle("hmask",hHide);const b=$("heye");b.innerHTML=hHide?EYE_OFF:EYE_ON;b.setAttribute("aria-label",hHide?"Show amounts":"Hide amounts")};
+ const save=()=>{try{localStorage.setItem("pk_hhide",hHide?"1":"0")}catch(e){}paint()};
+ $("heye").onclick=e=>{e.stopPropagation();if(!hHide){hHide=true;save();return}if(!pinh||showBal){hHide=false;save();return}hPend=true;if(fpId())tryFp();else setLocked(true)};
+ window.pkHomeUnlock=()=>{if(hPend&&showBal){hPend=null;hHide=false;save()}};paint()}
 document.addEventListener("submit",e=>{const f=e.target,t=Date.now();if(f._pkT&&t-f._pkT<1500){e.preventDefault();e.stopImmediatePropagation();return}f._pkT=t},true);
 $("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
 $("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
