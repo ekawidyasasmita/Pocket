@@ -1840,7 +1840,7 @@ document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLI
  document.addEventListener("click",e=>{if(lpEat&&!e.target.closest(".lpchip")){e.preventDefault();e.stopImmediatePropagation();lpEat=false;return}lpEat=false;if(!e.target.closest(".lpchip"))hide()},true);
  document.addEventListener("contextmenu",e=>{if(lpEl&&!chip.hidden)e.preventDefault()});
  addEventListener("scroll",hide,{passive:true});}
-{let hHide=false;try{hHide=localStorage.getItem("pk_hhide")==="1"}catch(e){}let hPend=null;
+{let hHide=true,hAway=0;let hPend=null;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hAway=Date.now();else if(hAway&&Date.now()-hAway>60000&&!hHide){hHide=true;save()}});
  const paint=()=>{document.body.classList.toggle("hmask",hHide);const b=$("heye");b.innerHTML=hHide?EYE_OFF:EYE_ON;b.setAttribute("aria-label",hHide?"Show amounts":"Hide amounts")};
  const save=()=>{try{localStorage.setItem("pk_hhide",hHide?"1":"0")}catch(e){}paint()};
  $("heye").onclick=e=>{e.stopPropagation();if(!hHide){hHide=true;save();return}if(!pinh||showBal){hHide=false;save();return}hPend=true;if(fpId())tryFp();else setLocked(true)};
