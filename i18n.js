@@ -8,7 +8,7 @@ if(THEME==="light"||THEME==="dark")R.setAttribute("data-theme",THEME);
 window.PK_LANG=LANG;window.PK_THEME=THEME;
 window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}location.reload()};
 var SKIN="classic";try{SKIN=localStorage.getItem("pk_skin")||"classic"}catch(e){}
-var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#1d1611"],candy:["#f6f0ff","#191325"],cream:["#fbf4e6","#2a221b"]};
+var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fbf4e6","#1d1813"]};
 function skinFonts(){if(SKIN==="classic"||document.getElementById("skinfont"))return;var l=document.createElement("link");l.id="skinfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap";document.head.appendChild(l)}
 function applySkin(s){SKIN=BARS[s]?s:"classic";window.PK_SKIN=SKIN;if(SKIN==="classic")R.removeAttribute("data-skin");else R.setAttribute("data-skin",SKIN==="cream"?"cozy":SKIN);if(SKIN==="cream")R.setAttribute("data-cream","");else R.removeAttribute("data-cream");skinFonts()}
 applySkin(SKIN);
