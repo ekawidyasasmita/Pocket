@@ -62,6 +62,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brk{display:grid;gap:2px}
 .brk button{display:grid;grid-template-columns:12px minmax(0,1fr) auto 3.2em;gap:10px;align-items:center;text-align:left;border:0;background:none;color:var(--hink);padding:8px 10px;border-radius:10px;font-size:15px}
 .cdet{margin:2px 0 10px 32px;padding:6px 12px;border-left:2px solid var(--hfx2)}.cdr{display:grid;grid-template-columns:minmax(0,1fr) 3em auto;gap:10px;align-items:baseline;padding:6px 0;color:var(--hink);font-size:14px}.cdn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdn small{color:var(--hmute);margin-left:6px;font-size:12px}.cdp{color:var(--hmute);font-size:12px;text-align:right}.cdr b{font-weight:600}.cds{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin:2px 0 2px 10px;padding-left:10px;border-left:1px dashed var(--hfx2)}.cds span{font-size:12.5px;color:var(--hmute);overflow-wrap:anywhere}
+.pdhead,.pdrow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:6px;align-items:center}
+.pdhead{font-size:12px;color:var(--mute);padding:0 10px 6px;border-bottom:1px solid var(--line)}
+.pdhead span:not(:first-child),.pdrow b{text-align:right}
+.pdrow{width:100%;border:0;box-shadow:none!important;background:none;color:var(--ink);font:inherit;padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;border-radius:0}
+.pdrow[aria-expanded=true]{background:var(--soft)}
+.pdrow span{font-weight:600;font-size:14px}.pdrow small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.pdrow b{font-size:13px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdrow .in,.pdx .in{color:var(--inc)}.pdrow .out,.pdx .out{color:var(--hot)}.pdrow .z{color:var(--mute);font-weight:500}
+.pdx{padding:4px 12px 10px 22px;border-bottom:1px solid var(--line)}
+.pdx div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0}.pdx div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdx div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pdtot{font-weight:800}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
 .sumc span{font-size:13px;color:var(--mute)}.sumc b{font-size:19px;font-weight:800;overflow-wrap:anywhere}.sumc small{font-size:12px;color:var(--mute)}
@@ -672,6 +684,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="sumchart" id="sumchart" aria-label="Income and expenses, recent periods"></div>
   <div class="sumleg"><span><i class="li"></i>Income</span><span><i class="lo"></i>Expenses</span><span><i class="ln"></i>Net (number under the line)</span></div>
 </section>
+<section class="wrap panel" aria-label="Per day"><div class="chead"><h2>Per day</h2><span id="pdnote"></span></div><div class="pdhead"><span>Date</span><span>Income</span><span>Expenses</span><span>Net</span></div><div id="perday"></div></section>
 <section class="wrap panel" aria-label="This period"><div class="chead"><h2>This period</h2></div><div class="stats lightstats" id="stats"></div></section>
   <section class="wrap panel" aria-label="Spending per day">
     <div class="chead"><h2 id="ctitle">Daily spending</h2><span id="cnote"></span></div>
@@ -1547,7 +1560,7 @@ function allPeriods(){
   for(let k=0;k<600;k++){out.push(period(y,m));if(y===ey&&m===em)break;m++;if(m>11){m=0;y++}}
   return out;
 }
-function renderCompare(){renderTrend();try{renderSummary()}catch(e){}
+function renderCompare(){renderTrend();try{renderSummary()}catch(e){}try{renderPerDay()}catch(e){}
   const ps=allPeriods(),cur=period(...periodOf(today()));
   $("cmpt").textContent=cview==="m"?"Compare by month":"Compare by year";
   let rows;
@@ -1971,6 +1984,20 @@ function catDetail(list,c){const g={},rows=[];
 
 // Summary (Insights): balance, income, expenses and net for a day, week or month
 let sumG="m";try{sumG=localStorage.getItem("pk_sumg")||"m"}catch(e){}
+let pdOpen=null;
+function renderPerDay(){if(!$("perday"))return;const P=period(vy,vm),T=today(),days={};
+  for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;(days[d]=days[d]||[]).push(i)}
+  const ks=Object.keys(days).sort().reverse();let ti=0,to=0;
+  const f=v=>v?rp(v).replace("Rp ",""):"–";
+  const rows=ks.map(d=>{const arr=days[d];let inc=0,out=0;for(const i of arr){if(isInc(i))inc+=+i.amt||0;else out+=+i.amt||0}ti+=inc;to+=out;const net=inc-out;
+    const dt=new Date(d+"T00:00:00"),lbl=d===T?"Today":d===shiftDay(-1)?"Yesterday":`${dt.getDate()} ${MON[dt.getMonth()].slice(0,3)}`,open=pdOpen===d;
+    const det=open?`<div class="pdx">${arr.sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const c=CAT[i.cat]||CAT.lain,inn=isInc(i),t=String(i.note||(i.det?String(i.det).split("\n")[0].replace(/\s+[\d.]+$/,""):"")||c.n);return `<div><span>${ICO[i.cat]||""} ${esc(t)}</span><b class="${inn?"in":"out"}">${inn?"+":"−"}${rp(Math.abs(+i.amt||0))}</b></div>`}).join("")}</div>`:"";
+    return `<button type="button" class="pdrow" data-pd="${d}" aria-expanded="${open}"><span>${lbl}<small data-noi18n>${(window.PK_LANG==="id"?["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"])[dt.getDay()]}</small></span><b class="${inc?"in":"z"}">${f(inc)}</b><b class="${out?"out":"z"}">${f(out)}</b><b class="${net>0?"in":net<0?"out":"z"}">${net?(net>0?"+":"−")+f(Math.abs(net)):"0"}</b></button>${det}`}).join("");
+  $("pdnote").textContent=ks.length?PLabel():"";
+  $("perday").innerHTML=ks.length?rows+`<div class="pdrow pdtot"><span>Total</span><b class="in">${f(ti)}</b><b class="out">${f(to)}</b><b class="${ti-to>=0?"in":"out"}">${ti-to>=0?"+":"−"}${f(Math.abs(ti-to))}</b></div>`:`<p class="hint">Nothing recorded in this period yet.</p>`;
+  $("perday").querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{pdOpen=pdOpen===b.dataset.pd?null:b.dataset.pd;renderPerDay()});
+}
+function PLabel(){const P=period(vy,vm),a=P.sd,b=new Date(P.ed-864e5);return `${a.getDate()} ${MON[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MON[b.getMonth()].slice(0,3)}`}
 function sumRange(a,b){let inc=0,out=0;for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<a||d>b)continue;if(isInc(i))inc+=+i.amt||0;else out+=+i.amt||0}return {inc,out,net:inc-out}}
 const dPlus=(ds,n)=>{const d=new Date(ds+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d)};
 function sumBuckets(){const t=today(),out=[];

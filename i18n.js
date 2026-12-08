@@ -43,7 +43,7 @@ var D={
 "Export to Excel":"Ekspor ke Excel",
 "Today":"Hari ini","today":"hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
 "This period":"Periode ini","Daily average":"Rata-rata harian","Month-end forecast":"Perkiraan akhir bulan",
-"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Transactions":"Transaksi",
+"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Per day":"Per hari","Nothing recorded in this period yet.":"Belum ada catatan di periode ini.","Transactions":"Transaksi",
 "Compare by month":"Bandingkan per bulan","Compare by year":"Bandingkan per tahun",
 "By month":"Per bulan","By year":"Per tahun","Period":"Periode","vs before":"vs sebelumnya","now":"sekarang",
 "Average":"Rata-rata","Category":"Kategori","Change":"Perubahan","Total":"Total",
