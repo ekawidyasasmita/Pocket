@@ -597,6 +597,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-skin=cozy] .brk>button[aria-pressed=true],:root[data-skin=candy] .brk>button[aria-pressed=true]{background:var(--soft)}
 :root[data-skin=cozy] .tabbar button{background:#f6e7cc!important;box-shadow:inset 0 -4px 0 #e2cba6!important}
 :root[data-skin=cozy] .tabbar button[aria-current=page]{background:#f0c98a!important;box-shadow:inset 0 -4px 0 #d9a85e!important;color:#3a2a1c}
+:root[data-skin=cozy][data-cream]{--bg:light-dark(#fbf4e6,#2a221b);--panel:light-dark(#fffdf7,#382d24);--ink:light-dark(#3a2a1c,#f6ead8);--mute:light-dark(#8a735a,#c9b498);--line:light-dark(#efe2cb,#4a3c2f);--soft:light-dark(#f6ebd6,#43362a);--hsurf:var(--bg);--grid:light-dark(rgba(170,125,70,.12),rgba(255,230,190,.06));--sk1:#e9b872;--lime:#e9b872;--tabon:light-dark(#b9802f,#f0c98a);--pace:light-dark(#b9802f,#f0c98a);--skline:light-dark(#3a2a1c,#120d09)}
+:root[data-skin=cozy][data-cream] .ringwrap{--hink:var(--ink);--hmute:var(--mute);--hfx:light-dark(rgba(58,42,28,.12),rgba(255,240,215,.16));--hfx2:light-dark(rgba(58,42,28,.2),rgba(255,240,215,.26));background:#f6e4c4 url(art/cream-day.svg) right bottom/cover no-repeat;color:var(--ink)}
+:root[data-skin=cozy][data-cream][data-theme=dark] .ringwrap{background-color:#4a3a2c;background-image:url(art/cream-night.svg)}
+@media(prefers-color-scheme:dark){:root[data-skin=cozy][data-cream]:not([data-theme=light]) .ringwrap{background-color:#4a3a2c;background-image:url(art/cream-night.svg)}}
+:root[data-skin=cozy][data-cream] .ringwrap .bignum,:root[data-skin=cozy][data-cream] .ringwrap .lbl,:root[data-skin=cozy][data-cream] .ringwrap .of{text-shadow:none}
+:root[data-skin=cozy][data-cream] .ringwrap .linkb{color:var(--ink)}
+:root[data-skin=cozy][data-cream] .go,:root[data-skin=cozy][data-cream] .msg.me,:root[data-skin=cozy][data-cream] .fpgo,:root[data-skin=cozy][data-cream] .seg button[aria-pressed=true]{background:#e9b872;color:#3a2a1c}
 :root[data-skin=cozy] .lock{background:#2b2017}:root[data-skin=candy] .lock{background:#2a1d45}
 :root[data-skin=cozy] .sphead,:root[data-skin=candy] .sphead{background:var(--bg)}
 :root[data-skin=cozy] .seg button[aria-pressed=true],:root[data-skin=candy] .seg button[aria-pressed=true]{background:var(--sk1);color:#2b1a0b}
@@ -780,7 +787,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="sgrp"><h4>Appearance</h4><div class="card">
       <div class="srow"><span>Language</span><span class="seg" id="seglang" data-noi18n><button type="button" data-l="en">English</button><button type="button" data-l="id">Indonesia</button></span></div>
       <div class="srow"><span>Theme</span><span class="seg" id="segtheme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
-      <div class="srow"><span>Style</span><span class="seg" id="segskin" data-noi18n><button type="button" data-s="classic">Classic</button><button type="button" data-s="cozy">Cozy</button><button type="button" data-s="candy">Candy</button></span></div>
+      <div class="srow"><span>Style</span><span class="seg" id="segskin" data-noi18n><button type="button" data-s="classic">Classic</button><button type="button" data-s="cozy">Cozy</button><button type="button" data-s="candy">Candy</button><button type="button" data-s="cream">Cream</button></span></div>
       <div class="srow"><span>Home shows</span><span class="seg" id="seghome"><button type="button" data-h="spend">Spending</button><button type="button" data-h="left">Left from salary</button></span></div>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
