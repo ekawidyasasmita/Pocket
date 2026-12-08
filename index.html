@@ -1397,7 +1397,7 @@ $("pmenu").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>openSec(b.dat
 document.addEventListener("click",e=>{if(!$("pmenu").hidden&&!$("pmenu").contains(e.target))closeMenu()});
 window.addEventListener("scroll",()=>{if(!$("pmenu").hidden)closeMenu()},{passive:true});
 $("cutb").onclick=()=>openSec("cut");
-const closePlan=()=>{document.body.classList.remove("plan");try{mvReset()}catch(e){}if(!$("spage").hidden)setTimeout(renderSettings,0);if(showBal){showBal=false;wfix=null;renderMoney()}};
+const closePlan=()=>{document.body.classList.remove("plan");try{cnOpen=false;renderConnect()}catch(e){}try{mvReset()}catch(e){}if(!$("spage").hidden)setTimeout(renderSettings,0);if(showBal){showBal=false;wfix=null;renderMoney()}};
 $("planx").onclick=closePlan;
 $("scrim").addEventListener("click",closePlan);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlan();closeMenu()}});
@@ -1803,10 +1803,10 @@ function autoBackup(){try{if(!items.length)return;const P=period(...periodOf(tod
 $("bkdl").onclick=()=>saveBackup(false);
 $("bkin").onchange=async()=>{const f=$("bkin").files[0];$("bkin").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const prev={...profObj(),items};items=d.items;applyProf(d);if(CFG){for(const i of items)enqueue({t:"set",id:i.id,d:enrich(i)});enqueue({t:"prof",d:profObj()})}else lsave();render();renderPlan();closePlan();showToast("Backup restored")}catch(e){showToast("That file isn't a Pocket backup.")}};
 function connectLink(){const b=BOOKS.find(x=>uidOf(x)===CUR&&x.owner)||BOOKS.find(x=>x.owner);return b?APPURL+"#connect="+encodeURIComponent(b.url)+"~"+encodeURIComponent(b.key):""}
-let cnPending=null;
-function renderConnect(){const r=$("cnrow");if(!r)return;if(cnPending&&showBal){const f=cnPending;cnPending=null;setTimeout(f,0)}const L=connectLink();r.hidden=!L;if(!L)return;const hid=!pinh||!showBal;$("cnlink").textContent=hid?APPURL+"#connect=••••••••":L;$("cnlink").classList.toggle("tap",hid)}
+let cnPending=null,cnOpen=false;
+function renderConnect(){const r=$("cnrow");if(!r)return;if(cnPending&&showBal){const f=cnPending;cnPending=null;cnOpen=true;showBal=false;setTimeout(()=>{try{renderMoney()}catch(e){}f()},0)}const L=connectLink();r.hidden=!L;if(!L)return;const hid=!pinh||!cnOpen;$("cnlink").textContent=hid?APPURL+"#connect=••••••••":L;$("cnlink").classList.toggle("tap",hid)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(x){return false}}}
-function cnGate(f){if(!pinh){showToast("Set a PIN first: ⋮ → Balance PIN");return}if(showBal){f();return}cnPending=f;if(fpId())tryFp();else setLocked(true)}
+function cnGate(f){if(!pinh){showToast("Set a PIN first: ⋮ → Balance PIN");return}if(cnOpen){f();return}cnPending=f;if(fpId())tryFp();else setLocked(true)}
 $("cnlink").onclick=()=>cnGate(()=>renderConnect());
 $("cncopy").onclick=()=>cnGate(async()=>{const L=connectLink();if(!L)return;const ok=await copyText(L);showToast(ok?"Connect link copied":"Unlocked. Tap Copy again.");renderConnect()});
 $("sumcp").onclick=async()=>{if(document.body.classList.contains("hmask")){showToast("Amounts are hidden. Tap the eye on Home to show them.");return}const t=[$("sumrange").textContent,"Income "+$("sumin").textContent,"Expenses "+$("sumout").textContent,"Net "+$("sumnet").textContent].concat(showBal&&!/•/.test($("sumbalv").textContent)?["Balance "+$("sumbalv").textContent]:[]);const id=window.PK_LANG==="id";const txt=id?t.join("\n").replace(/^Income /m,"Pemasukan ").replace(/^Expenses /m,"Pengeluaran ").replace(/^Net /m,"Bersih ").replace(/^Balance /m,"Saldo "):t.join("\n");const ok=await copyText("Pocket · "+txt);showToast(ok?"Summary copied":"Couldn't copy. Try again.")};
@@ -1834,7 +1834,7 @@ document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLI
  const paint=()=>{document.body.classList.toggle("hmask",hHide);const b=$("heye");b.innerHTML=hHide?EYE_OFF:EYE_ON;b.setAttribute("aria-label",hHide?"Show amounts":"Hide amounts")};
  const save=()=>{try{localStorage.setItem("pk_hhide",hHide?"1":"0")}catch(e){}paint()};
  $("heye").onclick=e=>{e.stopPropagation();if(!hHide){hHide=true;save();return}if(!pinh||showBal){hHide=false;save();return}hPend=true;if(fpId())tryFp();else setLocked(true)};
- window.pkHomeUnlock=()=>{if(hPend&&showBal){hPend=null;hHide=false;save()}};paint()}
+ window.pkHomeUnlock=()=>{if(hPend&&showBal){hPend=null;hHide=false;save();showBal=false;setTimeout(()=>{try{renderMoney()}catch(e){}},0)}};paint()}
 document.addEventListener("submit",e=>{const f=e.target,t=Date.now();if(f._pkT&&t-f._pkT<1500){e.preventDefault();e.stopImmediatePropagation();return}f._pkT=t},true);
 $("svsync").onclick=async()=>{await flush();try{const j=await srv({a:"load"});items=j.items||[];applyProf(j.prof);hasAI=!!j.ai;applyOpsLocal(Q);cacheAll();render();renderPlan();showToast("Synced")}catch(e){showToast("Couldn't reach your server. Try again later.")}};
 $("aif").addEventListener("submit",async e=>{e.preventDefault();const k=$("aiin").value.trim();if(k.length<20){$("aierr").textContent="That doesn't look like a Gemini key.";return}$("aierr").textContent="";try{if(CFG)await srv({a:"setkey",key:k});else localStorage.setItem("pk_gkey",k);hasAI=true;$("aiin").value="";closePlan();showToast("AI key saved")}catch(x){$("aierr").textContent="Couldn't save. Check your connection."}});
