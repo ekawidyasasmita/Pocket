@@ -87,6 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdx div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0}.pdx div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdx div b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdtot{font-weight:800}
+#big,.sumc b,.pdrow b{white-space:nowrap;overflow:hidden;display:block;max-width:100%;text-overflow:clip!important}.center{min-width:0;max-width:100%}.sumc{min-width:0}
 .cnrow{margin:6px 0 4px}.cnlbl{font-size:13px;color:var(--mute);font-weight:700}.cnbox{display:flex;gap:8px;align-items:center;margin-top:6px}.cnbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink)}.cnbox .sbtn{flex:0 0 auto}.cnbox code.tap{cursor:pointer}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
@@ -114,6 +115,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brk .pc{color:var(--hmute);text-align:right;font-variant-numeric:tabular-nums}
 .brk .track{grid-column:2/5;height:4px;background:var(--hfx);border-radius:2px;overflow:hidden}
 .brk .track span{display:block;height:100%}
+.brk small.mom{display:block;font-size:12px;font-weight:600;color:var(--hmute)}.brk small.mom.up{color:#e2603f}.brk small.mom.dn{color:#2a9d5c}
+@media(max-width:380px){:root:is([data-skin=cozy],[data-skin=candy]) .tabbar button[aria-current=page]{font-size:15px}:root:is([data-skin=cozy],[data-skin=candy]) .tabbar{gap:6px;padding:6px}}
+.momleg{font-size:12px;color:var(--hmute);margin:6px 10px 2px}:root:is([data-skin=cozy],[data-skin=candy]) .momleg{color:var(--mute)}
 .brk .none{color:var(--hmute);padding:8px 10px}
 .cutb{border:0;background:none;color:var(--hmute);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:40px}
 .cutb:hover{color:var(--hink)}
@@ -273,6 +277,7 @@ body.plan{overflow:hidden}
 .ctab th{font-size:13px;color:var(--mute);font-weight:600}
 .ctab th:first-child,.ctab td:first-child{text-align:left}
 .ctab td:first-child{font-weight:600}
+@media(max-width:520px){.ctab{font-size:13px}.ctab th,.ctab td{padding:9px 4px}.ctab th{font-size:11.5px;white-space:normal}.ctab td small{font-size:11px}#ct1 th:nth-child(4),#ct1 td:nth-child(4){display:none}#ct1 td:first-child,#ct2 td:first-child{white-space:normal}#ct1 .sb{display:none}#ct1,#ct2{font-size:13px}}
 .ctab td:first-child small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .ctab tr.cur td{background:var(--soft)}
 .ctab tr.go td:first-child{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
@@ -1076,7 +1081,8 @@ function render(){
   fitBig();
   const avg=spent/Math.max(tDay,1);
   $("stats").innerHTML=`<div>Daily average<b>${rp(avg)}</b></div>`+(isNow?`<div>${"At this pace by "+sh(dayAt(dim-1))}<b>${tDay>=5?rp(avg*dim):"–"}</b>${tDay>=5?"":`<small class="sn">Shows after 5 days</small>`}</div>`:`<div>Transactions<b>${month.length}</b></div>`)+`<div>Top category<b>${byCat[0]&&byCat[0].t?esc(byCat[0].n):"–"}</b></div>`;
-  $("brk").innerHTML=byCat.length?byCat.map(c=>{const L=+cb[c.k]||0,over=L&&c.t>L,w=L?Math.min(c.t/L,1)*100:c.t/(byCat[0].t||1)*100;return `<button data-k="${c.k}" aria-pressed="${filter===c.k}"><i style="--c:${c.c}">${ICO[c.k]||""}</i><span class="nm"><span>${esc(c.n)}</span>${L?`<small class="${over?"ov":""}">${over?rp(c.t-L)+" over":rp(L-c.t)+" left"} of ${rp(L)}</small>`:""}</span><span class="amt">${rp(c.t)}</span><span class="pc${over?" ov":""}">${L?Math.round(c.t/L*100):Math.round(c.t/(spent||1)*100)}%</span><span class="track"><span style="width:${w}%;background:${over?"#ff8a6b":c.c}"></span></span></button>${filter===c.k?catDetail(month.filter(i=>i.cat===c.k),c):""}`}).join(""):`<div class="none">Categories show up here once you add expenses.</div>`;
+  const PCAT=(()=>{try{return sumP(prevPeriod(period(vy,vm))).cats}catch(e){return {}}})();
+  $("brk").innerHTML=byCat.length?byCat.map(c=>{const L=+cb[c.k]||0,pv=PCAT[c.k]||0,dm=pv?Math.round((c.t-pv)/pv*100):null,MOM=dm===null||!c.t?"":`<small class="mom ${dm>0?"up":dm<0?"dn":""}">${dm>0?"▲ "+dm:dm<0?"▼ "+(-dm):"="}${dm?"%":""}</small>`,over=L&&c.t>L,w=L?Math.min(c.t/L,1)*100:c.t/(byCat[0].t||1)*100;return `<button data-k="${c.k}" aria-pressed="${filter===c.k}"><i style="--c:${c.c}">${ICO[c.k]||""}</i><span class="nm"><span>${esc(c.n)}</span>${L?`<small class="${over?"ov":""}">${over?rp(c.t-L)+" over":rp(L-c.t)+" left"} of ${rp(L)}</small>`:""}${MOM}</span><span class="amt">${rp(c.t)}</span><span class="pc${over?" ov":""}">${L?Math.round(c.t/L*100):Math.round(c.t/(spent||1)*100)}%</span><span class="track"><span style="width:${w}%;background:${over?"#ff8a6b":c.c}"></span></span></button>${filter===c.k?catDetail(month.filter(i=>i.cat===c.k),c):""}`}).join("")+(Object.keys(PCAT).length?`<p class="momleg">▲▼ compared with last month</p>`:""):`<div class="none">Categories show up here once you add expenses.</div>`;
   $("brk").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=filter===b.dataset.k?null:b.dataset.k;render()});
   // chart
   const per=Array.from({length:dim},(_,d)=>{const ds=ymd(dayAt(d));return month.filter(i=>i.date===ds&&(!filter||i.cat===filter)).reduce((s,i)=>s+(+i.amt||0),0)});
@@ -1576,7 +1582,7 @@ function allPeriods(){
   for(let k=0;k<600;k++){out.push(period(y,m));if(y===ey&&m===em)break;m++;if(m>11){m=0;y++}}
   return out;
 }
-function renderCompare(){renderTrend();try{renderSummary()}catch(e){}try{renderPerDay()}catch(e){}
+function renderCompare(){fitSoon();renderTrend();try{renderSummary()}catch(e){}try{renderPerDay()}catch(e){}
   const ps=allPeriods(),cur=period(...periodOf(today()));
   $("cmpt").textContent=cview==="m"?"Compare by month":"Compare by year";
   let rows;
@@ -1587,11 +1593,11 @@ function renderCompare(){renderTrend();try{renderSummary()}catch(e){}try{renderP
   const mx=Math.max(...rows.map(r=>r.spent),1);
   const delta=(i)=>{const p=rows[i+1];if(!p||!p.spent)return `<td class="mt">–</td>`;const d=(rows[i].spent-p.spent)/p.spent*100;return `<td class="${d>2?"neg":d<-2?"in":""}">${d>0?"+":""}${Math.round(d)}%</td>`};
   let ti=0,ts=0;
-  $("ct1").innerHTML=`<thead><tr><th>${cview==="m"?"Period":"Year"}</th><th>Money in</th><th>Spent</th><th>Saved</th><th>vs before</th></tr></thead><tbody>${rows.map((r,i)=>{ti+=r.inc;ts+=r.spent;const net=r.inc-r.spent;return `<tr class="${r.cur?"cur ":""}${r.P?"go":""}"${r.P?` data-ps="${r.P.s}"`:""}><td>${esc(r.label)}${r.sub?`<small>${esc(r.sub)}${r.cur?" · now":""}</small>`:r.cur?"<small>now</small>":""}</td><td class="${r.inc?"in":""}">${r.inc?rp(r.inc):"–"}</td><td>${rp(r.spent)}<span class="sb" style="width:${Math.max(r.spent/mx*100,2)}%"></span></td><td class="${!r.inc?"":net>=0?"in":"neg"}">${r.inc?rp(net):"–"}</td>${delta(i)}</tr>`}).join("")}</tbody>${rows.length>1?`<tfoot><tr><td>${cview==="m"?"Average":"Average / year"}</td><td>${rp(ti/rows.length)}</td><td>${rp(ts/rows.length)}</td><td>${ti?rp((ti-ts)/rows.length):"–"}</td><td></td></tr></tfoot>`:""}`;
+  $("ct1").innerHTML=`<thead><tr><th>${cview==="m"?"Period":"Year"}</th><th>Money in</th><th>Spent</th><th>Saved</th><th>vs before</th></tr></thead><tbody>${rows.map((r,i)=>{ti+=r.inc;ts+=r.spent;const net=r.inc-r.spent;return `<tr class="${r.cur?"cur ":""}${r.P?"go":""}"${r.P?` data-ps="${r.P.s}"`:""}><td>${esc(r.label)}${r.sub?`<small>${esc(r.sub)}${r.cur?" · now":""}</small>`:r.cur?"<small>now</small>":""}</td><td class="${r.inc?"in":""}">${r.inc?rpC(r.inc):"–"}</td><td>${rpC(r.spent)}<span class="sb" style="width:${Math.max(r.spent/mx*100,2)}%"></span></td><td class="${!r.inc?"":net>=0?"in":"neg"}">${r.inc?rpC(net):"–"}</td>${delta(i)}</tr>`}).join("")}</tbody>${rows.length>1?`<tfoot><tr><td>${cview==="m"?"Average":"Average / year"}</td><td>${rpC(ti/rows.length)}</td><td>${rpC(ts/rows.length)}</td><td>${ti?rpC((ti-ts)/rows.length):"–"}</td><td></td></tr></tfoot>`:""}`;
   $("ct1").querySelectorAll("tr[data-ps]").forEach(tr=>tr.onclick=()=>{const [y,m]=periodOf(tr.dataset.ps);vy=y;vm=m;render();window.scrollTo({top:0,behavior:"smooth"})});
   const cols=rows.slice(0,4).reverse(),used=CATS.filter(c=>cols.some(r=>r.cats[c.k]));
   $("ct2h").textContent=cview==="m"?"Spending by category, last "+cols.length+" period"+(cols.length>1?"s":""):"Spending by category per year";
-  $("ct2").innerHTML=used.length?`<thead><tr><th>Category</th>${cols.map(r=>`<th>${esc(cview==="m"&&cut!==1?r.label.split(" – ")[0]:r.label)}</th>`).join("")}${cols.length>1?"<th>Change</th>":""}</tr></thead><tbody>${used.map(c=>{const a=cols[0].cats[c.k]||0,b=cols[cols.length-1].cats[c.k]||0,d=b-a;return `<tr><td><span class="ci" style="background:${c.c}"></span>${esc(c.n)}</td>${cols.map(r=>`<td>${r.cats[c.k]?rp(r.cats[c.k]):"–"}</td>`).join("")}${cols.length>1?`<td class="${d>0?"neg":d<0?"in":""}">${d?(d>0?"↑ ":"↓ ")+rp(Math.abs(d)):"–"}</td>`:""}</tr>`}).join("")}</tbody><tfoot><tr><td>Total</td>${cols.map(r=>`<td>${rp(r.spent)}</td>`).join("")}${cols.length>1?"<td></td>":""}</tr></tfoot>`:"";
+  $("ct2").innerHTML=used.length?`<thead><tr><th>Category</th>${cols.map(r=>`<th>${esc(cview==="m"&&cut!==1?r.label.split(" – ")[0]:r.label)}</th>`).join("")}${cols.length>1?"<th>Change</th>":""}</tr></thead><tbody>${used.map(c=>{const a=cols[0].cats[c.k]||0,b=cols[cols.length-1].cats[c.k]||0,d=b-a;return `<tr><td><span class="ci" style="background:${c.c}"></span>${esc(c.n)}</td>${cols.map(r=>`<td>${r.cats[c.k]?rpC(r.cats[c.k]):"–"}</td>`).join("")}${cols.length>1?`<td class="${d>0?"neg":d<0?"in":""}">${d?(d>0?"↑ ":"↓ ")+rpC(Math.abs(d)):"–"}</td>`:""}</tr>`}).join("")}</tbody><tfoot><tr><td>Total</td>${cols.map(r=>`<td>${rpC(r.spent)}</td>`).join("")}${cols.length>1?"<td></td>":""}</tr></tfoot>`:"";
 }
 
 // swipe down to close a bottom sheet
@@ -1732,7 +1738,7 @@ function setView(v,after){if(v==="goals"&&pinh&&!showBal&&!wAuth){gatePending=af
   if(v!=="goals"&&curViewIs("goals")){wAuth=false;if(showBal){showBal=false;wfix=null;try{renderMoney()}catch(e){}}}
   setView0(v);if(typeof after==="function")setTimeout(after,0)}
 const curViewIs=v=>{const x=document.querySelector('.view[data-v="'+v+'"]');return !!x&&!x.hidden};
-function setView0(v){document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
+function setView0(v){try{fitSoon()}catch(e){}document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 setView("home");
 
@@ -2024,7 +2030,7 @@ function renderCal(){const P=period(vy,vm),T=today(),day={};
 function DAYL(dt){return (window.PK_LANG==="id"?["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"])[dt.getDay()]}
 function pdItems(arr){return arr.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const c=CAT[i.cat]||CAT.lain,inn=isInc(i),t=String(i.note||(i.det?String(i.det).split("\n")[0].replace(/\s+[\d.]+$/,""):"")||c.n);return `<div><span>${ICO[i.cat]||""} ${esc(t)}</span><b class="${inn?"in":"out"}">${inn?"+":"−"}${rp(Math.abs(+i.amt||0))}</b></div>`}).join("")}
 
-function renderPerDay(){if(!$("perday"))return;$("pdseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===pdMode));$("pdcal").hidden=pdMode!=="cal";$("pdlist").hidden=pdMode==="cal";if(pdMode==="cal")renderCal();const P=period(vy,vm),T=today(),days={};
+function renderPerDay(){fitSoon();if(!$("perday"))return;$("pdseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===pdMode));$("pdcal").hidden=pdMode!=="cal";$("pdlist").hidden=pdMode==="cal";if(pdMode==="cal")renderCal();const P=period(vy,vm),T=today(),days={};
   for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;(days[d]=days[d]||[]).push(i)}
   const ks=Object.keys(days).sort().reverse();let ti=0,to=0;
   const f=v=>v?rp(v).replace("Rp ",""):"–";
@@ -2045,8 +2051,12 @@ function sumBuckets(){const t=today(),out=[];
   else if(sumG==="w"){const d0=new Date(t+"T00:00:00"),wd=(d0.getDay()+6)%7,mon=dPlus(t,-wd);for(let k=5;k>=0;k--){const a=dPlus(mon,-7*k),b=dPlus(a,6);out.push({a,b,l:k===0?"This wk":sh(new Date(a+"T00:00:00")),cur:k===0})}}
   else{let P=period(...periodOf(t));const ps=[P];for(let k=0;k<5;k++){P=prevPeriod(P);ps.unshift(P)}ps.forEach((Q,k)=>out.push({a:Q.s,b:ymd(new Date(Q.ed.getTime()-864e5)),l:cut===1?MON[Q.sd.getMonth()].slice(0,3):sh(Q.sd),cur:k===5}))}
   return out}
+const rpC=v=>innerWidth<520?shortRp(Math.abs(+v)):rp(v);
+function fitAll(){document.querySelectorAll(".fitn,#big,.sumc b,.pdrow b").forEach(el=>{if(!el.offsetParent)return;el.style.fontSize="";let fs=parseFloat(getComputedStyle(el).fontSize),mn=+el.dataset.min||11,k=0;while(el.scrollWidth>el.clientWidth+1&&fs>mn&&k++<30){fs-=1;el.style.fontSize=fs+"px"}})}
+let fitT=0;function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(()=>requestAnimationFrame(fitAll))}
+addEventListener("resize",fitSoon);
 const shortRp=n=>n>=1e6?(Math.round(n/1e5)/10).toString().replace(".",",")+"jt":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n));
-function renderSummary(){if(!$("sumchart"))return;$("sumseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sumG));
+function renderSummary(){fitSoon();if(!$("sumchart"))return;$("sumseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sumG));
   const B=sumBuckets(),cur=B[B.length-1],S=sumRange(cur.a,cur.b);
   $("sumrange").textContent=cur.a===cur.b?sh(new Date(cur.a+"T00:00:00"))+" "+cur.a.slice(0,4):sh(new Date(cur.a+"T00:00:00"))+" – "+sh(new Date(cur.b+"T00:00:00"))+" "+cur.b.slice(0,4);
   $("sumin").textContent=rp(S.inc);$("sumout").textContent=rp(S.out);$("sumnet").textContent=(S.net>0?"+":S.net<0?"−":"")+rp(Math.abs(S.net));$("sumnet").className=S.net>0?"pos":S.net<0?"neg":"";
