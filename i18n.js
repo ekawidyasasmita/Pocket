@@ -43,7 +43,7 @@ var D={
 "Export to Excel":"Ekspor ke Excel",
 "Today":"Hari ini","today":"hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
 "This period":"Periode ini","Daily average":"Rata-rata harian","Month-end forecast":"Perkiraan akhir bulan",
-"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Per day":"Per hari","Nothing recorded in this period yet.":"Belum ada catatan di periode ini.","Transactions":"Transaksi",
+"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Calendar":"Kalender","List":"Daftar","Green = money in · red = money out · darker red = bigger spending day. Tap a day for details.":"Hijau = uang masuk · merah = uang keluar · makin merah = makin boros. Ketuk tanggal untuk rinciannya.","Per day":"Per hari","Nothing recorded in this period yet.":"Belum ada catatan di periode ini.","Transactions":"Transaksi",
 "Compare by month":"Bandingkan per bulan","Compare by year":"Bandingkan per tahun",
 "By month":"Per bulan","By year":"Per tahun","Period":"Periode","vs before":"vs sebelumnya","now":"sekarang",
 "Average":"Rata-rata","Category":"Kategori","Change":"Perubahan","Total":"Total",
@@ -184,6 +184,10 @@ var D={
 };
 
 var P=[
+[/^(.+) is over its limit: (Rp [\d.]+) of (Rp [\d.]+) \((Rp [\d.]+) over\)\.$/,function(m,a,b,c,d){return tr(a)+" sudah lewat batas: "+b+" dari "+c+" (lebih "+d+")."}],
+[/^(.+) has used (\d+)% of its limit: (Rp [\d.]+) left of (Rp [\d.]+)\. Time to slow down\.$/,function(m,a,b,c,d){return tr(a)+" sudah terpakai "+b+"% dari batas: sisa "+c+" dari "+d+". Waktunya ngerem."}],
+[/^Over your monthly budget: (Rp [\d.]+) of (Rp [\d.]+)\.$/,"Budget bulanan terlewati: $1 dari $2."],
+[/^You've used (\d+)% of your monthly budget\. (Rp [\d.]+) left\.$/,"Budget bulanan sudah terpakai $1%. Sisa $2."],
 [/^\+(\d+) more · see Activity for each entry$/,"+$1 lagi · lihat Aktivitas untuk tiap catatan"],
 [/^on hold · (.+)$/,function(m,a){return "tertahan · "+tr(a)}],
 [/^(.+) (Rp [\d.]+) has been on hold for (\d+) days(?: \(\+(\d+) more\))?\. Tap to mark it cleared\.$/,function(m,a,b,c,d){return a+" "+b+" sudah tertahan "+c+" hari"+(d?" (+"+d+" lagi)":"")+". Ketuk untuk menandai selesai."}],
