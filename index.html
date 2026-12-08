@@ -1837,9 +1837,12 @@ function pickSetup(r,total){if(sharesSetup(r))return;const its=(Array.isArray(r.
   pickRender()}
 
 // tap a category on Home: what the money went to, grouped (not by date)
-function catDetail(list,c){const g={};list.forEach(i=>{const dl=String(i.det||"").split("\n").map(x=>x.replace(/\s+\d+[x×]?\s*[\d.]*$/,"").replace(/\s+[\d.]+$/,"").trim()).filter(Boolean),raw=String(i.note||"").trim()||(dl.length?dl.slice(0,2).join(", ")+(dl.length>2?"…":""):c.n),k=raw.toLowerCase().replace(/\s+/g," ");if(!g[k])g[k]={n:raw,t:0,c:0};g[k].t+=+i.amt||0;g[k].c++});
-  const rows=Object.values(g).sort((a,b)=>b.t-a.t),tot=rows.reduce((s,r)=>s+r.t,0)||1,top=rows.slice(0,15),more=rows.length-top.length;
-  return `<div class="cdet">${top.map(r=>`<div class="cdr"><span class="cdn">${esc(r.n)}${r.c>1?`<small>×${r.c}</small>`:""}</span><span class="cdp">${Math.round(r.t/tot*100)}%</span><b>${rp(r.t)}</b></div>`).join("")}${more>0?`<div class="cdm">+${more} more · see Activity for each entry</div>`:`<div class="cdm">Tap the category again to close · dates are in Activity</div>`}</div>`}
+function catDetail(list,c){const g={};const put=(name,amt)=>{const k=name.toLowerCase().replace(/\s+/g," ");if(!g[k])g[k]={n:name,t:0,c:0};g[k].t+=amt;g[k].c++};
+  list.forEach(i=>{const amt=+i.amt||0,lines=String(i.det||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)(?:\s+(\d+)\s*[x×])?(?:\s+([\d.]+))?$/);return {n:(m?m[1]:l).trim()||l,p:m&&m[3]?+m[3].replace(/\./g,""):0}}).filter(x=>x.n);
+    if(!lines.length){put(String(i.note||"").trim()||c.n,amt);return}
+    const ps=lines.reduce((s,x)=>s+x.p,0);if(ps>0){let left=amt;lines.forEach((x,k)=>{const v=k===lines.length-1?left:Math.round(amt*x.p/ps);left-=v;put(x.n,v)})}else{let left=amt;lines.forEach((x,k)=>{const v=k===lines.length-1?left:Math.round(amt/lines.length);left-=v;put(x.n,v)})}});
+  const rows=Object.values(g).sort((a,b)=>b.t-a.t),tot=rows.reduce((s,r)=>s+r.t,0)||1,top=rows.slice(0,20),more=rows.length-top.length;
+  return `<div class="cdet">${top.map(r=>`<div class="cdr"><span class="cdn">${esc(r.n)}${r.c>1?`<small>×${r.c}</small>`:""}</span><span class="cdp">${Math.round(r.t/tot*100)}%</span><b>${rp(r.t)}</b></div>`).join("")}${more>0?`<div class="cdm">+${more} more · see Activity for each entry</div>`:`<div class="cdm">Fees and discounts are shared across the items · dates are in Activity</div>`}</div>`}
 
 // Home notes: bills due soon + unusual spending
 function renderNotes(P,isNow,tDay){const box=$("hnotes");box.innerHTML="";if(!isNow)return;
