@@ -10,8 +10,12 @@ window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}loc
 var SKIN="classic";try{SKIN=localStorage.getItem("pk_skin")||"classic"}catch(e){}
 var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fbf4e6","#1d1813"]};
 function skinFonts(){if(SKIN==="classic"||document.getElementById("skinfont"))return;var l=document.createElement("link");l.id="skinfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap";document.head.appendChild(l)}
+var FONT="default";try{FONT=localStorage.getItem("pk_font")||"default"}catch(e){}
+var FONTS={comic:"Comic+Neue:wght@400;700",times:"Tinos:wght@400;700",poppins:"Poppins:wght@400;600;700",quicksand:"Quicksand:wght@400;600;700",hand:"Patrick+Hand",lora:"Lora:wght@400;600;700",mono:"Courier+Prime:wght@400;700"};
+function applyFont(f){FONT=FONTS[f]?f:"default";window.PK_FONT=FONT;if(FONT==="default"){R.removeAttribute("data-font");return}R.setAttribute("data-font",FONT);var id="pkfont_"+FONT;if(!document.getElementById(id)){var l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+FONTS[FONT]+"&display=swap";document.head.appendChild(l)}}
+window.pkSetFont=function(f){try{localStorage.setItem("pk_font",f)}catch(e){}applyFont(f)};
 function applySkin(s){SKIN=BARS[s]?s:"classic";window.PK_SKIN=SKIN;if(SKIN==="classic")R.removeAttribute("data-skin");else R.setAttribute("data-skin",SKIN==="cream"?"cozy":SKIN);if(SKIN==="cream")R.setAttribute("data-cream","");else R.removeAttribute("data-cream");skinFonts()}
-applySkin(SKIN);
+applySkin(SKIN);applyFont(FONT);
 var MQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function barColor(){var t=window.PK_THEME,dark=t==="dark"||(t!=="light"&&MQ&&MQ.matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",(BARS[SKIN]||BARS.classic)[dark?1:0])}
 window.pkSetSkin=function(s){try{localStorage.setItem("pk_skin",s)}catch(e){}applySkin(s);barColor()};
@@ -43,7 +47,7 @@ var D={
 "Export to Excel":"Ekspor ke Excel",
 "Today":"Hari ini","today":"hari ini","Yesterday":"Kemarin","Edit":"Ubah","Delete":"Hapus",
 "This period":"Periode ini","Daily average":"Rata-rata harian","Month-end forecast":"Perkiraan akhir bulan",
-"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","▲▼ compared with last month":"▲▼ dibanding bulan lalu","Connect link":"Link connect","Copy":"Salin","Open this link on another phone, tablet or laptop to see the same data. Keep it private: anyone with it can see and change your Pocket.":"Buka link ini di HP, tablet, atau laptop lain untuk melihat data yang sama. Jangan dibagikan: siapa pun yang punya link ini bisa melihat dan mengubah Pocket-mu.","Unlocked. Tap Copy again.":"Sudah terbuka. Ketuk Salin lagi.","Set a PIN first: ⋮ → Balance PIN":"Pasang PIN dulu: ⋮ → PIN saldo","Connect link copied":"Link connect disalin","Couldn't copy. Press and hold the link to copy it.":"Gagal menyalin. Tekan lama link-nya untuk menyalin.","Calendar":"Kalender","List":"Daftar","Green = money in · red = money out · darker red = bigger spending day. Tap a day for details.":"Hijau = uang masuk · merah = uang keluar · makin merah = makin boros. Ketuk tanggal untuk rinciannya.","Per day":"Per hari","Nothing recorded in this period yet.":"Belum ada catatan di periode ini.","Transactions":"Transaksi",
+"Top category":"Kategori teratas","Daily spending":"Pengeluaran harian","Summary copied":"Ringkasan disalin","Couldn't copy. Try again.":"Gagal menyalin. Coba lagi.","Reset filters":"Reset filter","+ Add a transaction":"+ Tambah transaksi","Nothing matches this search or filter.":"Tidak ada yang cocok dengan pencarian atau filter ini.","Font":"Font","▲▼ compared with last month":"▲▼ dibanding bulan lalu","Connect link":"Link connect","Copy":"Salin","Open this link on another phone, tablet or laptop to see the same data. Keep it private: anyone with it can see and change your Pocket.":"Buka link ini di HP, tablet, atau laptop lain untuk melihat data yang sama. Jangan dibagikan: siapa pun yang punya link ini bisa melihat dan mengubah Pocket-mu.","Unlocked. Tap Copy again.":"Sudah terbuka. Ketuk Salin lagi.","Set a PIN first: ⋮ → Balance PIN":"Pasang PIN dulu: ⋮ → PIN saldo","Connect link copied":"Link connect disalin","Couldn't copy. Press and hold the link to copy it.":"Gagal menyalin. Tekan lama link-nya untuk menyalin.","Calendar":"Kalender","List":"Daftar","Green = money in · red = money out · darker red = bigger spending day. Tap a day for details.":"Hijau = uang masuk · merah = uang keluar · makin merah = makin boros. Ketuk tanggal untuk rinciannya.","Per day":"Per hari","Nothing recorded in this period yet.":"Belum ada catatan di periode ini.","Transactions":"Transaksi",
 "Compare by month":"Bandingkan per bulan","Compare by year":"Bandingkan per tahun",
 "By month":"Per bulan","By year":"Per tahun","Period":"Periode","vs before":"vs sebelumnya","now":"sekarang",
 "Average":"Rata-rata","Category":"Kategori","Change":"Perubahan","Total":"Total",
@@ -184,6 +188,10 @@ var D={
 };
 
 var P=[
+[/^Good (morning|afternoon|evening|night)(, (.+))? (.+)$/,function(m,w,_,n,e){var t={morning:"Pagi",afternoon:"Siang",evening:"Sore",night:"Malam"}[w];return t+(n?", "+n:"")+"! "+e}],
+[/^Nothing here for (.+) yet\. Type your first one, like “lunch 25k”\.$/,"Belum ada catatan di $1. Yuk catat yang pertama, misalnya “makan siang 25k”."],
+[/^Saved · (Rp [\d.]+)(.*)$/,"Sip, tercatat · $1$2"],
+[/^Updated · (Rp [\d.]+)$/,"Beres, sudah diubah · $1"],
 [/^(.+) is over its limit: (Rp [\d.]+) of (Rp [\d.]+) \((Rp [\d.]+) over\)\.$/,function(m,a,b,c,d){return tr(a)+" sudah lewat batas: "+b+" dari "+c+" (lebih "+d+")."}],
 [/^(.+) has used (\d+)% of its limit: (Rp [\d.]+) left of (Rp [\d.]+)\. Time to slow down\.$/,function(m,a,b,c,d){return tr(a)+" sudah terpakai "+b+"% dari batas: sisa "+c+" dari "+d+". Waktunya ngerem."}],
 [/^Over your monthly budget: (Rp [\d.]+) of (Rp [\d.]+)\.$/,"Budget bulanan terlewati: $1 dari $2."],
@@ -221,7 +229,7 @@ var P=[
 [/^(Rp [\d.]+) · (.+) · tap Save to delete$/,"$1 · $2 · ketuk Simpan untuk menghapus"],
 [/^“(.+)” needs the new amount, e\.g\. jadi 5k$/,"“$1” belum ada jumlah barunya, mis. jadi 5k"],
 [/^Updated · (.+) · (Rp [\d.]+)$/,"Diperbarui · $1 · $2"],
-[/^Deleted (.+)$/,"Terhapus $1"],
+[/^Deleted (.+)$/,"$1 dihapus"],
 [/^money back · lowers spending · (.+)$/,function(m,a){return "uang kembali · mengurangi pengeluaran · "+inner(a)}],
 [/^Updated · (Rp [\d.]+) · (.+)$/,"Diperbarui · $1 · $2"],
 [/^At this pace by (.+)$/,"Dengan pola ini s.d. $1"],
@@ -269,7 +277,7 @@ var P=[
 [/^Spending by category, last (\d+) periods$/,"Pengeluaran per kategori, $1 periode terakhir"],
 [/^(\d+) set$/,"$1 diatur"],[/^(\d+) waiting$/,"$1 menunggu"],
 [/^Saved (\d+) entries$/,"Tersimpan $1 catatan"],
-[/^Saved (.+) · (Rp [\d.]+)$/,"Tersimpan $1 · $2"],
+[/^Saved (.+) · (Rp [\d.]+)$/,"Sip, $1 · $2 tercatat"],
 [/^Default wallet: (.+)$/,"Dompet utama: $1"],
 [/^No expenses in (.+) yet\. Type your first one, like “lunch 25k”\.$/,"Belum ada pengeluaran di $1. Coba ketik yang pertama, misalnya “makan 25k”."],
 [/^Add (.+) (Rp [\d.]+) (today|yesterday)$/,function(m,a,b,c){return "Tambah "+a+" "+b+(c==="today"?" hari ini":" kemarin")}],
