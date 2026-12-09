@@ -308,6 +308,13 @@ body.plan{overflow:hidden}
 .wstack .wrow.on small{font-size:14px}
 .wstack .wrow:not(.on){z-index:1}
 .wstack .wrow:active{transform:scale(.985)}
+.wstack .wrow>b{background:rgba(255,255,255,.24);padding:5px 12px;border-radius:999px;font-size:15px;justify-self:end}
+.wstack .wrow.on>b{background:none;padding:0;justify-self:start}
+.wstack .wrow>div:not(.wic){font-weight:700;font-size:17px}
+.wstack .wrow.on>div:nth-child(2){font-size:20px}
+.month.mslim{margin:12px auto 4px;padding:2px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%}
+.month.mslim button{width:30px;height:30px;font-size:16px;color:var(--ink)}
+.month.mslim b{min-width:9em;font-size:13px;color:var(--ink)}
 .wstack .wrow:nth-child(4n+1){--g1:#6c5ce7;--g2:#b06ad9}
 .wstack .wrow:nth-child(4n+2){--g1:#3fb08a;--g2:#72d3ab}
 .wstack .wrow:nth-child(4n+3){--g1:#f0a46a;--g2:#ea7f78}
@@ -820,9 +827,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="view" data-v="goals" hidden>
 <div class="wrap money">
   <section class="panel" aria-label="Wallets" id="wpanel">
-    <div class="mhead"><h2>Wallets</h2></div>
-    <div class="mhead" style="margin-top:10px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button><span class="wtl"><span>Total balance</span><b id="wall">Rp 0</b></span></span><span class="wtl wtr"><span>Spendable</span><b id="wtot">Rp 0</b></span></div>
     <div id="wl"></div>
+    <div class="mhead" style="margin-top:14px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button><span class="wtl"><span>Total balance</span><b id="wall">Rp 0</b></span></span><span class="wtl wtr"><span>Spendable</span><b id="wtot">Rp 0</b></span></div>
     <button type="button" class="tog" id="mvt">Move money</button>
     <form class="mini" id="mvf" hidden novalidate>
       <div class="two"><select id="mvfrom" aria-label="From wallet"></select><select id="mvto" aria-label="To wallet"></select></div>
@@ -1885,7 +1891,9 @@ function setView(v,after){if(v==="goals"&&pinh&&!showBal&&!wAuth){gatePending=af
   if(v!=="goals"&&curViewIs("goals")){wAuth=false;if(showBal){showBal=false;wfix=null;try{renderMoney()}catch(e){}}}
   setView0(v);if(typeof after==="function")setTimeout(after,0)}
 const curViewIs=v=>{const x=document.querySelector('.view[data-v="'+v+'"]');return !!x&&!x.hidden};
-function setView0(v){try{fitSoon()}catch(e){}if(v==="shop")shopRender();document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
+let mMonth=null,mMark=null;
+function placeMonth(v){try{if(!mMonth){mMonth=document.querySelector(".tright .month");if(!mMonth)return;mMark=document.createComment("m");mMonth.parentNode.insertBefore(mMark,mMonth.nextSibling)}const wp=document.getElementById("wpanel");if(v==="goals"&&wp){wp.after(mMonth);mMonth.classList.add("mslim")}else if(mMark&&mMark.parentNode){mMark.parentNode.insertBefore(mMonth,mMark);mMonth.classList.remove("mslim")}}catch(e){}}
+function setView0(v){try{placeMonth(v)}catch(e){}try{fitSoon()}catch(e){}if(v==="shop")shopRender();document.body.classList.toggle("home",v==="home");document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);$("hgrid").hidden=v!=="home";document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));window.scrollTo(0,0)}
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 setView("home");
 
