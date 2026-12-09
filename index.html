@@ -295,11 +295,12 @@ body.plan{overflow:hidden}
 .svt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap;cursor:pointer}
 .svt input{width:18px;height:18px;min-height:0;accent-color:var(--hero)}
 .wstack{position:relative;padding:4px 0 6px}
-.wstack .wrow{position:relative;border-top:0;margin-top:-18px;border-radius:20px;padding:14px 18px 16px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 22px rgba(0,0,0,.16);transition:margin .4s cubic-bezier(.2,.8,.2,1),transform .25s ease;cursor:pointer;min-height:96px;align-items:start}
+.wstack .wrow{position:relative;border-top:0;margin-top:-12px;border-radius:20px;padding:12px 16px 12px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 22px rgba(0,0,0,.16);transition:margin .4s cubic-bezier(.2,.8,.2,1),transform .25s ease;cursor:pointer;min-height:74px;align-items:center}
 .wstack .wrow:first-child{margin-top:0}
 .wstack .wrow:not(.on)>*{overflow:hidden}
 .wstack .wrow.on{margin-top:0;min-height:196px;padding:22px 22px 20px;z-index:2;align-content:center;cursor:pointer}
 .wstack .wrow.on + .wrow{margin-top:16px}
+.wstack .wrow{grid-template-columns:44px minmax(0,1fr) auto auto}
 .wstack .wrow.on{grid-template-columns:56px minmax(0,1fr);row-gap:10px;align-items:start}
 .wstack .wrow.on .wic{width:56px;height:56px;font-size:24px;border-radius:18px}
 .wstack .wrow.on>b{grid-column:1 / -1;font-size:32px;margin-top:4px}
@@ -318,13 +319,13 @@ body.plan{overflow:hidden}
 .month.mslim{margin:12px auto 4px;padding:2px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%}
 .month.mslim button{width:30px;height:30px;font-size:16px;color:var(--ink)}
 .month.mslim b{min-width:9em;font-size:13px;color:var(--ink)}
-.wtop{border-radius:22px;padding:16px 18px 14px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#1d2b55,#3a5fb0);box-shadow:0 10px 22px rgba(0,0,0,.16)}
-.wtoph{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
-.wtoph .eyeb{width:36px;height:36px;min-width:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff}
-.wtotbig{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em;margin:6px 0 12px;font-variant-numeric:tabular-nums;color:#fff}
-.wtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.22);padding-top:10px}
-.wtops span{display:block;font-size:12.5px;color:rgba(255,255,255,.8)}
-.wtops b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wtop{border-radius:22px;padding:16px 18px 14px;margin-bottom:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.06)}
+.wtoph{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
+.wtoph .eyeb{width:36px;height:36px;min-width:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink)}
+.wtotbig{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em;margin:6px 0 12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.wtops span{display:block;font-size:12.5px;color:var(--mute)}
+.wtops b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wstack .wrow .wic.logo{background:none;padding:0;overflow:hidden;border:0}
 .wstack .wrow .wic.logo svg{width:100%;height:100%;display:block}
 .wstack .wrow:nth-child(4n+1){--g1:#6c5ce7;--g2:#b06ad9}
@@ -333,7 +334,8 @@ body.plan{overflow:hidden}
 .wstack .wrow:nth-child(4n){--g1:#4f7ff0;--g2:#38c3c9}
 .wstack .wrow b,.wstack .wrow b.neg{color:#fff}
 .wstack .wrow small{color:rgba(255,255,255,.86)}
-.wstack .wrow .wic{background:rgba(255,255,255,.24);color:#fff}
+.wstack .wrow .wic{background:#fff;color:#1d2b55;width:44px;height:44px;border-radius:14px;font-size:17px}
+.wstack .wrow:not(.on) .wtgtw{display:none}
 .wstack .wrow button{color:#fff;text-decoration:underline}
 .wgrp{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 2px;display:flex;justify-content:space-between;gap:10px}
 .wgrp b{color:var(--inc);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1659,7 +1661,7 @@ function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pk
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
   const BR={ocbc:["#e4002b","OCBC"],dana:["#108ee9","DANA"],ovo:["#4c3494","OVO"]};const brandIc=w=>{const b=BR[w.name.trim().toLowerCase()];return b?`<div class="wic logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><text x="20" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${b[1].length>3?9.5:12}" font-weight="900" fill="${b[0]}">${b[1]}</text></svg></div>`:`<div class="wic">${esc((w.name.trim()[0]||"·").toUpperCase())}</div>`};
-  let tot=0,svt=0;const wrow=w=>{const b=balOf(w.id);if(w.sv)svt+=b;else tot+=b;return `<div class="wrow">${brandIc(w)}<div>${esc(w.name)}<small>${w.id===defW()?"Default · ":""}${items.filter(i=>!i.skipped&&(isMove(i)?(i.w===w.id||i.to===w.id):wOf(i)===w.id)).length} entries${goals.some(g=>g.w===w.id)?"":` · <button type="button" class="wtgt" data-wt="${esc(w.id)}">+ Target</button>`}</small></div><b class="${b<0&&showBal?"neg":""}">${mask(b)}</b><button type="button" class="wfixb"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Fix</button></div>${wGoals(w.id,b)}${wfix===w.id?`<form class="wfix" id="wfixf" novalidate><label for="wfa">What does ${esc(w.name)} actually show right now?</label><input id="wfa" inputmode="numeric" placeholder="Actual balance" value="${esc(wfixVal)}"><div class="diff" id="wfd"></div><select id="wfc" aria-label="What was it probably" hidden>${CATS.map(c=>`<option value="${c.k}"${c.k==="lain"?" selected":""}>${c.n}</option>`).join("")}</select><div class="two" style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" style="min-height:44px;font-size:15px">Match balance</button><button type="button" class="sbtn" id="wfx" style="min-height:44px">Cancel</button></div></form>`:""}`};
+  let tot=0,svt=0;const wrow=w=>{const b=balOf(w.id);if(w.sv)svt+=b;else tot+=b;return `<div class="wrow">${brandIc(w)}<div>${esc(w.name)}<small>${w.id===defW()?"Default · ":""}${items.filter(i=>!i.skipped&&(isMove(i)?(i.w===w.id||i.to===w.id):wOf(i)===w.id)).length} entries${goals.some(g=>g.w===w.id)?"":`<span class="wtgtw"> · <button type="button" class="wtgt" data-wt="${esc(w.id)}">+ Target</button></span>`}</small></div><b class="${b<0&&showBal?"neg":""}">${mask(b)}</b><button type="button" class="wfixb"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Fix</button></div>${wGoals(w.id,b)}${wfix===w.id?`<form class="wfix" id="wfixf" novalidate><label for="wfa">What does ${esc(w.name)} actually show right now?</label><input id="wfa" inputmode="numeric" placeholder="Actual balance" value="${esc(wfixVal)}"><div class="diff" id="wfd"></div><select id="wfc" aria-label="What was it probably" hidden>${CATS.map(c=>`<option value="${c.k}"${c.k==="lain"?" selected":""}>${c.n}</option>`).join("")}</select><div class="two" style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" style="min-height:44px;font-size:15px">Match balance</button><button type="button" class="sbtn" id="wfx" style="min-height:44px">Cancel</button></div></form>`:""}`};
   const evW=wallets.filter(w=>!w.sv),svW=wallets.filter(w=>w.sv);
   $("wl").innerHTML=`<div class="wstack" id="wstk">${evW.map(wrow).join("")}</div>`+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
   {const ag=goals.filter(g=>g.w==="*all");if(ag.length){const all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("wl").insertAdjacentHTML("beforeend",`<div class="wgrp"><span>All wallets</span><b>${mask(all)}</b></div>`+ag.map(g=>wGoal(g,all)).join(""))}}
