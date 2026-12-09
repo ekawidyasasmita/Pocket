@@ -1094,8 +1094,9 @@ $("cats").innerHTML=ALL.map((c,i)=>`<label><input type="radio" name="cat" value=
 const SRCS=["Gaji","Bonus","Freelance","Lainnya"];
 $("srcs").innerHTML=SRCS.map((n,i)=>`<label><input type="radio" name="srcp" value="${n}"${i?"":""}><i style="background:var(--save,#4fa37a)"></i>${n}</label>`).join("");
 const LBOPT=[["","Otomatis"],["need","Kebutuhan"],["want","Keinginan"]];
-$("lbs").innerHTML=LBOPT.map(([v,n],i)=>`<label><input type="radio" name="lbp" value="${v}"${i?"":" checked"}><i style="background:var(--save,#4fa37a)"></i>${n}</label>`).join("");
-const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move"};
+const LBC={need:"#e0785a",want:"#e9b44c"},LBN={need:"Kebutuhan",want:"Keinginan"};
+$("lbs").innerHTML=LBOPT.map(([v,n],i)=>`<label><input type="radio" name="lbp" value="${v}"${i?"":" checked"}><i style="background:${LBC[v]||"var(--save,#4fa37a)"}"></i><span class="lbtxt">${n}</span></label>`).join("");
+const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move";const ak=({makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"})[cv],ot=document.querySelector('input[name=lbp][value=""]');if(ot){const t=ot.closest("label").querySelector(".lbtxt");if(t)t.textContent=ak?"Otomatis · "+LBN[ak]:"Otomatis"}};
 document.querySelectorAll("input[name=cat]").forEach(r=>r.addEventListener("change",syncSrc));
 document.querySelectorAll("input[name=srcp]").forEach(r=>r.addEventListener("change",()=>{if(r.value!=="Lainnya"){$("note").value=r.value}else{$("note").focus()}}));
 syncSrc();
