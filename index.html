@@ -832,6 +832,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="field"><label for="amt">Amount</label><div class="amtbox"><b>Rp</b><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
       <div class="field"><span>Category</span><div class="cats" id="cats"></div></div>
       <div class="field" id="srcf" hidden><span>Income source</span><div class="cats" id="srcs"></div></div>
+      <div class="field" id="lbf"><span>Label</span><div class="cats" id="lbs"></div></div>
       <div class="field"><label for="note">Note</label><input id="note" maxlength="80" placeholder="e.g. Lunch at the canteen"></div>
       <div class="pick" id="pick" hidden><button type="button" class="ghost pickt" id="pickt">Only some items are mine</button><div id="pickbox" hidden><p class="pickh" id="pickh">Tick the items that are yours</p><div class="pkq" id="pkq" hidden><button type="button" data-q="me">Only mine</button><button type="button" data-q="treat">I paid for everyone (my treat)</button><button type="button" data-q="first">I paid for everyone first (they owe me)</button></div><div id="picklist"></div><p class="picks" id="picks"></p><p class="picks pkl" id="pickl" hidden></p></div></div>
       <label class="pendc"><input type="checkbox" id="fpend"><span>Still on hold<small>Pending at the bank. Untick once it clears. If the bank releases it, delete the entry.</small></span></label>
@@ -1092,7 +1093,9 @@ goNow();
 $("cats").innerHTML=ALL.map((c,i)=>`<label><input type="radio" name="cat" value="${c.k}"${i?"":" checked"}><i style="background:${c.c}"></i>${c.n}</label>`).join("");
 const SRCS=["Gaji","Bonus","Freelance","Lainnya"];
 $("srcs").innerHTML=SRCS.map((n,i)=>`<label><input type="radio" name="srcp" value="${n}"${i?"":""}><i style="background:var(--save,#4fa37a)"></i>${n}</label>`).join("");
-const syncSrc=()=>{const inc=document.querySelector("input[name=cat]:checked")?.value==="income";$("srcf").hidden=!inc};
+const LBOPT=[["","Otomatis"],["need","Kebutuhan"],["want","Keinginan"]];
+$("lbs").innerHTML=LBOPT.map(([v,n],i)=>`<label><input type="radio" name="lbp" value="${v}"${i?"":" checked"}><i style="background:var(--save,#4fa37a)"></i>${n}</label>`).join("");
+const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move"};
 document.querySelectorAll("input[name=cat]").forEach(r=>r.addEventListener("change",syncSrc));
 document.querySelectorAll("input[name=srcp]").forEach(r=>r.addEventListener("change",()=>{if(r.value!=="Lainnya"){$("note").value=r.value}else{$("note").focus()}}));
 syncSrc();
@@ -1199,8 +1202,8 @@ $("scrim").onclick=()=>$("close").click();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("sheet"))$("close").click()});
 
 function fillWsel(v){$("wsel").innerHTML=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");$("wsel").value=v||defW()}
-function startEdit(id){const i=items.find(x=>x.id===id);if(!i)return;if(isMove(i)){editMove(id);return}openSheet();editing=id;$("amt").value=Math.abs(+i.amt).toLocaleString("id-ID");$("note").value=i.note||"";$("det").value=i.det||"";$("fpend").checked=!!i.pend;if(i.ph){$("phlink").href=phUrl(i.ph);$("phlink").hidden=false}else $("phlink").hidden=true;$("date").value=i.date;fillWsel(wOf(i));document.querySelector(`input[name=cat][value="${CAT[i.cat]?i.cat:"lain"}"]`).checked=true;$("ftitle").textContent="Edit expense";$("save").textContent="Update";$("cancel").hidden=false;if(!isPhone())$("amt").focus();render()}
-function resetForm(){editing=null;if($("fpend"))$("fpend").checked=false;scanPick=null;if($("pick"))$("pick").hidden=true;pendingPhoto=null;if($("phlink"))$("phlink").hidden=true;$("amt").value="";$("note").value="";$("det").value="";$("splitb").hidden=true;$("ftitle").textContent="Add expense";$("save").textContent="Save";$("cancel").hidden=true;$("err").textContent="";if(!document.body.classList.contains("sheet"))setMode(pref);render()}
+function startEdit(id){const i=items.find(x=>x.id===id);if(!i)return;if(isMove(i)){editMove(id);return}openSheet();editing=id;$("amt").value=Math.abs(+i.amt).toLocaleString("id-ID");$("note").value=i.note||"";document.querySelectorAll("input[name=lbp]").forEach(r=>r.checked=r.value===(i.lb||""));$("det").value=i.det||"";$("fpend").checked=!!i.pend;if(i.ph){$("phlink").href=phUrl(i.ph);$("phlink").hidden=false}else $("phlink").hidden=true;$("date").value=i.date;fillWsel(wOf(i));document.querySelector(`input[name=cat][value="${CAT[i.cat]?i.cat:"lain"}"]`).checked=true;$("ftitle").textContent="Edit expense";$("save").textContent="Update";$("cancel").hidden=false;if(!isPhone())$("amt").focus();render()}
+function resetForm(){editing=null;if($("fpend"))$("fpend").checked=false;scanPick=null;if($("pick"))$("pick").hidden=true;pendingPhoto=null;if($("phlink"))$("phlink").hidden=true;$("amt").value="";$("note").value="";document.querySelectorAll("input[name=lbp]").forEach(r=>r.checked=r.value==="");$("det").value="";$("splitb").hidden=true;$("ftitle").textContent="Add expense";$("save").textContent="Save";$("cancel").hidden=true;$("err").textContent="";if(!document.body.classList.contains("sheet"))setMode(pref);render()}
 async function remove(id){const i=items.find(x=>x.id===id);if(!i||!api)return;const {id:_,...o}=i;
   try{if(i.rid)await api.set(id,{...o,skipped:true});else await api.del(id);showToast("Deleted "+(i.note||CAT[i.cat]?.n||"expense"),()=>api.set(id,o))}catch(e){showToast("Couldn't delete. Try again.")}if(editing===id)resetForm()}
 function showToast(msg,fn){if(/^(Saved|Updated|Deleted|Synced)/.test(msg)){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}$("tmsg").textContent=msg;undoFn=typeof fn==="function"?fn:null;$("undo").hidden=!undoFn;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,5000)}
@@ -1393,7 +1396,8 @@ $("f").addEventListener("submit",async e=>{
   if(!/^\d{4}-\d\d-\d\d$/.test(date)){$("err").textContent="Pick a date.";return}
   if(!api){$("err").textContent="Still loading, one moment.";return}
   const det=$("det").value.split("\n").map(x=>x.trim()).filter(Boolean).join("\n").slice(0,1500);
-  const o={amt,cat:document.querySelector("input[name=cat]:checked").value,note:eyd($("note").value.trim()),date,w:$("wsel").value,ts:Date.now(),...(det?{det}:{}),...($("fpend").checked?{pend:1}:{})};
+  const lbv=document.querySelector("input[name=lbp]:checked")?.value||"";
+  const o={amt,cat:document.querySelector("input[name=cat]:checked").value,...(lbv&&!["income","move"].includes(document.querySelector("input[name=cat]:checked").value)?{lb:lbv}:{}),note:eyd($("note").value.trim()),date,w:$("wsel").value,ts:Date.now(),...(det?{det}:{}),...($("fpend").checked?{pend:1}:{})};
   $("err").textContent="";
   const lentL=!editing&&scanPick&&scanPick.lentList?scanPick.lentList.map(l=>({kind:"lent",who:l.who,amt:l.amt,note:o.note,w:o.w,date:o.date})):[];
   if(pendingPhoto&&!editing){$("err").textContent="Saving receipt photo…";const id=await upPhoto(pendingPhoto,(o.note||"Receipt")+" "+date);if(id)o.ph=id;pendingPhoto=null;$("err").textContent=""}
