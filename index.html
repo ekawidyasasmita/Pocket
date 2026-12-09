@@ -2274,9 +2274,10 @@ function shopRender(){
 function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
   if(!ck.checked||!x)return;
-  const v=digits(row.querySelector(".shopp").value);
+  const typed=digits(row.querySelector(".shopp").value);
+  const v=typed||x.last||0;
   const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
-  if(v){x.last=v;shopSave(L)}
+  if(typed){x.last=typed;shopSave(L)}
   ck.checked=false;
   resetForm();
   openSheet();
