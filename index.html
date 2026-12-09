@@ -2264,23 +2264,28 @@ boot().catch(()=>{}).finally(launchAction);
 function shopLoad(){try{return JSON.parse(localStorage.getItem("pk_shop")||"[]")}catch(e){return[]}}
 function shopSave(l){try{localStorage.setItem("pk_shop",JSON.stringify(l))}catch(e){}}
 function shopOpen(){setView("shop");shopRender()}
-function shopRender(){
-  const L=shopLoad();
-  const opts=wallets.map(w=>`<option value="w:${w.id}">${esc(w.name)}</option>`).join("")+`<option value="f:Mama">Paid by Mama</option><option value="f:Papa">Paid by Papa</option><option value="f:Other">Paid by others</option>`;
-  $("shoplist").innerHTML=L.length?L.map(x=>`<div class="shoprow" data-id="${x.id}" style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span><b>${esc(x.name)}</b>${x.last?`<br><small class="muted">last ${rp(x.last)}</small>`:""}</span><input class="shopp" inputmode="numeric" placeholder="${shopLastMap()[x.name]?"last "+shopLastMap()[x.name].toLocaleString("id-ID"):"Price"}" value="" style="min-height:40px"><select class="shopw" style="grid-column:2 / span 2;min-height:40px">${opts}</select></div>`).join(""):`<p class="muted">No items yet. Add one below.</p>`;
-  $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
-  $("shoplist").querySelectorAll(".shopp").forEach(inp=>inp.oninput=()=>{inp.value=digits(inp.value)?digits(inp.value).toLocaleString("id-ID"):""});
-}
 function shopLastMap(){try{return JSON.parse(localStorage.getItem("pk_shoplast")||"{}")}catch(e){return{}}}
 function shopLastSave(m){try{localStorage.setItem("pk_shoplast",JSON.stringify(m))}catch(e){}}
+function shopRender(){
+  const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),done=L.filter(i=>i.status==="bought").sort((x,y)=>String(y.at).localeCompare(String(x.at)));
+  const M=shopLastMap();
+  const opts=wallets.map(w=>`<option value="w:${w.id}">${esc(w.name)}</option>`).join("")+`<option value="f:Mama">Paid by Mama</option><option value="f:Papa">Paid by Papa</option><option value="f:Other">Paid by others</option>`;
+  const todoHtml=todo.length?todo.map(x=>`<div class="shoprow" data-id="${x.id}" style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span><b>${esc(x.name)}</b></span><input class="shopp" inputmode="numeric" placeholder="${M[x.name]?"last "+M[x.name].toLocaleString("id-ID"):"Price"}" value="" style="min-height:40px"><select class="shopw" style="grid-column:2 / span 2;min-height:40px">${opts}</select></div>`).join(""):`<p class="muted">Nothing to buy. Add an item below.</p>`;
+  const doneHtml=done.length?`<h3 style="margin:22px 0 6px;font-size:18px">History</h3>`+done.map(x=>`<div class="shophist" data-id="${x.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(x.name)}</b><br><small class="muted">${esc(x.at||"")}${x.price?" · "+rp(x.price):" · not recorded"}</small></span><button type="button" class="shopdel fav" aria-label="Delete ${esc(x.name)} from history">Delete</button></div>`).join(""):"";
+  $("shoplist").innerHTML=todoHtml+doneHtml;
+  $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
+  $("shoplist").querySelectorAll(".shopp").forEach(inp=>inp.oninput=()=>{inp.value=digits(inp.value)?digits(inp.value).toLocaleString("id-ID"):""});
+  $("shoplist").querySelectorAll(".shopdel").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".shophist").dataset.id;shopSave(shopLoad().filter(i=>i.id!==id));shopRender()});
+}
 function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
   if(!ck.checked||!x)return;
   const typed=digits(row.querySelector(".shopp").value);
   const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
-  shopSave(L.filter(i=>i.id!==id));
-  if(!typed){showToast("Removed · not recorded");shopRender();return}
-  const m=shopLastMap();m[x.name]=typed;shopLastSave(m);
+  x.status="bought";x.at=today();x.price=typed||0;
+  shopSave(L);
+  if(typed){const m=shopLastMap();m[x.name]=typed;shopLastSave(m)}
+  if(!typed){showToast("Bought · not recorded");shopRender();return}
   resetForm();
   openSheet();
   $("amt").value=typed.toLocaleString("id-ID");
@@ -2292,7 +2297,7 @@ function shopTick(ck){
   $("amt").focus();
 }
 $("shopx").onclick=()=>setView("home");
-$("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,last:0});shopSave(L);$("shopnew").value="";shopRender()};
+$("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,status:"todo"});shopSave(L);$("shopnew").value="";shopRender()};
 $("shopnew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopadd").click()}});
 }
 </script>
