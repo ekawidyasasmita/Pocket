@@ -743,9 +743,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="sumc"><span>Net cash flow</span><b id="sumnet">Rp 0</b></div>
   </div>
   <div class="sumchart" id="sumchart" aria-label="Income and expenses, recent periods"></div>
-  <div class="lblsplit" id="lblsplit"></div>
   <div class="sumleg"><span><i class="li"></i>Income</span><span><i class="lo"></i>Expenses</span><span><i class="ln"></i>Net (number under the line)</span></div>
 </section>
+<section class="wrap panel flowpanel" id="flowpanel" aria-label="Where income goes"><div class="lblsplit" id="lblsplit"></div></section>
 <section class="wrap panel" aria-label="Per day"><div class="chead"><h2>Per day</h2><span class="seg" id="pdseg"><button type="button" data-p="cal">Calendar</button><button type="button" data-p="list">List</button></span></div><p class="sumrange" id="pdnote"></p><div id="pdcal"></div><div id="pdlist"><div class="pdhead"><span>Date</span><span>Income</span><span>Expenses</span><span>Net</span></div><div id="perday"></div></div></section>
 <section class="wrap panel" aria-label="This period"><div class="chead"><h2>This period</h2></div><div class="stats lightstats" id="stats"></div></section>
   <section class="wrap panel" aria-label="Spending per day">
@@ -2183,7 +2183,7 @@ function renderSummary(){fitSoon();if(!$("sumchart"))return;$("sumseg").querySel
   $("sumrange").textContent=cur.a===cur.b?sh(new Date(cur.a+"T00:00:00"))+" "+cur.a.slice(0,4):sh(new Date(cur.a+"T00:00:00"))+" – "+sh(new Date(cur.b+"T00:00:00"))+" "+cur.b.slice(0,4);
   $("sumin").textContent=rp(S.inc);$("sumout").textContent=rp(S.out);$("sumnet").textContent=(S.net>0?"+":S.net<0?"−":"")+rp(Math.abs(S.net));$("sumnet").className=S.net>0?"pos":S.net<0?"neg":"";
   const hid=pinh&&!showBal,all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("sumbalv").textContent=hid?"Rp ••••••":rp(all);$("sumbalh").textContent=hid?"Tap to show":"All wallets, today";
-  $("lblsplit").innerHTML=sankeySVG(cur.a,cur.b);
+  {const h=sankeySVG(cur.a,cur.b);$("lblsplit").innerHTML=h;$("flowpanel").hidden=!h}
   const V=B.map(x=>sumRange(x.a,x.b)),mx=Math.max(1,...V.map(v=>Math.max(v.inc,v.out)));
   $("sumchart").style.setProperty("--n",B.length);
   {const W=600,H=170,pl=8,pr=8,pt=26,pb=10,n=B.length,xs=k=>pl+(n===1?(W-pl-pr)/2:k*(W-pl-pr)/(n-1)),ys=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/mx);
