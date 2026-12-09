@@ -826,6 +826,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-skin=cozy] .seg button[aria-pressed=true],:root[data-skin=candy] .seg button[aria-pressed=true]{background:var(--sk1);color:#2b1a0b}
 @media(min-width:900px){:root[data-skin=cozy] .tabbar,:root[data-skin=candy] .tabbar{left:50%;right:auto;width:min(560px,calc(100vw - 32px))}}
 .lblsplit{margin:12px 0 4px}.lblsplit .lbh{font-size:13px;color:var(--mute);margin:0 0 6px}.lbr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:8px 0}.lbn{display:flex;align-items:center;gap:8px;font-weight:600}.lbn i{width:10px;height:10px;border-radius:50%;display:inline-block}.lbp{font-weight:700}.lbt{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}.lbt span{display:block;height:100%}
+.shopch{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.shopch[hidden]{display:none}
+.shopchc{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.shopchc small{margin:-6px 0 6px 4px}
+.stkr.dn .stkn{text-decoration:line-through;opacity:.55}
+.nlogr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nlogr>span{min-width:0;overflow-wrap:anywhere}
+.nlogr small{white-space:nowrap;font-size:12px}
 </style>
 </head><body>
 
@@ -1194,6 +1202,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="qprev fpprev" id="fprev"></div>
   <form class="fpf" id="fpf" novalidate><button type="button" class="camb" id="fcam" aria-label="Scan a receipt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="fin" autocomplete="off" placeholder="Add expense or ask…" aria-label="Type an expense or a question" enterkeyhint="send"><button class="fpgo" id="fpgo" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
+<div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Tambah ke Shopping</b><button type="button" class="fav" id="shopch1">Note barang</button><small class="muted">Masuk ke daftar belanja</small><button type="button" class="fav" id="shopch2">Tracking harga</button><small class="muted">Catat harga per toko</small><button type="button" class="fav" id="shopch0">Batal</button></div></div>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
   
@@ -1710,7 +1719,11 @@ function fabPos(){const tb=$("tabbar");const r=tb.getBoundingClientRect();const 
 addEventListener("resize",fabPos);setTimeout(fabPos,0);
 function fpMsg(cls,text){$("fpsug").hidden=true;const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("fplog").appendChild(d);$("fplog").scrollTop=$("fplog").scrollHeight;return d}
 function fpOpen(o){$("fpan").hidden=!o;$("fab").setAttribute("aria-expanded",o);if(o){fabPos();if(!isPhone())$("fin").focus()}else $("cmenu").hidden=true}
-$("fab").onclick=e=>{e.stopPropagation();fpOpen($("fpan").hidden)};
+$("fab").onclick=e=>{e.stopPropagation();if(shopActive()){shopChoose(true);return}fpOpen($("fpan").hidden)};
+$("shopch0").onclick=()=>shopChoose(false);
+$("shopch").onclick=e=>{if(e.target.id==="shopch")shopChoose(false)};
+$("shopch1").onclick=()=>{shopChoose(false);const i=$("shopnew");i.scrollIntoView({block:"center"});i.focus()};
+$("shopch2").onclick=()=>{shopChoose(false);const t=$("trname");(t||$("trsec")).scrollIntoView({block:"center"});if(t)t.focus()};
 $("fpx").onclick=()=>fpOpen(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpan").hidden)fpOpen(false)});
 $("fpsug").innerHTML=SUG.slice(0,3).map(q=>`<button type="button">${esc(q)}</button>`).join("");
@@ -2461,17 +2474,16 @@ function shopMode(){try{return localStorage.getItem("pk_shopmode")==="track"?"tr
 function shopSetMode(m){try{localStorage.setItem("pk_shopmode",m)}catch(e){}shopRender()}
 function shopRender(){
   renderTrack();
-  const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),done=L.filter(i=>i.status==="bought").sort((x,y)=>String(y.at).localeCompare(String(x.at)));
-  const doneNames=[...new Set(done.map(x=>x.name))].filter(n=>!todo.some(t=>t.name.toLowerCase()===n.toLowerCase())).slice(0,8);
-  const rows=todo.map(x=>`<div class="stkr" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx shopdel" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
-  const stkHtml=`<div class="stk"><div class="stkh"><b>Daftar Belanja</b>${todo.length?'<button type="button" class="stkbtn" id="stkclr">Kosongkan daftar</button>':""}</div><div class="stkc"><span>${todo.length} barang</span></div>${todo.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${doneNames.length?`<div class="stkrec"><h3>Rekomendasi</h3><div class="chips">${doneNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
-  const doneHtml=done.length?`<h3 style="margin:22px 0 6px;font-size:18px">Bought <small class="muted" style="font-size:13px;font-weight:600">· ${done.length} items</small></h3>`+done.map(x=>`<div class="shophist" data-id="${x.id}"><span><b>${esc(x.name)}</b><br><small class="muted">${esc(x.at||"")}</small></span><button type="button" class="shopdel fav" aria-label="Delete ${esc(x.name)} from history">Delete</button></div>`).join(""):"";
-  $("shoplist").innerHTML=stkHtml+doneHtml;
-  $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
-  $("shoplist").querySelectorAll(".stkx").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".stkr").dataset.id;shopSave(shopLoad().filter(i=>i.id!==id));shopRender()});
-  $("shoplist").querySelectorAll(".chip[data-add]").forEach(c=>c.onclick=()=>{const n=c.dataset.add,L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase())){L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,status:"todo"});shopSave(L)}shopRender()});
-  const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Kosongkan daftar"}},3000);return}shopSave(shopLoad().filter(i=>i.status==="bought"));showToast("List cleared");shopRender()};
-  $("shoplist").querySelectorAll(".shophist .shopdel").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".shophist").dataset.id;shopSave(shopLoad().filter(i=>i.id!==id));shopRender()});
+  const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),ticked=L.length-todo.length,NL=noteLog();
+  const recNames=[...new Set(NL.filter(e=>e.ev==="added"||e.ev==="removed").map(e=>e.name))].filter(n=>!shopHas(L,n)).slice(0,8);
+  const rows=L.map(x=>{const on=x.status==="bought";return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
+  const stkHtml=`<div class="stk"><div class="stkh"><b>Daftar Belanja</b>${L.length?'<button type="button" class="stkbtn" id="stkclr">Kosongkan daftar</button>':""}</div><div class="stkc"><span>${todo.length} barang${ticked?" · "+ticked+" dicentang":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Rekomendasi</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
+  const histHtml=NL.length?`<div class="stkrec nlog"><h3>Riwayat note</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(e.at)}</small></div>`).join("")}</div>`:"";
+  const sl=$("shoplist");sl.innerHTML=stkHtml+histHtml;
+  sl.querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
+  sl.querySelectorAll(".stkx").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".stkr").dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(x){noteLogAdd(x.name,"removed");shopSave(L.filter(i=>i.id!==id))}shopRender()});
+  sl.querySelectorAll(".chip[data-add]").forEach(c=>c.onclick=()=>{shopAddItem(c.dataset.add);shopRender()});
+  const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Kosongkan daftar"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
 }
 const TRC=[["all","Semua"],["minum","Minuman"],["makan","Makanan"],["bersih","Kebersihan"],["rawat","Perawatan"],["lain","Lainnya"]];
 function trCatGet(){try{return localStorage.getItem("pk_trcat")||"all"}catch(e){return"all"}}
@@ -2492,11 +2504,15 @@ function renderTrack(){
   $("tradd").onclick=()=>{const n=($("trname").value||"").trim(),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),c=el.dataset.fc||(cur!=="all"?cur:"lain");if(!n||!pr){showToast("Item and price needed");return}const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:today()});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);showToast("Price saved");renderTrack()};
   el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
 }
-function shopTick(ck){
-  const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
-  if(!ck.checked||!x)return;
-  x.status="bought";x.at=today();shopSave(L);showToast("Bought");shopRender();
-}
+function shopHas(L,n){return L.some(i=>i.name.toLowerCase()===n.toLowerCase())}
+function shopAddItem(n){n=(n||"").trim().slice(0,40);if(!n)return false;const L=shopLoad();if(shopHas(L,n))return false;L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,status:"todo"});shopSave(L);noteLogAdd(n,"added");return true}
+function nowStamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return today()+" "+p(d.getHours())+":"+p(d.getMinutes())}
+function noteLog(){try{return JSON.parse(localStorage.getItem("pk_notelog")||"[]")}catch(e){return[]}}
+function noteLogAdd(name,ev){try{const N=noteLog();N.unshift({name,ev,at:nowStamp()});localStorage.setItem("pk_notelog",JSON.stringify(N.slice(0,60)))}catch(e){}}
+const NEV={added:"Ditambah",bought:"Dicentang",unbought:"Centang dibatalkan",removed:"Dihapus"};
+function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
+function shopChoose(o){$("shopch").hidden=!o}
+function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Dicentang":"Centang dibatalkan");shopRender()}
 (function bgSetup(){
   const apply=d=>{document.body.classList.toggle("hasbg",!!d);if(d)document.documentElement.style.setProperty("--bgimg",`url("${d}")`);else document.documentElement.style.removeProperty("--bgimg")};
   let cur=null;try{cur=localStorage.getItem("pk_bg")}catch(e){}
@@ -2534,7 +2550,7 @@ function shopTick(ck){
   window.pkHouseRender=render;
 })();
 $("shopx").onclick=()=>setView("home");
-$("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,status:"todo"});shopSave(L);$("shopnew").value="";shopRender()};
+$("shopadd").onclick=()=>{const n=$("shopnew").value;if(!n.trim())return;shopAddItem(n);$("shopnew").value="";shopRender()};
 $("shopnew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopadd").click()}});
 }
 </script>
