@@ -648,7 +648,12 @@ body.home .views{padding-top:0}
 .trline.best b{color:var(--tabon)}
 .trline.best b::before{content:"★ ";color:var(--tabon)}
 .trline b{white-space:nowrap}
-#shopseg button.on{font-weight:800}
+.trtitle{font-size:20px;margin:0 0 10px}
+.trtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.trtabs::-webkit-scrollbar{display:none}
+.trtab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.trtab[aria-pressed=true]{background:var(--tabon);color:var(--panel);border-color:var(--tabon);font-weight:700}
+.trchips{padding:0}
 .shoplast{font-size:12px}
 .shopck{width:22px;height:22px;margin:0;accent-color:var(--tabon)}
 .shopp,.shops,#shopnew,#trname,#trstore,#trprice{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
@@ -1191,10 +1196,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </section>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
-  <div class="seg" id="shopseg" role="group" aria-label="Shopping mode" style="margin:0 0 12px"><button type="button" data-m="list">List</button><button type="button" data-m="track">Tracking</button></div>
-  <p class="muted" style="margin:0 0 12px;font-size:13px">List: things to buy. Tracking: prices per store. Nothing here counts as spending.</p>
+  
+  <p class="muted" style="margin:0 0 12px;font-size:13px">Tick what you need to buy. Prices below are only tracked, never counted as spending.</p>
   <div id="shoplist"></div>
   <div id="shopaddrow" style="display:flex;gap:8px;margin-top:14px"><input id="shopnew" placeholder="New item, e.g. Minyak goreng" maxlength="40" style="flex:1;min-height:44px"><button type="button" id="shopadd" class="fav">Add</button></div>
+  <div id="trsec" style="margin-top:22px"></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-v="home" aria-label="Home"><svg class="te" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7 15v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V15" fill="#fff4dc" stroke="#2b2017" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 16 16 5l12 11" fill="none" stroke="#2b2017" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 14.6 16 5l10.5 9.6V12L16 3 5.5 12z" fill="#ff7a59" stroke="#2b2017" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="18" width="6" height="9" rx="1" fill="#7cc4ff" stroke="#2b2017" stroke-width="2"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-v="activity" aria-label="Activity"><svg class="te" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M8 4h16v24l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L8 28z" fill="#fff" stroke="#2b2017" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10h8M12 14.5h8M12 19h5" stroke="#2b2017" stroke-width="2.2" stroke-linecap="round"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Activity</span></button><button type="button" data-v="insights" aria-label="Insights"><svg class="te" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="5" y="16" width="6" height="11" rx="1.5" fill="#ffd54a" stroke="#2b2017" stroke-width="2.2"/><rect x="13" y="9" width="6" height="18" rx="1.5" fill="#fff" stroke="#2b2017" stroke-width="2.2"/><rect x="21" y="5" width="6" height="22" rx="1.5" fill="#ff7a59" stroke="#2b2017" stroke-width="2.2"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button><button type="button" data-v="shop" aria-label="Shopping"><svg class="te" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M4 6h3l3 14h14l3-10H9" fill="#ffd9a0" stroke="#2b2017" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="13" cy="25" r="2.2" fill="#ff7a59" stroke="#2b2017" stroke-width="2"/><circle cx="23" cy="25" r="2.2" fill="#ff7a59" stroke="#2b2017" stroke-width="2"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span>Shopping</span></button><button type="button" data-v="goals" aria-label="Wallets"><svg class="te" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M6 10.5 20 5l2 5" fill="#7cc4ff" stroke="#2b2017" stroke-width="2.2" stroke-linejoin="round"/><rect x="4" y="10" width="24" height="17" rx="3.5" fill="#fff4dc" stroke="#2b2017" stroke-width="2.2"/><path d="M28 15h-6a3 3 0 0 0 0 6h6z" fill="#ffd54a" stroke="#2b2017" stroke-width="2.2" stroke-linejoin="round"/><circle cx="22.5" cy="18" r="1.3" fill="#2b2017"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h4.5"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor"/></svg><span>Wallets</span></button></nav>
 <div class="scrim" id="scrim"></div>
@@ -2454,10 +2460,7 @@ function priceLogSave(l){try{localStorage.setItem("pk_prices",JSON.stringify(l))
 function shopMode(){try{return localStorage.getItem("pk_shopmode")==="track"?"track":"list"}catch(e){return"list"}}
 function shopSetMode(m){try{localStorage.setItem("pk_shopmode",m)}catch(e){}shopRender()}
 function shopRender(){
-  const mode=shopMode();
-  document.querySelectorAll("#shopseg button").forEach(b=>{const on=b.dataset.m===mode;b.setAttribute("aria-pressed",on);b.classList.toggle("on",on)});
-  $("shopaddrow").hidden=mode!=="list";
-  if(mode==="track"){renderTrack();return}
+  renderTrack();
   const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),done=L.filter(i=>i.status==="bought").sort((x,y)=>String(y.at).localeCompare(String(x.at)));
   const doneNames=[...new Set(done.map(x=>x.name))].filter(n=>!todo.some(t=>t.name.toLowerCase()===n.toLowerCase())).slice(0,8);
   const rows=todo.map(x=>`<div class="stkr" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx shopdel" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
@@ -2470,17 +2473,24 @@ function shopRender(){
   const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Kosongkan daftar"}},3000);return}shopSave(shopLoad().filter(i=>i.status==="bought"));showToast("List cleared");shopRender()};
   $("shoplist").querySelectorAll(".shophist .shopdel").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".shophist").dataset.id;shopSave(shopLoad().filter(i=>i.id!==id));shopRender()});
 }
+const TRC=[["all","Semua"],["minum","Minuman"],["makan","Makanan"],["bersih","Kebersihan"],["rawat","Perawatan"],["lain","Lainnya"]];
+function trCatGet(){try{return localStorage.getItem("pk_trcat")||"all"}catch(e){return"all"}}
+function trCatSet(c){try{localStorage.setItem("pk_trcat",c)}catch(e){}renderTrack()}
 function renderTrack(){
-  const PL=priceLog(),names={};
-  PL.forEach(p=>{const g=names[p.name]=names[p.name]||{last:"",stores:{}};if(String(p.at)>g.last)g.last=String(p.at);const sk=p.store||"—",cur=g.stores[sk];if(!cur||String(p.at)>=String(cur.at))g.stores[sk]={price:p.price,at:p.at}});
-  const keys=Object.keys(names).sort((x,y)=>names[y].last.localeCompare(names[x].last));
-  const form=`<div class="trform"><input id="trname" list="trlist" placeholder="Item, e.g. Sabun" maxlength="40" aria-label="Item"><datalist id="trlist">${keys.map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="trpair"><input id="trstore" placeholder="Store" maxlength="30" aria-label="Store"><input id="trprice" inputmode="numeric" placeholder="Price" aria-label="Price"></div><button type="button" id="tradd" class="fav">Save price</button></div>`;
-  const body=keys.length?keys.map(k=>{const arr=Object.entries(names[k].stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
-    return `<div class="trcard"><div class="trhead"><b>${esc(k)}</b><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(String(v.at))}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted">No prices yet. Save a price from a store to start tracking.</p>`;
-  $("shoplist").innerHTML=form+body;
+  const el=$("trsec");if(!el)return;
+  const cur=trCatGet(),fcSel=el.dataset.fc||"",PL=priceLog(),names={};
+  PL.forEach(p=>{const g=names[p.name]=names[p.name]||{last:"",cat:p.cat||"lain",stores:{}};if(String(p.at)>=g.last){g.last=String(p.at);g.cat=p.cat||"lain"}const sk=p.store||"—",c=g.stores[sk];if(!c||String(p.at)>=String(c.at))g.stores[sk]={price:p.price,at:p.at}});
+  const keys=Object.keys(names).filter(k=>cur==="all"||names[k].cat===cur).sort((x,y)=>names[y].last.localeCompare(names[x].last));
+  const tabs=TRC.map(([k,n])=>`<button type="button" class="trtab" data-c="${k}" aria-pressed="${k===cur}">${n}</button>`).join("");
+  const chips=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===fcSel}">${n}</button>`).join("");
+  const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
+    return `<div class="trcard"><div class="trhead"><b>${esc(k)}</b><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(String(v.at))}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
+  el.innerHTML=`<h3 class="trtitle">Harga per toko</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<div class="trform"><b style="font-size:15px">Catat harga</b><input id="trname" list="trlist" placeholder="Item, e.g. Coca Cola" maxlength="40" aria-label="Item"><datalist id="trlist">${Object.keys(names).map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="trtabs trchips" role="group" aria-label="Item category">${chips}</div><div class="trpair"><input id="trstore" placeholder="Store" maxlength="30" aria-label="Store"><input id="trprice" inputmode="numeric" placeholder="Price" aria-label="Price"></div><button type="button" id="tradd" class="fav">Save price</button></div>`;
+  el.querySelectorAll(".trtab[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c));
+  el.querySelectorAll(".trchips .trtab").forEach(b=>b.onclick=()=>{el.querySelectorAll(".trchips .trtab").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));el.dataset.fc=b.dataset.fc});
   const tp=$("trprice");tp.oninput=()=>{tp.value=digits(tp.value)?digits(tp.value).toLocaleString("id-ID"):""};
-  $("tradd").onclick=()=>{const n=($("trname").value||"").trim(),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value);if(!n||!pr){showToast("Item and price needed");return}const P=priceLog();P.push({name:n,store:st,price:pr,at:today()});priceLogSave(P.slice(-500));const m=shopLastMap();m[n]=pr;shopLastSave(m);showToast("Price saved");shopRender()};
-  $("shoplist").querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));shopRender()});
+  $("tradd").onclick=()=>{const n=($("trname").value||"").trim(),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),c=el.dataset.fc||(cur!=="all"?cur:"lain");if(!n||!pr){showToast("Item and price needed");return}const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:today()});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);showToast("Price saved");renderTrack()};
+  el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
 }
 function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
@@ -2525,7 +2535,6 @@ function shopTick(ck){
 })();
 $("shopx").onclick=()=>setView("home");
 $("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,status:"todo"});shopSave(L);$("shopnew").value="";shopRender()};
-document.querySelectorAll("#shopseg button").forEach(b=>b.onclick=()=>shopSetMode(b.dataset.m));
 $("shopnew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopadd").click()}});
 }
 </script>
