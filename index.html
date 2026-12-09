@@ -727,6 +727,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <section class="wrap panel recap" id="recap" hidden aria-label="Period recap"></section>
 </div>
 <div class="view" data-v="activity" hidden>
+<div id="shopsheet" hidden style="position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(5vw,16px) 40px">
+  <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Close</button></div>
+  <p class="muted" style="margin:0 0 12px;font-size:13px">Tick an item when bought. Add a price to record it. Leave the price empty to skip.</p>
+  <div id="shoplist"></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><input id="shopnew" placeholder="New item, e.g. Minyak goreng" maxlength="40" style="flex:1;min-height:44px"><button type="button" id="shopadd" class="fav">Add</button></div>
+</div>
 <section class="wrap panel ledger" aria-label="Transactions">
   <div class="lhead"><h2 id="ltitle">Transactions</h2><div class="ltools"><input id="q" type="search" placeholder="Search notes…" aria-label="Search notes"><div class="lfilt"><select id="fcat" aria-label="Filter by category"></select><select id="fwal" aria-label="Filter by wallet"></select></div><button type="button" class="xbtn2" id="xport" hidden>Export to Excel</button></div></div>
   <div id="list"></div>
@@ -1186,7 +1192,7 @@ function renderFavs(){
   items.filter(i=>!i.skipped&&!i.rid&&!isMove(i)&&String(i.date)>=cut).forEach(i=>{const note=String(i.note||"").trim();if(!note)return;const k=note.toLowerCase()+"|"+i.amt+"|"+wOf(i);const e=m.get(k)||{note,amt:+i.amt,cat:i.cat,w:wOf(i),n:0,last:0};e.n++;e.last=Math.max(e.last,i.ts||0);m.set(k,e)});
   const favs=[...m.values()].filter(e=>e.n>=2).sort((a,b)=>b.n-a.n||b.last-a.last).slice(0,8);
   const html=favs.map((f,i)=>`<button type="button" class="fav" data-f="${i}" aria-label="Add ${esc(f.note)} ${rp(f.amt)} today"><i style="background:${(CAT[f.cat]||CAT.lain).c}"></i>${esc(f.note)}<b>${esc(kfmt(f.amt))}</b>${f.w!==defW()?`<small class="fw">${esc(wName(f.w))}</small>`:""}</button>`).join("");
-  ["qfav","bfav"].forEach(id=>{const box=$(id);box.innerHTML=(id==="bfav"?`<button type="button" class="fav yday" id="ydchip">↩ Yesterday</button>`:"")+html;const yd=box.querySelector("#ydchip");if(yd)yd.onclick=()=>{const b=$("bin");if(!/\b(kemarin|yesterday)\b/i.test(b.value))b.value="kemarin "+b.value.replace(/^\s+/,"");b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(e){}};box.querySelectorAll(".fav[data-f]").forEach(b=>b.onclick=async()=>{const f=favs[+b.dataset.f];if(!api)return;const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  ["qfav","bfav"].forEach(id=>{const box=$(id);box.innerHTML=(id==="bfav"?`<button type="button" class="fav yday" id="ydchip">↩ Yesterday</button><button type="button" class="fav" id="shopb">🛒 Shopping</button>`:"")+html;const shb=box.querySelector("#shopb");if(shb)shb.onclick=()=>shopOpen();const yd=box.querySelector("#ydchip");if(yd)yd.onclick=()=>{const b=$("bin");if(!/\b(kemarin|yesterday)\b/i.test(b.value))b.value="kemarin "+b.value.replace(/^\s+/,"");b.focus();try{b.setSelectionRange(b.value.length,b.value.length)}catch(e){}};box.querySelectorAll(".fav[data-f]").forEach(b=>b.onclick=async()=>{const f=favs[+b.dataset.f];if(!api)return;const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     try{await api.set(nid,{amt:f.amt,cat:f.cat,note:f.note,date:today(),w:f.w,ts:Date.now()});jumpTo(today());showToast(`Saved ${f.note} · ${rp(f.amt)}`,()=>api.del(nid))}catch(e){showToast("Couldn't save. Try again.")}})});
 }
 
@@ -2253,6 +2259,35 @@ async function launchAction(){const a=new URLSearchParams(location.search).get("
     else if(tx){fpOpen(true);$("fin").value=(await tx.text()).slice(0,300);$("fin").dispatchEvent(new Event("input"))}}catch(e){}}}
 
 boot().catch(()=>{}).finally(launchAction);
+
+/* ---- Shopping list (local to this phone) ---- */
+function shopLoad(){try{return JSON.parse(localStorage.getItem("pk_shop")||"[]")}catch(e){return[]}}
+function shopSave(l){try{localStorage.setItem("pk_shop",JSON.stringify(l))}catch(e){}}
+function shopOpen(){$("shopsheet").hidden=false;shopRender()}
+function shopRender(){
+  const L=shopLoad();
+  const opts=wallets.map(w=>`<option value="w:${w.id}">${esc(w.name)}</option>`).join("")+`<option value="f:Mama">Paid by Mama</option><option value="f:Papa">Paid by Papa</option><option value="f:Other">Paid by others</option>`;
+  $("shoplist").innerHTML=L.length?L.map(x=>`<div class="shoprow" data-id="${x.id}" style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span><b>${esc(x.name)}</b>${x.last?`<br><small class="muted">last ${rp(x.last)}</small>`:""}</span><input class="shopp" inputmode="numeric" placeholder="Price" value="${x.last?x.last.toLocaleString("id-ID"):""}" style="min-height:40px"><select class="shopw" style="grid-column:2 / span 2;min-height:40px">${opts}</select></div>`).join(""):`<p class="muted">No items yet. Add one below.</p>`;
+  $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
+  $("shoplist").querySelectorAll(".shopp").forEach(inp=>inp.oninput=()=>{inp.value=digits(inp.value)?digits(inp.value).toLocaleString("id-ID"):""});
+}
+function shopTick(ck){
+  const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
+  if(!ck.checked||!x)return;
+  const v=digits(row.querySelector(".shopp").value);
+  if(!v){ck.checked=false;row.querySelector(".shopp").focus();return}
+  const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
+  const note=fam?`${x.name} · paid by ${fam}`:x.name;
+  if(!api){ck.checked=false;return}
+  api.add({amt:v,cat:"belanja",note,date:today(),w,ts:Date.now()});
+  x.last=v;shopSave(L);
+  ck.checked=false;
+  showToast("Saved · "+x.name);
+  shopRender();
+}
+$("shopx").onclick=()=>{$("shopsheet").hidden=true;render()};
+$("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,last:0});shopSave(L);$("shopnew").value="";shopRender()};
+$("shopnew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopadd").click()}});
 }
 </script>
 </body></html>
