@@ -408,6 +408,15 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .day span:last-child{font-variant-numeric:tabular-nums}
 .tx{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
 .day+.tx{border-top:0}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+.cdh{font-size:11px;font-weight:700;color:var(--mute);text-align:center;padding:2px 0}
+.cd{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;cursor:pointer;min-width:0}
+.cd b{font-size:13px}.cd small{font-size:10px;color:var(--mute);font-weight:600;white-space:nowrap}
+.cd.has{background:color-mix(in srgb,var(--tabon,#2c7a55) calc(var(--a)*100%),var(--panel))}
+.cd.td{outline:2px solid var(--tabon,#2c7a55);outline-offset:-2px}
+.cd.on{background:var(--tabon,#2c7a55);color:#fff}.cd.on small{color:#fff}
+.cd.blank{border:0;background:none;cursor:default;min-height:0}
+.calnote{font-size:13px;color:var(--mute);margin:0 0 6px}
 .av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#0c1a36}
 .tx .n{font-weight:600;overflow-wrap:anywhere}
 .tx .c{font-size:13px;color:var(--mute)}
@@ -741,6 +750,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="view" data-v="activity" hidden>
 <section class="wrap panel ledger" aria-label="Transactions">
   <div class="lhead"><h2 id="ltitle">Transactions</h2><div class="ltools"><input id="q" type="search" placeholder="Search notes…" aria-label="Search notes"><div class="lfilt"><select id="fcat" aria-label="Filter by category"></select><select id="fwal" aria-label="Filter by wallet"></select></div><button type="button" class="xbtn2" id="xport" hidden>Export to Excel</button></div></div>
+  <div id="cal"></div>
   <div id="list"></div>
 </section>
 </div>
@@ -1097,7 +1107,7 @@ const migS=ws=>ws.some(w=>w.id==="cashsave"||w.sv)?null:[...ws.map(w=>({...w})),
 const migW=ws=>null;const _migWold=ws=>{const i=ws.findIndex(w=>w.id==="bank"&&w.name==="Bank");if(i<0||ws.some(w=>w.id==="ocbc"))return null;const n=ws.map(w=>({...w}));n[i].name="BCA";n.splice(i+1,0,{id:"ocbc",name:"OCBC",start:0});return n};
 const oldDef=ws=>Array.isArray(ws)&&ws.length===3&&ws.map(w=>w.id+":"+w.name+":"+(+w.start||0)).join()==="cash:Cash:0,bank:Bank:0,gopay:GoPay:0";
 const EYE_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.5 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
-let showBal=false,pinh="",pins="",svm=0,wfix=null,wfixVal="",dw="bank",wallets=DEFW.slice(),debts=[],goals=[],ovw={},cb={},recur=[],itemsReady=false,profReady=false,gen=new Set(),undoFn=null,learn={},ov={},items=[],budget=0,mode="loading",api=null,filter=null,wfilt=null,editing=null,lastDel=null,toastT;
+let calDay=null;let showBal=false,pinh="",pins="",svm=0,wfix=null,wfixVal="",dw="bank",wallets=DEFW.slice(),debts=[],goals=[],ovw={},cb={},recur=[],itemsReady=false,profReady=false,gen=new Set(),undoFn=null,learn={},ov={},items=[],budget=0,mode="loading",api=null,filter=null,wfilt=null,editing=null,lastDel=null,toastT;
 const now=new Date();let vy=now.getFullYear(),vm=now.getMonth(),cut=7;
 const dimOf=(y,m)=>new Date(y,m+1,0).getDate();
 const sh=d=>d.getDate()+" "+MON[d.getMonth()].slice(0,3);
@@ -1183,7 +1193,17 @@ function render(){
     for(const p of Array.isArray(d.pays)?d.pays:[])if(typeof p.dt==="string"&&p.dt>=P.s&&p.dt<P.e&&(!wfilt||(p.w||d.w)===wfilt))dEv.push({dbt:1,date:p.dt,ts:+p.ts||0,t:L?nm+" paid you back":"You paid "+nm+" back",note:"",w:d.w?(p.w||d.w):"",amt:+p.a||0,inn:L})}}
   const dShown=dEv.filter(e=>!q||(e.t+" "+e.note).toLowerCase().includes(q));
   const rows=[...shown,...dShown].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
-  const groups={};rows.forEach(i=>(groups[i.date]=groups[i.date]||[]).push(i));
+  const calT={};allP.forEach(i=>{if(!i.dbt&&isEx(i)&&i.date>=P.s&&i.date<P.e)calT[i.date]=(calT[i.date]||0)+(+i.amt||0)});
+  if(calDay&&(calDay<P.s||calDay>=P.e))calDay=null;
+  const cf=new Date(+P.s.slice(0,4),+P.s.slice(5,7)-1,+P.s.slice(8,10)),cn=Math.round((new Date(+P.e.slice(0,4),+P.e.slice(5,7)-1,+P.e.slice(8,10))-cf)/864e5),cmax=Math.max(1,...Object.values(calT));
+  const cK=v=>v>=1e6?(v/1e6).toFixed(1).replace(".0","")+"jt":v>=1e3?Math.round(v/1e3)+"rb":String(v);
+  let cc="";for(let k=0;k<(cf.getDay()+6)%7;k++)cc+='<span class="cd blank"></span>';
+  for(let k=0;k<cn;k++){const dt=new Date(cf.getFullYear(),cf.getMonth(),cf.getDate()+k),ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`,v=calT[ds]||0;
+    cc+=`<button type="button" class="cd${v?" has":""}${ds===calDay?" on":""}${ds===today()?" td":""}" data-cd="${ds}" style="--a:${v?(0.2+0.6*v/cmax).toFixed(2):0}" aria-label="${dt.getDate()} ${MON[dt.getMonth()]}, ${rp(v)}"><b>${dt.getDate()}</b>${v?`<small>${cK(v)}</small>`:""}</button>`}
+  $("cal").innerHTML=`<div class="calg" role="group" aria-label="Spending calendar">${["M","T","W","T","F","S","S"].map(d=>`<span class="cdh">${d}</span>`).join("")}${cc}</div>`+(calDay?`<p class="calnote">Showing ${calDay} · <button type="button" class="linkb" id="calall" style="margin:0;padding:0;min-height:0">Show all</button></p>`:"");
+  $("cal").querySelectorAll("button.cd[data-cd]").forEach(b=>b.onclick=()=>{calDay=calDay===b.dataset.cd?null:b.dataset.cd;render()});
+  {const ca=$("calall");if(ca)ca.onclick=()=>{calDay=null;render()}}
+  const groups={};(calDay?rows.filter(r=>r.date===calDay):rows).forEach(i=>(groups[i.date]=groups[i.date]||[]).push(i));
   $("list").innerHTML=Object.keys(groups).length?Object.entries(groups).map(([d,arr])=>{
     const dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));const dd=`${DAY[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()].slice(0,3)}`;const lbl=d===today()?`Today · ${dd}`:d===shiftDay(-1)?`Yesterday · ${dd}`:dd;
     return `<div class="day"><span>${lbl}</span><span>${rp(arr.filter(i=>!i.dbt&&isEx(i)).reduce((s,i)=>s+(+i.amt||0),0))}</span></div>`+arr.map(i=>{if(i.dbt)return `<div class="txw"><div class="tx dbt" data-dbt="1"><div class="av" style="background:var(--mute)">🤝</div><div><div class="n">${esc(i.t)}${i.note?" · "+esc(i.note):""}</div><div class="c">Debt · not spending${i.w?" · "+esc(wName(i.w)):""}</div></div><div class="a${i.inn&&i.w?" in":""}" style="${i.inn&&i.w?"":"color:var(--mute)"}">${i.w?(i.inn?"+":"−"):""}${rp(i.amt)}</div></div></div>`;const c=CAT[i.cat]||CAT.lain,t=isMove(i)?wName(i.w)+" → "+wName(i.to):String(i.note||(i.det?(String(i.det).split("\n").find(l=>!/^[+−-]\s/.test(l))||"").replace(/\s+[\d.]+$/,""):"")||c.n);return `<div class="txw"><div class="txbg"><button type="button" class="swe" data-e="${esc(i.id)}">Edit</button><button type="button" class="swd" data-d="${esc(i.id)}">Delete</button></div><div class="tx${editing===i.id?" ed":""}" data-id="${esc(i.id)}" data-mv="${isMove(i)?1:""}"><div class="av" style="background:${c.c}">${ICO[isMove(i)?"move":i.cat]||ICO.lain}</div><div><div class="n">${esc(t)}</div><div class="c">${isMove(i)?"Transfer":esc(c.n)+" · "+esc(wName(wOf(i)))}${i.by&&((CFG&&CFG.book!=="main")||i.by!==myName())?" · "+esc(i.by):""}${i.rid?`<span class="tag">Auto</span>`:""}${i.adj?`<span class="tag">Balance fix</span>`:""}${+i.amt<0&&!isInc(i)?`<span class="tag">Money back</span>`:""}${i.pend?`<span class="tag pend">On hold</span>`:""}${i.ph?`<a class="phl" href="${phUrl(i.ph)}" target="_blank" rel="noopener" aria-label="Receipt photo">📷</a>`:""}</div>${i.det?`<div class="det">🧾 ${esc(String(i.det).split("\n").filter(x=>!/^[+−-]\s/.test(x)).map(x=>x.replace(/\s+[\d.]+$/,"")).join(", "))}</div>`:""}</div><div class="a${isInc(i)||+i.amt<0?" in":isMove(i)?"":" out"}"${isMove(i)?' style="color:var(--mute)"':""}>${isInc(i)||+i.amt<0?"+":isMove(i)?"":"−"}${rp(Math.abs(+i.amt||0))}</div><div class="acts"><button data-e="${esc(i.id)}">Edit</button><button data-d="${esc(i.id)}">Delete</button></div></div></div>`}).join("")}).join("")
