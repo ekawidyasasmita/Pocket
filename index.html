@@ -480,6 +480,14 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--hot);outli
 .day span:last-child{font-variant-numeric:tabular-nums}
 .tx{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
 .day+.tx{border-top:0}
+.catwrap{display:grid;place-items:center;margin:4px 0 12px}
+.catsvg{width:min(250px,72vw);height:auto;overflow:visible}
+.catlist{border-top:0}
+.crow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cbub{width:38px;height:38px;border-radius:50%;background:var(--panel);border:3px solid;display:grid;place-items:center;font-size:18px}
+.cname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpct{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.crow b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 10px}
 .cdh{font-size:11px;font-weight:700;color:var(--mute);text-align:center;padding:2px 0}
 .cd{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;cursor:pointer;min-width:0}
@@ -840,7 +848,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="sumleg"><span><i class="li"></i>Income</span><span><i class="lo"></i>Expenses</span><span><i class="ln"></i>Net (number under the line)</span></div>
 </section>
 <section class="wrap panel flowpanel" id="flowpanel" aria-label="Where income goes"><div class="lblsplit" id="lblsplit"></div></section>
-<section class="wrap panel" aria-label="Per day"><div class="chead"><h2>Per day</h2><span class="seg" id="pdseg"><button type="button" data-p="cal">Calendar</button><button type="button" data-p="list">List</button></span></div><p class="sumrange" id="pdnote"></p><div id="pdcal"></div><div id="pdlist"><div class="pdhead"><span>Date</span><span>Income</span><span>Expenses</span><span>Net</span></div><div id="perday"></div></div></section>
+<section class="wrap panel" aria-label="Spending by category"><div class="chead"><h2>Spending by category</h2></div><p class="sumrange" id="ctnote"></p><div id="catc"></div></section>
 <section class="wrap panel" aria-label="This period"><div class="chead"><h2>This period</h2></div><div class="stats lightstats" id="stats"></div></section>
   <section class="wrap panel" aria-label="Spending per day">
     <div class="chead"><h2 id="ctitle">Daily spending</h2><span id="cnote"></span></div>
@@ -2262,7 +2270,18 @@ function renderCal(){const P=period(vy,vm),T=today(),day={};
 function DAYL(dt){return (window.PK_LANG==="id"?["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"])[dt.getDay()]}
 function pdItems(arr){return arr.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const c=CAT[i.cat]||CAT.lain,inn=isInc(i),t=String(i.note||(i.det?String(i.det).split("\n")[0].replace(/\s+[\d.]+$/,""):"")||c.n);return `<div><span>${ICO[i.cat]||""} ${esc(t)}</span><b class="${inn?"in":"out"}">${inn?"+":"−"}${rp(Math.abs(+i.amt||0))}</b></div>`}).join("")}
 
-function renderPerDay(){fitSoon();if(!$("perday"))return;$("pdseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===pdMode));$("pdcal").hidden=pdMode!=="cal";$("pdlist").hidden=pdMode==="cal";if(pdMode==="cal")renderCal();const P=period(vy,vm),T=today(),days={};
+function renderCatChart(){const el=$("catc");if(!el)return;const P=period(vy,vm);const sums={};let tot=0;for(const i of items){if(i.skipped||isMove(i)||isInc(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;const k=i.cat||"lain";sums[k]=(sums[k]||0)+(+i.amt||0);tot+=+i.amt||0}
+  $("ctnote").textContent=PLabel();
+  if(!tot){el.innerHTML=`<p class="hint">Nothing recorded in this period yet.</p>`;return}
+  const ks=Object.keys(sums).sort((a,b)=>sums[b]-sums[a]),R=78,C=2*Math.PI*R;let off=0,segs="",bub="",list="";
+  for(const k of ks){const v=sums[k]/tot,len=v*C,col=(CAT[k]&&CAT[k].c)||"#9fb0aa",ico=ICO[k]||"📦",mid=(off+len/2)/C*2*Math.PI-Math.PI/2;
+    segs+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${col}" stroke-width="30" stroke-dasharray="${Math.max(len-1,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
+    if(v>=0.05){const x=100+(R+6)*Math.cos(mid),y=100+(R+6)*Math.sin(mid);bub+=`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#fff" stroke="${col}" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y+5.5).toFixed(1)}" text-anchor="middle" font-size="15">${ico}</text></g>`}
+    list+=`<div class="crow"><span class="cbub" style="border-color:${col}">${ico}</span><span class="cname">${esc((CAT[k]&&CAT[k].n)||k)}</span><span class="cpct">${Math.round(v*100)}%</span><b>${mask(sums[k])}</b></div>`;
+    off+=len}
+  el.innerHTML=`<div class="catwrap"><svg class="catsvg" viewBox="0 0 200 200" role="img" aria-label="Spending by category"><circle r="${R}" cx="100" cy="100" fill="none" stroke="var(--line)" stroke-width="30" opacity=".35"/>${segs}${bub}<text x="100" y="92" text-anchor="middle" font-size="11" fill="var(--mute)">Total expenses</text><text x="100" y="112" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${esc(mask(tot))}</text></svg></div><div class="catlist">${list}</div>`;
+}
+function renderPerDay(){fitSoon();try{renderCatChart()}catch(e){}if(!$("perday"))return;$("pdseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===pdMode));$("pdcal").hidden=pdMode!=="cal";$("pdlist").hidden=pdMode==="cal";if(pdMode==="cal")renderCal();const P=period(vy,vm),T=today(),days={};
   for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;(days[d]=days[d]||[]).push(i)}
   const ks=Object.keys(days).sort().reverse();let ti=0,to=0;
   const f=v=>v?rp(v).replace("Rp ",""):"–";
