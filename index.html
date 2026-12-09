@@ -1091,14 +1091,14 @@ function jumpTo(ds){const [y,m]=periodOf(ds);if(y!==vy||m!==vm){vy=y;vm=m;render
 goNow();
 
 $("cats").innerHTML=ALL.map((c,i)=>`<label><input type="radio" name="cat" value="${c.k}"${i?"":" checked"}><i style="background:${c.c}"></i>${c.n}</label>`).join("");
-const SRCS=["Gaji","Bonus","Freelance","Lainnya"];
+const SRCS=["Salary","Bonus","Freelance","Other"];
 $("srcs").innerHTML=SRCS.map((n,i)=>`<label><input type="radio" name="srcp" value="${n}"${i?"":""}><i style="background:var(--save,#4fa37a)"></i>${n}</label>`).join("");
-const LBOPT=[["","Otomatis"],["need","Kebutuhan"],["want","Keinginan"]];
-const LBC={need:"#e0785a",want:"#e9b44c"},LBN={need:"Kebutuhan",want:"Keinginan"};
+const LBOPT=[["","Auto"],["need","Needs"],["want","Wants"]];
+const LBC={need:"#e0785a",want:"#e9b44c"},LBN={need:"Needs",want:"Wants"};
 $("lbs").innerHTML=LBOPT.map(([v,n],i)=>`<label><input type="radio" name="lbp" value="${v}"${i?"":" checked"}><i style="background:${LBC[v]||"var(--save,#4fa37a)"}"></i><span class="lbtxt">${n}</span></label>`).join("");
-const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move";const ak=({makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"})[cv],ot=document.querySelector('input[name=lbp][value=""]');if(ot){const t=ot.closest("label").querySelector(".lbtxt");if(t)t.textContent=ak?"Otomatis · "+LBN[ak]:"Otomatis"}};
+const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move";const ak=({makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"})[cv],ot=document.querySelector('input[name=lbp][value=""]');if(ot){const t=ot.closest("label").querySelector(".lbtxt");if(t)t.textContent=ak?"Auto · "+LBN[ak]:"Auto"}};
 document.querySelectorAll("input[name=cat]").forEach(r=>r.addEventListener("change",syncSrc));
-document.querySelectorAll("input[name=srcp]").forEach(r=>r.addEventListener("change",()=>{if(r.value!=="Lainnya"){$("note").value=r.value}else{$("note").focus()}}));
+document.querySelectorAll("input[name=srcp]").forEach(r=>r.addEventListener("change",()=>{if(r.value!=="Other"){$("note").value=r.value}else{$("note").focus()}}));
 syncSrc();
 $("date").value=today();
 
@@ -2158,14 +2158,15 @@ let fitT=0;function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFr
 addEventListener("resize",fitSoon);
 const shortRp=n=>n>=1e6?(Math.round(n/1e5)/10).toString().replace(".",",")+"jt":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n));
 
+const T=s=>(window.pkT?window.pkT(s):s);
 function sankeySVG(a,b){
   const S=sumRange(a,b);if(!S.inc)return "";
-  const src={};for(const i of items){if(i.skipped||!isInc(i)||typeof i.date!=="string"||i.date<a||i.date>b)continue;const k=(i.note||"").trim()||"Pemasukan";src[k]=(src[k]||0)+(+i.amt||0)}
+  const src={};for(const i of items){if(i.skipped||!isInc(i)||typeof i.date!=="string"||i.date<a||i.date>b)continue;const k=(i.note||"").trim()||T("Income");src[k]=(src[k]||0)+(+i.amt||0)}
   let ents=Object.entries(src).sort((x,y)=>y[1]-x[1]);
-  if(ents.length>3){const rest=ents.slice(2).reduce((s,e)=>s+e[1],0);ents=ents.slice(0,2).concat([["Lainnya",rest]])}
+  if(ents.length>3){const rest=ents.slice(2).reduce((s,e)=>s+e[1],0);ents=ents.slice(0,2).concat([[T("Other"),rest]])}
   const L=lblSplit(a,b),tin=S.inc,used=L.need+L.want+L.save,sisa=Math.max(0,tin-used);
   const H=200,G=8,W=360;
-  const outs=[["Kebutuhan",L.need,"#e0785a"],["Keinginan",L.want,"#e9b44c"],["Ditabung",L.save,"#4fa37a"],["Sisa",sisa,"#9b9084"]].filter(o=>o[1]>0);
+  const outs=[[T("Needs"),L.need,"#e0785a"],[T("Wants"),L.want,"#e9b44c"],[T("Saved"),L.save,"#4fa37a"],[T("Left"),sisa,"#9b9084"]].filter(o=>o[1]>0);
   const sc=(H-G*(ents.length-1))/tin, so=(H-G*(outs.length-1))/tin;
   let y=0;const left=ents.map(([n,v],k)=>{const h=v*sc,r={n,v,y0:y,y1:y+h,c:"#4fa37a"};y+=h+G;return r});
   const cen={y0:0,y1:H};
@@ -2180,8 +2181,8 @@ function sankeySVG(a,b){
     svg+=`<text x="286" y="${(r.y0+r.y1)/2-2}" font-size="12" font-weight="700" fill="currentColor">${r.n}</text><text x="286" y="${(r.y0+r.y1)/2+12}" font-size="11" fill="currentColor" opacity=".8">${rp(r.v)} · ${pct(r.v)}%</text>`});
   left.forEach(l=>{svg+=`<rect x="6" y="${l.y0}" width="8" height="${Math.max(2,l.y1-l.y0)}" rx="3" fill="#4fa37a"/>`;
     svg+=`<text x="20" y="${(l.y0+l.y1)/2+4}" font-size="11" fill="currentColor">${esc(l.n)}</text>`});
-  svg+=`<text x="134" y="${H+16}" font-size="11" fill="currentColor" text-anchor="middle">Total masuk ${rp(tin)}</text>`;
-  return `<p class="lbh">Ke mana uang mengalir periode ini</p><svg viewBox="0 0 ${W} ${H+24}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Income flow to needs, wants and savings">${svg}</svg>`;
+  svg+=`<text x="134" y="${H+16}" font-size="11" fill="currentColor" text-anchor="middle">${T("Total in")} ${rp(tin)}</text>`;
+  return `<p class="lbh">${T("Where the money flows this period")}</p><svg viewBox="0 0 ${W} ${H+24}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Income flow to needs, wants and savings">${svg}</svg>`;
 }
 function renderSummary(){fitSoon();if(!$("sumchart"))return;$("sumseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sumG));
   const B=sumBuckets(),cur=B[B.length-1],S=sumRange(cur.a,cur.b);
