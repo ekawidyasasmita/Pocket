@@ -682,6 +682,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-skin=cozy] .sphead,:root[data-skin=candy] .sphead{background:var(--bg)}
 :root[data-skin=cozy] .seg button[aria-pressed=true],:root[data-skin=candy] .seg button[aria-pressed=true]{background:var(--sk1);color:#2b1a0b}
 @media(min-width:900px){:root[data-skin=cozy] .tabbar,:root[data-skin=candy] .tabbar{left:50%;right:auto;width:min(560px,calc(100vw - 32px))}}
+.lblsplit{margin:12px 0 4px}.lblsplit .lbh{font-size:13px;color:var(--mute);margin:0 0 6px}.lbr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:8px 0}.lbn{display:flex;align-items:center;gap:8px;font-weight:600}.lbn i{width:10px;height:10px;border-radius:50%;display:inline-block}.lbp{font-weight:700}.lbt{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}.lbt span{display:block;height:100%}
 </style>
 </head><body>
 
@@ -742,6 +743,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div class="sumc"><span>Net cash flow</span><b id="sumnet">Rp 0</b></div>
   </div>
   <div class="sumchart" id="sumchart" aria-label="Income and expenses, recent periods"></div>
+  <div class="lblsplit" id="lblsplit"></div>
   <div class="sumleg"><span><i class="li"></i>Income</span><span><i class="lo"></i>Expenses</span><span><i class="ln"></i>Net (number under the line)</span></div>
 </section>
 <section class="wrap panel" aria-label="Per day"><div class="chead"><h2>Per day</h2><span class="seg" id="pdseg"><button type="button" data-p="cal">Calendar</button><button type="button" data-p="list">List</button></span></div><p class="sumrange" id="pdnote"></p><div id="pdcal"></div><div id="pdlist"><div class="pdhead"><span>Date</span><span>Income</span><span>Expenses</span><span>Net</span></div><div id="perday"></div></div></section>
@@ -1055,6 +1057,9 @@ const MOVE={k:"move",n:"Transfer",c:"#b9c6dd"};
 const ICO={makan:"🍜",belanja:"🛒",transport:"🛵",tagihan:"💡",kesehatan:"💊",hiburan:"🎬",keluarga:"💝",lain:"📦",income:"💰",move:"🔁"};
 const CAT=Object.fromEntries([...ALL,MOVE].map(c=>[c.k,c]));
 const isInc=i=>i.cat==="income",isMove=i=>i.cat==="move",isEx=i=>!isInc(i)&&!isMove(i);
+const LBL={makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"};
+const lbOf=i=>i.lb||LBL[i.cat]||"want";
+function lblSplit(a,b){const t={need:0,want:0,save:0};for(const i of items){if(i.skipped||typeof i.date!=="string")continue;if(i.date<a||i.date>b)continue;const v=+i.amt||0;if(isMove(i)){const w=wallets.find(x=>x.id===i.to);if(w&&w.sv)t.save+=v;continue}if(isEx(i))t[lbOf(i)]+=v}return t}
 const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAY=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const $=id=>document.getElementById(id);
@@ -2145,6 +2150,7 @@ function renderSummary(){fitSoon();if(!$("sumchart"))return;$("sumseg").querySel
   $("sumrange").textContent=cur.a===cur.b?sh(new Date(cur.a+"T00:00:00"))+" "+cur.a.slice(0,4):sh(new Date(cur.a+"T00:00:00"))+" – "+sh(new Date(cur.b+"T00:00:00"))+" "+cur.b.slice(0,4);
   $("sumin").textContent=rp(S.inc);$("sumout").textContent=rp(S.out);$("sumnet").textContent=(S.net>0?"+":S.net<0?"−":"")+rp(Math.abs(S.net));$("sumnet").className=S.net>0?"pos":S.net<0?"neg":"";
   const hid=pinh&&!showBal,all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("sumbalv").textContent=hid?"Rp ••••••":rp(all);$("sumbalh").textContent=hid?"Tap to show":"All wallets, today";
+  {const L=lblSplit(cur.a,cur.b),base=S.inc||(L.need+L.want+L.save)||1,row=(k,n,c)=>{const p=Math.round(L[k]/base*100);return `<div class="lbr"><span class="lbn"><i style="background:${c}"></i>${n}</span><span class="lbp">${p}%</span><span class="lbt"><span style="width:${Math.min(p,100)}%;background:${c}"></span></span></div>`};$("lblsplit").innerHTML=(L.need+L.want+L.save)?`<p class="lbh">Persen dari pemasukan</p>`+row("need","Kebutuhan","#e0785a")+row("want","Keinginan","#e9b44c")+row("save","Ditabung","#4fa37a"):""}
   const V=B.map(x=>sumRange(x.a,x.b)),mx=Math.max(1,...V.map(v=>Math.max(v.inc,v.out)));
   $("sumchart").style.setProperty("--n",B.length);
   {const W=600,H=170,pl=8,pr=8,pt=26,pb=10,n=B.length,xs=k=>pl+(n===1?(W-pl-pr)/2:k*(W-pl-pr)/(n-1)),ys=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/mx);
