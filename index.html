@@ -2275,15 +2275,18 @@ function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
   if(!ck.checked||!x)return;
   const v=digits(row.querySelector(".shopp").value);
-  if(!v){ck.checked=false;row.querySelector(".shopp").focus();return}
   const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
-  const note=fam?`${x.name} · paid by ${fam}`:x.name;
-  if(!api){ck.checked=false;return}
-  api.add({amt:v,cat:"belanja",note,date:today(),w,ts:Date.now()});
-  x.last=v;shopSave(L);
+  if(v){x.last=v;shopSave(L)}
   ck.checked=false;
-  showToast("Saved · "+x.name);
-  shopRender();
+  resetForm();
+  openSheet();
+  $("amt").value=v?v.toLocaleString("id-ID"):"";
+  $("note").value=fam?`${x.name} · paid by ${fam}`:x.name;
+  const cat=document.querySelector('input[name=cat][value="belanja"]');if(cat){cat.checked=true;cat.dispatchEvent(new Event("change"))}
+  const ws=$("wsel");
+  if(fam){if(!ws.querySelector('option[value=""]'))ws.insertAdjacentHTML("afterbegin",`<option value="">Paid by ${fam}</option>`);ws.value=""}
+  else ws.value=w;
+  $("amt").focus();
 }
 $("shopx").onclick=()=>setView("home");
 $("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,last:0});shopSave(L);$("shopnew").value="";shopRender()};
