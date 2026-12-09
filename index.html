@@ -118,6 +118,17 @@ body.sheet .fab,body.plan .fab,body.fpopen .fab:not(.on){display:none!important}
 .sumc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--soft);border:0;text-align:left;color:var(--ink);font:inherit}
 .sumc span{font-size:13px;color:var(--mute)}.sumc b{font-size:19px;font-weight:800;overflow-wrap:anywhere}.sumc small{font-size:12px;color:var(--mute)}
 .sumc b.in{color:var(--inc)}.sumc b.out{color:var(--hot)}.sumc b.pos{color:var(--inc)}.sumc b.neg{color:var(--hot)}
+.sumgrid .sumc{position:relative;color:#fff;border-radius:20px;padding:16px 16px 18px;border:0;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 22px rgba(0,0,0,.14);min-width:0;overflow:hidden}
+.sumgrid .sumc:nth-child(1){--g1:#6c5ce7;--g2:#b06ad9}
+.sumgrid .sumc:nth-child(2){--g1:#3fb08a;--g2:#72d3ab}
+.sumgrid .sumc:nth-child(3){--g1:#f0a46a;--g2:#ea7f78}
+.sumgrid .sumc:nth-child(4){--g1:#4f7ff0;--g2:#38c3c9}
+.sumgrid .sumc span{color:rgba(255,255,255,.88);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding-right:22px}
+.sumgrid .sumc b,.sumgrid .sumc b.in,.sumgrid .sumc b.out,.sumgrid .sumc b.pos,.sumgrid .sumc b.neg{color:#fff!important;font-size:20px;margin-top:6px}
+.sumgrid .sumc small{color:rgba(255,255,255,.85)}
+.sumgrid .sumc::after{content:"›";position:absolute;right:14px;top:12px;font-size:22px;line-height:1;opacity:.85}
+.sumgrid .sumc:nth-child(2)::after{content:"↗"}
+.sumgrid .sumc:nth-child(3)::after{content:"↘"}
 .sumbal{cursor:pointer}
 .sumrange{margin:-6px 0 10px;font-size:13px;color:var(--mute)}
 .sumpanel .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
