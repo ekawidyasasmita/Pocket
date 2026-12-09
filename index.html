@@ -642,6 +642,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .ringwrap{width:100%;aspect-ratio:auto;display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center}
 .ringwrap svg{position:static;width:128px;height:128px}
 .center{position:static;inset:auto;align-items:flex-start;text-align:left}
+.center.sumcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 16px 14px;box-shadow:0 6px 16px rgba(0,0,0,.12);min-width:0}
+.center.sumcard .lbl{font-size:13px}
 .bignum{margin:2px 0}
 .qbar{width:100%;margin-top:16px}
 .pace{margin:0 0 12px;font-size:15px}
@@ -819,7 +821,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </div>
     <div class="hgrid" id="hgrid">
       <div class="ringcol" id="ringcol"><div class="ringwrap" id="ringwrap"><button type="button" class="heye" id="heye" aria-label="Hide amounts"></button><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg>
-        <div class="center"><div class="lbl" id="biglbl">This month's spending</div><div class="bignum" id="big">Rp 0</div><div class="of" id="of"></div><button class="linkb" id="editb">Set a budget</button></div>
+        <div class="center sumcard"><div class="lbl" id="biglbl">This month's spending</div><div class="bignum" id="big">Rp 0</div><div class="of" id="of"></div><button class="linkb" id="editb">Set a budget</button></div>
       </div>
       <div class="qbar" id="bar"><form id="bf" novalidate><button type="button" id="bdet" aria-label="Detailed form">☰</button><button type="button" id="bcam" class="camb" aria-label="Scan a receipt" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="bin" autocomplete="off" placeholder="Add…" aria-label="Type an expense" enterkeyhint="send"><button class="send">Save</button></form><div class="qprev" id="bprev"></div><div class="favs" id="bfav"></div></div></div>
       <div>

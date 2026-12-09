@@ -1,4 +1,4 @@
-const C="pocket-v154";
+const C="pocket-v156";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","i18n.js","art/sky-day.svg","art/sky-night.svg","art/candy-day.svg","art/candy-night.svg","art/cream-day.svg","art/cream-night.svg"].map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r)))).catch(()=>{})))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{const r=e.request;const u=new URL(r.url);
