@@ -874,6 +874,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <button type="button" role="menuitem" data-sec="wallets">Wallet setup<small id="pm_w"></small></button>
   <button type="button" role="menuitem" data-sec="budgets">Category budgets<small id="pm_b"></small></button>
   <button type="button" role="menuitem" data-sec="recur">Recurring bills<small id="pm_r"></small></button>
+  <button type="button" role="menuitem" data-sec="house">House jobs<small id="pm_h"></small></button>
   <button type="button" role="menuitem" data-sec="lock">Balance PIN<small id="pm_l"></small></button>
   <button type="button" role="menuitem" id="pm_lock" hidden>Lock now<small>🔒</small></button>
   <button type="button" role="menuitem" data-sec="aikey">AI key<small id="pm_ai"></small></button>
@@ -904,6 +905,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <button type="button" class="srow" data-open="budget"><span>Monthly budget</span><span class="v" id="sv_bud"></span></button>
       <button type="button" class="srow" data-open="budgets"><span>Category budgets</span><span class="v" id="sv_cb"></span></button>
       <button type="button" class="srow" data-open="recur"><span>Recurring bills</span><span class="v" id="sv_r"></span></button>
+      <button type="button" class="srow" data-open="house"><span>House jobs<small>Chores that repeat every few days, weeks, months or years</small></span><span class="v" id="sv_h"></span></button>
     </div></div>
     <div class="sgrp"><h4>Security</h4><div class="card">
       <button type="button" class="srow" data-open="lock"><span>Balance PIN &amp; fingerprint</span><span class="v" id="sv_l"></span></button>
@@ -1051,6 +1053,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <select id="rcat" class="full" aria-label="Category"></select>
       <div class="err full" id="rerr" style="margin:0"></div>
       <button class="go full">Add recurring</button>
+    </form>
+  </div>
+  <div class="psec" data-sec="house" hidden>
+    <p class="hint" style="margin-top:10px">Each job counts from the day it was last done. Tap “Done” when you finish it and the next date moves on.</p>
+    <div id="hl"></div>
+    <form id="hf" class="rf" novalidate>
+      <input id="hname" autocomplete="off" placeholder="e.g. Kuras toren air" aria-label="Job name" maxlength="40">
+      <input id="hevery" inputmode="numeric" placeholder="Every" aria-label="Repeat every" style="max-width:110px">
+      <select id="hunit" aria-label="Unit"><option value="d">days</option><option value="w">weeks</option><option value="m" selected>months</option><option value="y">years</option></select>
+      <input id="hlast" type="date" aria-label="Last done" class="full">
+      <div class="err full" id="herr" style="margin:0"></div>
+      <button class="go full">Add job</button>
     </form>
   </div>
 </section>
@@ -1476,7 +1490,7 @@ function renderPlan(){try{renderConnect()}catch(e){}
   $("rl").querySelectorAll("[data-rd]").forEach(b=>b.onclick=async()=>{const r=recur.find(x=>x.id===b.dataset.rd);if(!r)return;const prev=recur;try{await api.prof({recur:recur.filter(x=>x!==r)});showToast("Removed "+(r.note||"recurring expense"),()=>api.prof({recur:prev}))}catch(e){showToast("Couldn't remove. Try again.")}});
 }
 function cbTotal(){$("cbsum").textContent=rp(CATS.reduce((s,c)=>s+digits($("cb_"+c.k)?.value||0),0))}
-const SECT={help:"Help & troubleshooting",bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
+const SECT={help:"Help & troubleshooting",bal:"Balances",cut:"Cut-off date",default:"Default wallet",wallets:"Wallet setup",budgets:"Category budgets",recur:"Recurring bills",house:"House jobs",lock:"Balance PIN",aikey:"AI key (Gemini)",server:"Sync & backup",books:"Books"};
 function openSec(sec){try{renderConnect()}catch(e){}if(sec==="bal"){try{if(!$("spage").hidden)closeSettings()}catch(e){}setView("goals");return}if(sec==="help"){const id=window.PK_LANG==="id";$("help_id").hidden=!id;$("help_en").hidden=id}if(sec==="books"){delArm="";renderBooks()}if(sec==="server"){$("svsync").hidden=!CFG}if(sec==="server")$("svstate").textContent=!CFG?"Your data is saved on this phone. Pocket saves a backup to your Downloads folder automatically the first time you open it after each cut-off. Keep the newest one; older ones can be deleted.":CFG?(Q.length?Q.length+" change(s) waiting to sync. ":"Everything is synced. ")+"Your data is in the Google Sheet “Pocket data” in your Drive.":"Not connected.";if(sec==="lock")renderLockSec();if(sec==="bal"){wfix=null;$("mvf").hidden=true;renderMoney()}closeMenu();wDraft=null;renderWset();$("cbl").innerHTML="";renderPlan();document.querySelectorAll(".psec").forEach(x=>x.hidden=x.dataset.sec!==sec);$("ptitle").textContent=SECT[sec];$("plan").scrollTop=0;document.body.classList.add("plan");$("planx").focus()}
 function closeMenu(){$("pmenu").hidden=true;$("planb").setAttribute("aria-expanded","false")}
 $("planb").setAttribute("aria-haspopup","menu");
@@ -2344,6 +2358,31 @@ function shopTick(ck){
     img.onload=()=>{const m=Math.min(1,1280/Math.max(img.width,img.height)),w=Math.round(img.width*m),h=Math.round(img.height*m),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.8);
       try{localStorage.setItem("pk_bg",d);apply(d);showToast("Background set")}catch(e){showToast("Photo too big to save on this phone")}};
     img.onerror=()=>{URL.revokeObjectURL(u);showToast("Couldn't read that photo")};img.src=u};
+})();
+(function houseSetup(){
+  const KEY="pk_house";let H=[];try{H=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(H))H=[]}catch(e){H=[]}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){showToast("Couldn't save. Try again.")}};
+  const addU=(d,n,u)=>{const x=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));if(u==="d")x.setDate(x.getDate()+n);else if(u==="w")x.setDate(x.getDate()+7*n);else if(u==="m")x.setMonth(x.getMonth()+n);else x.setFullYear(x.getFullYear()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+  const dif=(a,b)=>Math.round((new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10))-new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10)))/864e5);
+  const UN={d:"day",w:"week",m:"month",y:"year"};
+  const nextOf=j=>addU(j.last,j.every,j.unit);
+  const left=j=>dif(nextOf(j),today());
+  const label=n=>n===0?"today":n>0?n+" day"+(n===1?"":"s")+" left":Math.abs(n)+" day"+(Math.abs(n)===1?"":"s")+" overdue";
+  function render(){
+    $("hl").innerHTML=H.length?H.slice().sort((a,b)=>left(a)-left(b)).map(j=>{const n=left(j),c=n<0?"bad":n<=3?"":"in";return `<div class="rrow"><div class="av" style="background:var(--tabon,#2c7a55)">${esc(j.name.trim()[0]?.toUpperCase()||"·")}</div><div><div class="n" style="font-weight:600">${esc(j.name)}</div><div class="c">Every ${j.every} ${UN[j.unit]}${j.every>1?"s":""} · last ${esc(j.last)} · next ${esc(nextOf(j))}</div><div class="c"><b class="${c}">${label(n)}</b></div></div><div class="acts" style="display:flex;flex-direction:column;gap:6px"><button data-hd="${esc(j.id)}">Done</button><button data-hx="${esc(j.id)}">Delete</button></div></div>`}).join(""):`<div class="empty" style="padding:8px 0 4px">No house jobs yet. Try “Kuras toren air, every 6 months”.</div>`;
+    $("hl").querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const j=H.find(x=>x.id===b.dataset.hd);if(!j)return;j.last=today();save();render();showToast("Done · next "+nextOf(j))});
+    $("hl").querySelectorAll("[data-hx]").forEach(b=>b.onclick=()=>{const j=H.find(x=>x.id===b.dataset.hx);if(!j)return;const prev=H.slice();H=H.filter(x=>x!==j);save();render();showToast("Removed "+j.name,()=>{H=prev;save();render()})});
+    const due=H.filter(j=>left(j)<=3).length;$("sv_h").textContent=H.length?(due?due+" due soon":H.length+" jobs"):"None";
+    $("pm_h").textContent=H.length?H.length+" jobs":"None";
+  }
+  $("hlast").value=today();
+  $("hf").addEventListener("submit",e=>{e.preventDefault();const name=$("hname").value.trim(),every=Math.floor(+$("hevery").value),unit=$("hunit").value,last=$("hlast").value;
+    if(!name){$("herr").textContent="Add a name.";$("hname").focus();return}
+    if(!(every>0)){$("herr").textContent="Enter how often, e.g. 6.";$("hevery").focus();return}
+    if(!/^\d{4}-\d\d-\d\d$/.test(last)){$("herr").textContent="Pick the last date it was done.";return}
+    $("herr").textContent="";H.push({id:Date.now().toString(36),name,every,unit,last});save();$("hname").value="";$("hevery").value="";$("hlast").value=today();render();showToast("Added "+name)});
+  render();
+  window.pkHouseRender=render;
 })();
 $("shopx").onclick=()=>setView("home");
 $("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,status:"todo"});shopSave(L);$("shopnew").value="";shopRender()};
