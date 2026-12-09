@@ -297,8 +297,15 @@ body.plan{overflow:hidden}
 .wstack{position:relative;padding:4px 0 6px}
 .wstack .wrow{position:relative;border-top:0;margin-top:-54px;border-radius:20px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 22px rgba(0,0,0,.16);transition:margin .4s cubic-bezier(.2,.8,.2,1),transform .25s ease;cursor:pointer;min-height:76px}
 .wstack .wrow:first-child{margin-top:0}
-.wstack.open .wrow{margin-top:12px}
-.wstack.open .wrow:first-child{margin-top:0}
+.wstack .wrow.on{margin-top:0;min-height:196px;padding:22px 22px 20px;z-index:2;align-content:center;cursor:pointer}
+.wstack .wrow.on + .wrow{margin-top:16px}
+.wstack .wrow.on{grid-template-columns:56px minmax(0,1fr);row-gap:10px;align-items:start}
+.wstack .wrow.on .wic{width:56px;height:56px;font-size:24px;border-radius:18px}
+.wstack .wrow.on>b{grid-column:1 / -1;font-size:32px;margin-top:4px}
+.wstack .wrow.on>div:nth-child(2){font-size:20px;font-weight:700}
+.wstack .wrow.on b{font-size:30px;font-weight:800}
+.wstack .wrow.on small{font-size:14px}
+.wstack .wrow:not(.on){z-index:1}
 .wstack .wrow:active{transform:scale(.985)}
 .wstack .wrow:nth-child(4n+1){--g1:#6c5ce7;--g2:#b06ad9}
 .wstack .wrow:nth-child(4n+2){--g1:#3fb08a;--g2:#72d3ab}
@@ -1637,7 +1644,7 @@ function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pk
   $("wl").innerHTML=`<div class="wstack" id="wstk">${evW.map(wrow).join("")}</div>`+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
   {const ag=goals.filter(g=>g.w==="*all");if(ag.length){const all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("wl").insertAdjacentHTML("beforeend",`<div class="wgrp"><span>All wallets</span><b>${mask(all)}</b></div>`+ag.map(g=>wGoal(g,all)).join(""))}}
   if($("svtot"))$("svtot").textContent=mask(svt);
-  {const st=$("wstk");if(st)st.onclick=e=>{if(e.target.closest("button,a,input,select,label"))return;st.classList.toggle("open")}}
+  {const st=$("wstk");if(st)st.onclick=e=>{if(e.target.closest("button,a,input,select,label"))return;const row=e.target.closest(".wrow");if(!row)return;const was=row.classList.contains("on");st.querySelectorAll(".wrow.on").forEach(x=>x.classList.remove("on"));if(!was)row.classList.add("on")}}
   $("wl").querySelectorAll("[data-wg]").forEach(el=>el.onclick=()=>goalEdit(el.dataset.wg));
   $("wl").querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{const w=wallets.find(x=>x.id===b.dataset.wt);if(!w)return;$("gnf").hidden=false;renderMoney();$("gwal").value=w.id;$("gname").value=(PK_LANG==="id"?"Nabung ":"Save in ")+w.name;$("gtarget").value="";$("gerr").textContent="";$("gnf").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>$("gtarget").focus(),350)});
   $("wl").querySelectorAll("[data-wf]").forEach(b=>b.onclick=()=>{wfix=wfix===b.dataset.wf?null:b.dataset.wf;wfixVal="";renderMoney();if(wfix)$("wfa").focus()});
