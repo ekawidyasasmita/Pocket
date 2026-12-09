@@ -839,7 +839,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="field"><label for="det">Items bought <small class="opt">optional</small></label><textarea id="det" rows="3" maxlength="1500" placeholder="One item per line, e.g. Milk 2x 18.500"></textarea><button type="button" class="ghost splitb" id="splitb" hidden>Split into separate categories</button><a class="phlink" id="phlink" hidden target="_blank" rel="noopener">📷 View receipt photo</a></div>
       <div class="row2f"><div class="field"><label for="date">Date</label><input id="date" type="date"></div><div class="field"><label for="wsel">Wallet</label><select id="wsel"></select></div></div>
       <div class="err" id="err"></div>
-      <button class="go" id="save">Save</button>
+      <div style="display:flex;gap:8px;align-items:stretch"><button type="button" class="go" id="addmore" aria-label="Save and add another" title="Save and add another" style="flex:0 0 58px;font-size:26px;font-weight:700">+</button><button class="go" id="save" style="flex:1">Save</button></div>
       <div style="margin-top:8px;text-align:center"><button type="button" class="ghost" id="cancel" hidden>Cancel edit</button></div>
     </form>
   </section>
@@ -1397,8 +1397,10 @@ $("budgetx").onclick=()=>$("budgetf").hidden=true;
 $("budgetf").addEventListener("submit",async e=>{e.preventDefault();if(!api)return;try{await api.prof({budget:digits($("budgetin").value)})}catch(x){showToast("Couldn't save the budget.",true)}$("budgetf").hidden=true;render()});
 $("prev").onclick=()=>{vm--;if(vm<0){vm=11;vy--}render()};
 $("next").onclick=()=>{vm++;if(vm>11){vm=0;vy++}render()};
+let addMoreNext=false;
+$("addmore").onclick=()=>{if(editing)$("save").click();else{addMoreNext=true;$("f").requestSubmit()}};
 $("f").addEventListener("submit",async e=>{
-  e.preventDefault();const amt=digits($("amt").value),date=$("date").value;
+  e.preventDefault();const more=addMoreNext;addMoreNext=false;const amt=digits($("amt").value),date=$("date").value;
   if(!amt){$("err").textContent="Enter an amount first.";$("amt").focus();return}
   if(!/^\d{4}-\d\d-\d\d$/.test(date)){$("err").textContent="Pick a date.";return}
   if(!api){$("err").textContent="Still loading, one moment.";return}
@@ -1413,6 +1415,7 @@ $("f").addEventListener("submit",async e=>{
   let lentOk=false;if(lentL.length){try{await applyDebts(lentL);lentOk=true}catch(x){showToast("Saved, but couldn't record who owes you. Add it in Debts.",true)}}
   const wasEdit=!!editing;resetForm();$("date").value=date;
   if(!lentL.length||lentOk)showToast((wasEdit?"Updated · ":"Saved · ")+rp(amt)+(lentOk?" · "+lentL.map(l=>l.who+" owes you "+rp(l.amt)).join(" · "):""),wasEdit&&undoEd?undoEd:true);
+  if(more){$("amt").focus();return}
   if(isPhone())closeSheet();else $("amt").focus();
 });
 setMode(pref);
