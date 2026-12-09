@@ -308,7 +308,10 @@ body.plan{overflow:hidden}
 .wstack .wrow.on small{font-size:14px}
 .wstack .wrow:not(.on){z-index:1}
 .wstack .wrow:active{transform:scale(.985)}
-.wstack .wrow>b{background:rgba(255,255,255,.24);padding:5px 12px;border-radius:999px;font-size:15px;justify-self:end}
+.wstack .wrow{gap:10px}
+.wstack .wrow>b{background:rgba(255,255,255,.24);padding:4px 10px;border-radius:999px;font-size:14px;justify-self:end;white-space:nowrap}
+.wstack .wrow>div:not(.wic){min-width:0}
+
 .wstack .wrow.on>b{background:none;padding:0;justify-self:start}
 .wstack .wrow>div:not(.wic){font-weight:700;font-size:17px}
 .wstack .wrow.on>div:nth-child(2){font-size:20px}
