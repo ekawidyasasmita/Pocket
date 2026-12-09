@@ -300,9 +300,9 @@ body.plan{overflow:hidden}
 .wstack .wrow:not(.on)>*{overflow:hidden}
 .wstack .wrow.on{margin-top:0;min-height:196px;padding:22px 22px 20px;z-index:2;align-content:center;cursor:pointer}
 .wstack .wrow.on + .wrow{margin-top:16px}
-.wstack .wrow{grid-template-columns:44px minmax(0,1fr) auto auto}
-.wstack .wrow.on{grid-template-columns:56px minmax(0,1fr);row-gap:10px;align-items:start}
-.wstack .wrow.on .wic{width:56px;height:56px;font-size:24px;border-radius:18px}
+.wstack .wrow{grid-template-columns:72px minmax(0,1fr) auto auto}
+.wstack .wrow.on{grid-template-columns:72px minmax(0,1fr);row-gap:10px;align-items:start}
+.wstack .wrow.on .wic{width:72px;height:56px;font-size:24px;border-radius:14px}
 .wstack .wrow.on>b{grid-column:1 / -1;font-size:32px;margin-top:4px}
 .wstack .wrow.on>div:nth-child(2){font-size:20px;font-weight:700}
 .wstack .wrow.on b{font-size:30px;font-weight:800}
@@ -326,15 +326,17 @@ body.plan{overflow:hidden}
 .wtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:10px}
 .wtops span{display:block;font-size:12.5px;color:var(--mute)}
 .wtops b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.wstack .wrow .wic.logo{background:none;padding:0;overflow:hidden;border:0}
-.wstack .wrow .wic.logo svg{width:100%;height:100%;display:block}
+.wstack .wrow .wic.logo{padding:6px 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.wstack .wrow .wic.logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.wstack .wrow .wic.bill{background:none;padding:0}
+.wstack .wrow .wic.bill svg{width:100%;height:100%;display:block}
 .wstack .wrow:nth-child(4n+1){--g1:#6c5ce7;--g2:#b06ad9}
 .wstack .wrow:nth-child(4n+2){--g1:#3fb08a;--g2:#72d3ab}
 .wstack .wrow:nth-child(4n+3){--g1:#f0a46a;--g2:#ea7f78}
 .wstack .wrow:nth-child(4n){--g1:#4f7ff0;--g2:#38c3c9}
 .wstack .wrow b,.wstack .wrow b.neg{color:#fff}
 .wstack .wrow small{color:rgba(255,255,255,.86)}
-.wstack .wrow .wic{background:#fff;color:#1d2b55;width:44px;height:44px;border-radius:14px;font-size:17px}
+.wstack .wrow .wic{background:#fff;color:#1d2b55;width:72px;height:44px;border-radius:12px;font-size:17px;box-sizing:border-box}
 .wstack .wrow:not(.on) .wtgtw{display:none}
 .wstack .wrow button{color:#fff;text-decoration:underline}
 .wgrp{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 2px;display:flex;justify-content:space-between;gap:10px}
@@ -1660,7 +1662,8 @@ function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pk
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
-  const BR={ocbc:["#e4002b","OCBC"],dana:["#108ee9","DANA"],ovo:["#4c3494","OVO"]};const brandIc=w=>{const b=BR[w.name.trim().toLowerCase()];return b?`<div class="wic logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><text x="20" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${b[1].length>3?9.5:12}" font-weight="900" fill="${b[0]}">${b[1]}</text></svg></div>`:`<div class="wic">${esc((w.name.trim()[0]||"·").toUpperCase())}</div>`};
+  const LG={dana:"logos/dana.png",ovo:"logos/ovo.png",gopay:"logos/gopay.png",ocbc:"logos/ocbc.png",bca:"logos/bca.png"};const BILL=`<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="1" y="1" width="62" height="38" rx="5" fill="#3f9e5a" stroke="#2a6b3d" stroke-width="1.5"/><rect x="5" y="5" width="54" height="30" rx="3" fill="none" stroke="#c8f0d2" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="32" cy="20" r="9" fill="#d9f7e2"/><text x="32" y="24" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="10" font-weight="900" fill="#2a6b3d">Rp</text></svg>`;
+const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div class="wic logo bill">${BILL}</div>`;const src=LG[k];return src?`<div class="wic logo"><img src="${src}" alt=""></div>`:`<div class="wic">${esc((w.name.trim()[0]||"·").toUpperCase())}</div>`};
   let tot=0,svt=0;const wrow=w=>{const b=balOf(w.id);if(w.sv)svt+=b;else tot+=b;return `<div class="wrow">${brandIc(w)}<div>${esc(w.name)}<small>${w.id===defW()?"Default · ":""}${items.filter(i=>!i.skipped&&(isMove(i)?(i.w===w.id||i.to===w.id):wOf(i)===w.id)).length} entries${goals.some(g=>g.w===w.id)?"":`<span class="wtgtw"> · <button type="button" class="wtgt" data-wt="${esc(w.id)}">+ Target</button></span>`}</small></div><b class="${b<0&&showBal?"neg":""}">${mask(b)}</b><button type="button" class="wfixb"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Fix</button></div>${wGoals(w.id,b)}${wfix===w.id?`<form class="wfix" id="wfixf" novalidate><label for="wfa">What does ${esc(w.name)} actually show right now?</label><input id="wfa" inputmode="numeric" placeholder="Actual balance" value="${esc(wfixVal)}"><div class="diff" id="wfd"></div><select id="wfc" aria-label="What was it probably" hidden>${CATS.map(c=>`<option value="${c.k}"${c.k==="lain"?" selected":""}>${c.n}</option>`).join("")}</select><div class="two" style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" style="min-height:44px;font-size:15px">Match balance</button><button type="button" class="sbtn" id="wfx" style="min-height:44px">Cancel</button></div></form>`:""}`};
   const evW=wallets.filter(w=>!w.sv),svW=wallets.filter(w=>w.sv);
   $("wl").innerHTML=`<div class="wstack" id="wstk">${evW.map(wrow).join("")}</div>`+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
