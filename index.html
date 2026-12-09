@@ -625,8 +625,8 @@ body.home .views{padding-top:0}
 .shopnm b{font-size:16px}
 .shoplast{font-size:12px}
 .shopck{width:22px;height:22px;margin:0;accent-color:var(--tabon)}
-.shopp,.shopw,#shopnew{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
-.shopw{grid-column:2 / span 2;font-size:14px}
+.shopp,.shops,#shopnew{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.shops{grid-column:2 / span 2;font-size:14px}
 .shopp{text-align:right}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-height:54px;border-radius:14px}
@@ -1165,7 +1165,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </section>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
-  <p class="muted" style="margin:0 0 12px;font-size:13px">Tick an item when bought. Add a price to record it. Leave the price empty to skip.</p>
+  <p class="muted" style="margin:0 0 12px;font-size:13px">Tick when bought. Price and store are only tracked here, never added to your spending.</p>
   <div id="shoplist"></div>
   <div style="display:flex;gap:8px;margin-top:14px"><input id="shopnew" placeholder="New item, e.g. Minyak goreng" maxlength="40" style="flex:1;min-height:44px"><button type="button" id="shopadd" class="fav">Add</button></div>
 </div>
@@ -2422,12 +2422,15 @@ function shopSave(l){try{localStorage.setItem("pk_shop",JSON.stringify(l))}catch
 function shopOpen(){setView("shop");shopRender()}
 function shopLastMap(){try{return JSON.parse(localStorage.getItem("pk_shoplast")||"{}")}catch(e){return{}}}
 function shopLastSave(m){try{localStorage.setItem("pk_shoplast",JSON.stringify(m))}catch(e){}}
+function priceLog(){try{return JSON.parse(localStorage.getItem("pk_prices")||"[]")}catch(e){return[]}}
+function priceLogSave(l){try{localStorage.setItem("pk_prices",JSON.stringify(l))}catch(e){}}
 function shopRender(){
+  const PL=priceLog();const cmpOf=n=>{const m={};PL.filter(p=>p.name===n&&p.store).forEach(p=>m[p.store]=p.price);return Object.entries(m).map(([k,v])=>`${esc(k)} ${v.toLocaleString("id-ID")}`).join(" · ")};
   const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),done=L.filter(i=>i.status==="bought").sort((x,y)=>String(y.at).localeCompare(String(x.at)));
   const M=shopLastMap();
   const opts=wallets.map(w=>`<option value="w:${w.id}">${esc(w.name)}</option>`).join("")+`<option value="f:Mama">Paid by Mama</option><option value="f:Papa">Paid by Papa</option><option value="f:Other">Paid by others</option>`;
-  const todoHtml=todo.length?todo.map((x,i)=>`<div class="shoprow" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span class="shopnm"><span><small class="muted" style="font-weight:700">${i+1}.</small> <b>${esc(x.name)}</b></span>${M[x.name]?`<small class="muted shoplast">last ${M[x.name].toLocaleString("id-ID")}</small>`:""}</span><input class="shopp" inputmode="numeric" placeholder="Price" value=""><select class="shopw" aria-label="Paid from">${opts}</select></div>`).join(""):`<p class="muted">Nothing to buy. Add an item below.</p>`;
-  const dTot=done.reduce((t,x)=>t+(+x.price||0),0);const doneHtml=done.length?`<h3 style="margin:22px 0 6px;font-size:18px">History <small class="muted" style="font-size:13px;font-weight:600">· ${done.length} items · ${rp(dTot)}</small></h3>`+done.map(x=>`<div class="shophist" data-id="${x.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(x.name)}</b><br><small class="muted">${esc(x.at||"")}${x.price?" · "+rp(x.price):" · not recorded"}</small></span><button type="button" class="shopdel fav" aria-label="Delete ${esc(x.name)} from history">Delete</button></div>`).join(""):"";
+  const todoHtml=todo.length?todo.map((x,i)=>`<div class="shoprow" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span class="shopnm"><span><small class="muted" style="font-weight:700">${i+1}.</small> <b>${esc(x.name)}</b></span>${cmpOf(x.name)?`<small class="muted shoplast">${cmpOf(x.name)}</small>`:(M[x.name]?`<small class="muted shoplast">last ${M[x.name].toLocaleString("id-ID")}</small>`:"")}</span><input class="shopp" inputmode="numeric" placeholder="Price" value=""><input class="shops" placeholder="Store, e.g. Indomaret" maxlength="30" aria-label="Store"></div>`).join(""):`<p class="muted">Nothing to buy. Add an item below.</p>`;
+  const dTot=done.reduce((t,x)=>t+(+x.price||0),0);const doneHtml=done.length?`<h3 style="margin:22px 0 6px;font-size:18px">History <small class="muted" style="font-size:13px;font-weight:600">· ${done.length} items · ${rp(dTot)}</small></h3>`+done.map(x=>`<div class="shophist" data-id="${x.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(x.name)}</b><br><small class="muted">${esc(x.at||"")}${x.store?" · "+esc(x.store):""}${x.price?" · "+rp(x.price):" · no price"}</small></span><button type="button" class="shopdel fav" aria-label="Delete ${esc(x.name)} from history">Delete</button></div>`).join(""):"";
   $("shoplist").innerHTML=todoHtml+doneHtml;
   $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
   $("shoplist").querySelectorAll(".shopp").forEach(inp=>inp.oninput=()=>{inp.value=digits(inp.value)?digits(inp.value).toLocaleString("id-ID"):""});
@@ -2436,21 +2439,11 @@ function shopRender(){
 function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
   if(!ck.checked||!x)return;
-  const typed=digits(row.querySelector(".shopp").value);
-  const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
-  x.status="bought";x.at=today();x.price=typed||0;
+  const price=digits(row.querySelector(".shopp").value)||0,store=(row.querySelector(".shops").value||"").trim().slice(0,30);
+  x.status="bought";x.at=today();x.price=price;x.store=store;
   shopSave(L);
-  if(typed){const m=shopLastMap();m[x.name]=typed;shopLastSave(m)}
-  if(!typed){showToast("Bought · not recorded");shopRender();return}
-  resetForm();
-  openSheet();
-  $("amt").value=typed.toLocaleString("id-ID");
-  $("note").value=fam?`${x.name} · paid by ${fam}`:x.name;
-  const cat=document.querySelector('input[name=cat][value="belanja"]');if(cat){cat.checked=true;cat.dispatchEvent(new Event("change"))}
-  const ws=$("wsel");
-  if(fam){if(!ws.querySelector('option[value=""]'))ws.insertAdjacentHTML("afterbegin",`<option value="">Paid by ${fam}</option>`);ws.value=""}
-  else ws.value=w;
-  $("amt").focus();
+  if(price){const P=priceLog();P.push({name:x.name,store,price,at:today()});priceLogSave(P.slice(-500));const m=shopLastMap();m[x.name]=price;shopLastSave(m)}
+  showToast(price?"Price tracked · not counted as spending":"Bought");shopRender();
 }
 (function bgSetup(){
   const apply=d=>{document.body.classList.toggle("hasbg",!!d);if(d)document.documentElement.style.setProperty("--bgimg",`url("${d}")`);else document.documentElement.style.removeProperty("--bgimg")};
