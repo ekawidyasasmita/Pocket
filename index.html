@@ -300,9 +300,11 @@ body.plan{overflow:hidden}
 .wstack .wrow:not(.on)>*{overflow:hidden}
 .wstack .wrow.on{margin-top:0;min-height:196px;padding:22px 22px 20px;z-index:2;align-content:center;cursor:pointer}
 .wstack .wrow.on + .wrow{margin-top:16px}
-.wstack .wrow{grid-template-columns:72px minmax(0,1fr) auto auto}
-.wstack .wrow.on{grid-template-columns:72px minmax(0,1fr);row-gap:10px;align-items:start}
-.wstack .wrow.on .wic{width:72px;height:56px;font-size:24px;border-radius:14px}
+.wstack .wrow{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}
+.wstack .wrow .wfixb{display:none}
+.wstack .wrow.on .wfixb:not([hidden]){display:inline-block}
+.wstack .wrow.on{grid-template-columns:64px minmax(0,1fr);row-gap:10px;align-items:start}
+.wstack .wrow.on .wic{width:64px;height:56px;font-size:24px;border-radius:14px}
 .wstack .wrow.on>b{grid-column:1 / -1;font-size:32px;margin-top:4px}
 .wstack .wrow.on>div:nth-child(2){font-size:20px;font-weight:700}
 .wstack .wrow.on b{font-size:30px;font-weight:800}
@@ -314,7 +316,7 @@ body.plan{overflow:hidden}
 .wstack .wrow>div:not(.wic){min-width:0}
 
 .wstack .wrow.on>b{background:none;padding:0;justify-self:start}
-.wstack .wrow>div:not(.wic){font-weight:700;font-size:17px}
+.wstack .wrow>div:not(.wic){font-weight:700;font-size:16px;min-width:0}
 .wstack .wrow.on>div:nth-child(2){font-size:20px}
 .month.mslim{margin:12px auto 4px;padding:2px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%}
 .month.mslim button{width:30px;height:30px;font-size:16px;color:var(--ink)}
@@ -336,7 +338,7 @@ body.plan{overflow:hidden}
 .wstack .wrow:nth-child(4n){--g1:#4f7ff0;--g2:#38c3c9}
 .wstack .wrow b,.wstack .wrow b.neg{color:#fff}
 .wstack .wrow small{color:rgba(255,255,255,.86)}
-.wstack .wrow .wic{background:#fff;color:#1d2b55;width:72px;height:44px;border-radius:12px;font-size:17px;box-sizing:border-box}
+.wstack .wrow .wic{background:#fff;color:#1d2b55;width:64px;height:44px;border-radius:12px;font-size:17px;box-sizing:border-box}
 .wstack .wrow:not(.on) .wtgtw{display:none}
 .wstack .wrow button{color:#fff;text-decoration:underline}
 .wgrp{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 2px;display:flex;justify-content:space-between;gap:10px}
