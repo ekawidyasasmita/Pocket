@@ -25,7 +25,7 @@ window.pkSetTheme=function(t){try{localStorage.setItem("pk_theme",t)}catch(e){}w
 if(LANG!=="id")return;
 R.lang="id";
 
-var D={"Quick add":"Tambah cepat","Save and add another":"Simpan & tambah lagi","Needs":"Kebutuhan","Wants":"Keinginan","Saved":"Ditabung","Left":"Sisa","Auto · Needs":"Otomatis · Kebutuhan","Auto · Wants":"Otomatis · Keinginan","Income source":"Sumber pemasukan","Salary":"Gaji","Where the money flows this period":"Ke mana uang mengalir periode ini","Total in":"Total masuk","Percent of income":"Persen dari pemasukan",
+var D={"Background photo":"Foto latar","Shown behind the app and the balance card":"Tampil di belakang app dan kartu saldo","Choose":"Pilih","Remove":"Hapus","Background removed":"Latar dihapus","Background set":"Latar diganti","Photo too big to save on this phone":"Foto terlalu besar untuk disimpan di HP ini","Couldn't read that photo":"Foto tidak bisa dibaca","Quick add":"Tambah cepat","Save and add another":"Simpan & tambah lagi","Needs":"Kebutuhan","Wants":"Keinginan","Saved":"Ditabung","Left":"Sisa","Auto · Needs":"Otomatis · Kebutuhan","Auto · Wants":"Otomatis · Keinginan","Income source":"Sumber pemasukan","Salary":"Gaji","Where the money flows this period":"Ke mana uang mengalir periode ini","Total in":"Total masuk","Percent of income":"Persen dari pemasukan",
 // app shell
 "Connect Pocket to your server to start. Open your":"Sambungkan Pocket ke servermu untuk mulai. Buka link",
 "link (from your Apps Script deployment) and tap":"(dari deployment Apps Script) lalu ketuk",

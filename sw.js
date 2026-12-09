@@ -1,7 +1,7 @@
 <<<<<<< HEAD
 const C="pocket-v132";
 =======
-const C="pocket-v133";
+const C="pocket-v134";
 >>>>>>> parent of 169dbfe (Revert "Activity: spending calendar with daily totals, tap a day to filter")
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","i18n.js","art/sky-day.svg","art/sky-night.svg","art/candy-day.svg","art/candy-night.svg","art/cream-day.svg","art/cream-night.svg"].map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r)))).catch(()=>{})))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));

@@ -129,6 +129,8 @@ body.sheet .fab,body.plan .fab,body.fpopen .fab:not(.on){display:none!important}
 .sumgrid .sumc::after{content:"›";position:absolute;right:14px;top:12px;font-size:22px;line-height:1;opacity:.85}
 .sumgrid .sumc:nth-child(2)::after{content:"↗"}
 .sumgrid .sumc:nth-child(3)::after{content:"↘"}
+body.hasbg{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--bgimg) center/cover no-repeat fixed}
+body.hasbg .hero{background:linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),var(--bgimg) center/cover no-repeat}
 .sumbal{cursor:pointer}
 .sumrange{margin:-6px 0 10px;font-size:13px;color:var(--mute)}
 .sumpanel .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -890,6 +892,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="srow"><span>Theme</span><span class="seg" id="segtheme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
       <div class="srow"><span>Font</span><select id="fontsel" data-noi18n aria-label="Font"><option value="default">Default</option><option value="comic">Comic</option><option value="times">Times New Roman</option><option value="poppins">Poppins</option><option value="quicksand">Quicksand</option><option value="hand">Handwriting</option><option value="lora">Lora (serif)</option><option value="mono">Typewriter</option></select></div>
       <div class="srow"><span>Style</span><span class="seg" id="segskin" data-noi18n><button type="button" data-s="classic">Classic</button><button type="button" data-s="cozy">Cozy</button><button type="button" data-s="candy">Candy</button><button type="button" data-s="cream">Cream</button></span></div>
+      <div class="srow"><span>Background photo<small>Shown behind the app and the balance card</small></span><span style="display:flex;gap:8px"><button type="button" class="linkb" id="bgpick" style="margin:0">Choose</button><button type="button" class="linkb" id="bgclr" style="margin:0">Remove</button><input type="file" id="bgfile" accept="image/*" hidden></span></div>
       <div class="srow"><span>Home shows</span><span class="seg" id="seghome"><button type="button" data-h="spend">Spending</button><button type="button" data-h="left">Left from salary</button></span></div>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
@@ -2331,6 +2334,17 @@ function shopTick(ck){
   else ws.value=w;
   $("amt").focus();
 }
+(function bgSetup(){
+  const apply=d=>{document.body.classList.toggle("hasbg",!!d);if(d)document.documentElement.style.setProperty("--bgimg",`url("${d}")`);else document.documentElement.style.removeProperty("--bgimg")};
+  let cur=null;try{cur=localStorage.getItem("pk_bg")}catch(e){}
+  apply(cur);
+  $("bgpick").onclick=()=>$("bgfile").click();
+  $("bgclr").onclick=()=>{try{localStorage.removeItem("pk_bg")}catch(e){}apply(null);showToast("Background removed")};
+  $("bgfile").onchange=()=>{const f=$("bgfile").files[0];$("bgfile").value="";if(!f)return;const u=URL.createObjectURL(f),img=new Image();
+    img.onload=()=>{const m=Math.min(1,1280/Math.max(img.width,img.height)),w=Math.round(img.width*m),h=Math.round(img.height*m),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.8);
+      try{localStorage.setItem("pk_bg",d);apply(d);showToast("Background set")}catch(e){showToast("Photo too big to save on this phone")}};
+    img.onerror=()=>{URL.revokeObjectURL(u);showToast("Couldn't read that photo")};img.src=u};
+})();
 $("shopx").onclick=()=>setView("home");
 $("shopadd").onclick=()=>{const n=$("shopnew").value.trim();if(!n)return;const L=shopLoad();if(!L.some(i=>i.status!=="bought"&&i.name.toLowerCase()===n.toLowerCase()))L.push({id:Date.now().toString(36),name:n,status:"todo"});shopSave(L);$("shopnew").value="";shopRender()};
 $("shopnew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopadd").click()}});
