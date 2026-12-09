@@ -2267,7 +2267,7 @@ function shopOpen(){setView("shop");shopRender()}
 function shopRender(){
   const L=shopLoad();
   const opts=wallets.map(w=>`<option value="w:${w.id}">${esc(w.name)}</option>`).join("")+`<option value="f:Mama">Paid by Mama</option><option value="f:Papa">Paid by Papa</option><option value="f:Other">Paid by others</option>`;
-  $("shoplist").innerHTML=L.length?L.map(x=>`<div class="shoprow" data-id="${x.id}" style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span><b>${esc(x.name)}</b>${x.last?`<br><small class="muted">last ${rp(x.last)}</small>`:""}</span><input class="shopp" inputmode="numeric" placeholder="Price" value="${x.last?x.last.toLocaleString("id-ID"):""}" style="min-height:40px"><select class="shopw" style="grid-column:2 / span 2;min-height:40px">${opts}</select></div>`).join(""):`<p class="muted">No items yet. Add one below.</p>`;
+  $("shoplist").innerHTML=L.length?L.map(x=>`<div class="shoprow" data-id="${x.id}" style="display:grid;grid-template-columns:auto 1fr 110px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="shopck" aria-label="Bought ${esc(x.name)}"><span><b>${esc(x.name)}</b>${x.last?`<br><small class="muted">last ${rp(x.last)}</small>`:""}</span><input class="shopp" inputmode="numeric" placeholder="${x.last?"last "+x.last.toLocaleString("id-ID"):"Price"}" value="" style="min-height:40px"><select class="shopw" style="grid-column:2 / span 2;min-height:40px">${opts}</select></div>`).join(""):`<p class="muted">No items yet. Add one below.</p>`;
   $("shoplist").querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
   $("shoplist").querySelectorAll(".shopp").forEach(inp=>inp.oninput=()=>{inp.value=digits(inp.value)?digits(inp.value).toLocaleString("id-ID"):""});
 }
@@ -2275,7 +2275,8 @@ function shopTick(ck){
   const row=ck.closest(".shoprow"),id=row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);
   if(!ck.checked||!x)return;
   const typed=digits(row.querySelector(".shopp").value);
-  const v=typed||x.last||0;
+  if(!typed){ck.checked=false;showToast("Noted · no price, not recorded");return}
+  const v=typed;
   const sel=row.querySelector(".shopw").value,fam=sel.startsWith("f:")?sel.slice(2):"",w=fam?"":sel.slice(2);
   if(typed){x.last=typed;shopSave(L)}
   ck.checked=false;
