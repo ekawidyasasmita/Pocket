@@ -318,6 +318,15 @@ body.plan{overflow:hidden}
 .month.mslim{margin:12px auto 4px;padding:2px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%}
 .month.mslim button{width:30px;height:30px;font-size:16px;color:var(--ink)}
 .month.mslim b{min-width:9em;font-size:13px;color:var(--ink)}
+.wtop{border-radius:22px;padding:16px 18px 14px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#1d2b55,#3a5fb0);box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.wtoph{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+.wtoph .eyeb{width:36px;height:36px;min-width:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff}
+.wtotbig{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em;margin:6px 0 12px;font-variant-numeric:tabular-nums;color:#fff}
+.wtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.22);padding-top:10px}
+.wtops span{display:block;font-size:12.5px;color:rgba(255,255,255,.8)}
+.wtops b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wstack .wrow .wic.logo{background:none;padding:0;overflow:hidden;border:0}
+.wstack .wrow .wic.logo svg{width:100%;height:100%;display:block}
 .wstack .wrow:nth-child(4n+1){--g1:#6c5ce7;--g2:#b06ad9}
 .wstack .wrow:nth-child(4n+2){--g1:#3fb08a;--g2:#72d3ab}
 .wstack .wrow:nth-child(4n+3){--g1:#f0a46a;--g2:#ea7f78}
@@ -830,8 +839,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="view" data-v="goals" hidden>
 <div class="wrap money">
   <section class="panel" aria-label="Wallets" id="wpanel">
+    <div class="wtop"><div class="wtoph"><span>Total di <span id="wcnt">0</span> rekening</span><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button></div><b class="wtotbig" id="wall">Rp 0</b><div class="wtops"><div><span>Spendable</span><b id="wtot">Rp 0</b></div><div><span>Savings</span><b id="wsav">Rp 0</b></div></div></div>
     <div id="wl"></div>
-    <div class="mhead" style="margin-top:14px;align-items:center"><span style="display:flex;align-items:center;gap:10px"><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button><span class="wtl"><span>Total balance</span><b id="wall">Rp 0</b></span></span><span class="wtl wtr"><span>Spendable</span><b id="wtot">Rp 0</b></span></div>
     <button type="button" class="tog" id="mvt">Move money</button>
     <form class="mini" id="mvf" hidden novalidate>
       <div class="two"><select id="mvfrom" aria-label="From wallet"></select><select id="mvto" aria-label="To wallet"></select></div>
@@ -1649,7 +1658,8 @@ function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pk
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
-  let tot=0,svt=0;const wrow=w=>{const b=balOf(w.id);if(w.sv)svt+=b;else tot+=b;return `<div class="wrow"><div class="wic">${esc((w.name.trim()[0]||"·").toUpperCase())}</div><div>${esc(w.name)}<small>${w.id===defW()?"Default · ":""}${items.filter(i=>!i.skipped&&(isMove(i)?(i.w===w.id||i.to===w.id):wOf(i)===w.id)).length} entries${goals.some(g=>g.w===w.id)?"":` · <button type="button" class="wtgt" data-wt="${esc(w.id)}">+ Target</button>`}</small></div><b class="${b<0&&showBal?"neg":""}">${mask(b)}</b><button type="button" class="wfixb"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Fix</button></div>${wGoals(w.id,b)}${wfix===w.id?`<form class="wfix" id="wfixf" novalidate><label for="wfa">What does ${esc(w.name)} actually show right now?</label><input id="wfa" inputmode="numeric" placeholder="Actual balance" value="${esc(wfixVal)}"><div class="diff" id="wfd"></div><select id="wfc" aria-label="What was it probably" hidden>${CATS.map(c=>`<option value="${c.k}"${c.k==="lain"?" selected":""}>${c.n}</option>`).join("")}</select><div class="two" style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" style="min-height:44px;font-size:15px">Match balance</button><button type="button" class="sbtn" id="wfx" style="min-height:44px">Cancel</button></div></form>`:""}`};
+  const BR={ocbc:["#e4002b","OCBC"],dana:["#108ee9","DANA"],ovo:["#4c3494","OVO"]};const brandIc=w=>{const b=BR[w.name.trim().toLowerCase()];return b?`<div class="wic logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><text x="20" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${b[1].length>3?9.5:12}" font-weight="900" fill="${b[0]}">${b[1]}</text></svg></div>`:`<div class="wic">${esc((w.name.trim()[0]||"·").toUpperCase())}</div>`};
+  let tot=0,svt=0;const wrow=w=>{const b=balOf(w.id);if(w.sv)svt+=b;else tot+=b;return `<div class="wrow">${brandIc(w)}<div>${esc(w.name)}<small>${w.id===defW()?"Default · ":""}${items.filter(i=>!i.skipped&&(isMove(i)?(i.w===w.id||i.to===w.id):wOf(i)===w.id)).length} entries${goals.some(g=>g.w===w.id)?"":` · <button type="button" class="wtgt" data-wt="${esc(w.id)}">+ Target</button>`}</small></div><b class="${b<0&&showBal?"neg":""}">${mask(b)}</b><button type="button" class="wfixb"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Fix</button></div>${wGoals(w.id,b)}${wfix===w.id?`<form class="wfix" id="wfixf" novalidate><label for="wfa">What does ${esc(w.name)} actually show right now?</label><input id="wfa" inputmode="numeric" placeholder="Actual balance" value="${esc(wfixVal)}"><div class="diff" id="wfd"></div><select id="wfc" aria-label="What was it probably" hidden>${CATS.map(c=>`<option value="${c.k}"${c.k==="lain"?" selected":""}>${c.n}</option>`).join("")}</select><div class="two" style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" style="min-height:44px;font-size:15px">Match balance</button><button type="button" class="sbtn" id="wfx" style="min-height:44px">Cancel</button></div></form>`:""}`};
   const evW=wallets.filter(w=>!w.sv),svW=wallets.filter(w=>w.sv);
   $("wl").innerHTML=`<div class="wstack" id="wstk">${evW.map(wrow).join("")}</div>`+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
   {const ag=goals.filter(g=>g.w==="*all");if(ag.length){const all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("wl").insertAdjacentHTML("beforeend",`<div class="wgrp"><span>All wallets</span><b>${mask(all)}</b></div>`+ag.map(g=>wGoal(g,all)).join(""))}}
@@ -1663,7 +1673,7 @@ function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pk
     $("wfixf").onsubmit=async e=>{e.preventDefault();if($("wfa").value.trim()===""){$("wfa").focus();return}const a=digits($("wfa").value),d=a-balOf(wfix);if(!d){wfix=null;renderMoney();showToast("Already matches");return}
       const id="a"+uid2(),wid=wfix,o={amt:Math.abs(d),cat:d<0?$("wfc").value:"income",note:d<0?"Unrecorded spending":"Unrecorded money in",date:today(),w:wid,adj:1,ts:Date.now()};
       try{await api.set(id,o);wfix=null;wfixVal="";showToast(`${wName(wid)} now matches · ${rp(a)}`,()=>api.del(id))}catch(x){showToast("Couldn't save. Try again.")}}}
-  $("wtot").textContent=mask(tot);$("wall").textContent=mask(tot+svt);$("eyeb").innerHTML=showBal?EYE_ON:EYE_OFF;$("eyeb").setAttribute("aria-label",showBal?"Hide balances":"Show balances");$("eyeb").setAttribute("aria-pressed",String(showBal));if(!showBal){$("mvf").hidden=true}
+  $("wcnt").textContent=String(evW.length);$("wsav").textContent=mask(svt);$("wtot").textContent=mask(tot);$("wall").textContent=mask(tot+svt);$("eyeb").innerHTML=showBal?EYE_ON:EYE_OFF;$("eyeb").setAttribute("aria-label",showBal?"Hide balances":"Show balances");$("eyeb").setAttribute("aria-pressed",String(showBal));if(!showBal){$("mvf").hidden=true}
   const opts=wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.sv?" (savings)":""}</option>`).join("");
   const f=$("mvfrom").value,t=$("mvto").value;$("mvfrom").innerHTML=opts;$("mvto").innerHTML=opts;$("mvfrom").value=f||wallets[1]?.id||wallets[0]?.id;$("mvto").value=t||wallets[2]?.id||wallets[0]?.id;
   // goals
