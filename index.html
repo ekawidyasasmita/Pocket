@@ -1972,7 +1972,7 @@ async function boot(){
 function recat(){try{let n=0;items=items.map(i=>{if(i.cat!=="lain"||i.skipped||!(i.note||i.det))return i;const c=guessCat(String(i.note||"")+" "+String(i.det||"").split("\n")[0],"");if(!c||c==="lain"||c==="income"||!CAT[c])return i;const {id,...d}=i;const nd={...d,cat:c};enqueue({t:"set",id,d:enrich(nd)});n++;return {id,...nd}});if(n)saveQ()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{try{r.update()}catch(e){}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")try{r.update()}catch(e){}})}).catch(()=>{});
 if("serviceWorker" in navigator){let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done)return;done=true;const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.value;if(!busy)location.reload()})}
-fetch("sw.js",{cache:"no-cache"}).then(r=>r.text()).then(t=>{const m=t.match(/pocket-v(\d+)/);if(m&&$("pkver"))$("pkver").textContent="Pocket v"+m[1]}).catch(()=>{});
+fetch("sw.js",{cache:"no-cache"}).then(r=>r.text()).then(t=>{const m=t.match(/pocket-v(\d+)/);if(!m)return;if($("pkver"))$("pkver").textContent="Pocket v"+m[1];try{const last=localStorage.getItem("pk_seen_ver");localStorage.setItem("pk_seen_ver",m[1]);if(last&&last!==m[1])setTimeout(()=>showToast("Updated · Pocket v"+m[1]),1500)}catch(e){}}).catch(()=>{});
 
 // Android Back: close the top layer first, then go Home, then leave the app
 const curView=()=>{const b=document.querySelector('#tabbar button[aria-current="page"]');return b?b.dataset.v:"home"};
