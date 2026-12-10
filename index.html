@@ -1059,7 +1059,7 @@ body.hasbg .spage{background:linear-gradient(color-mix(in srgb,var(--bg) 72%,tra
 .evact{display:flex;justify-content:flex-end}.evrm{border:0;background:none;color:var(--mute);font-size:15px;padding:4px 6px}
 .salc .holdn{font-size:13px}.salr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .salic{font-size:20px;width:28px;text-align:center}.saln{flex:1;min-width:0;display:grid}.saln small{color:var(--mute);font-size:12px}
-.salin{width:118px;text-align:right;font-variant-numeric:tabular-nums}.salsel{margin-top:4px;max-width:160px}.salv{font-variant-numeric:tabular-nums}
+.salin{width:118px;text-align:right;font-variant-numeric:tabular-nums}.salsel{margin-top:4px;max-width:100%;min-width:0}.salv{font-variant-numeric:tabular-nums}
 .salleft{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:12px 0 4px;border-top:1px solid var(--line)}
 .salleft b{font-size:20px;font-variant-numeric:tabular-nums}.salleft b.neg{color:#e5484d}.salleft small{grid-column:1/-1;color:var(--mute);font-size:12.5px}
 .salok{background:var(--lime)!important;color:var(--on)!important;border-color:transparent!important}
@@ -3083,13 +3083,15 @@ function renderSalPlan(){const el=$("salbox");if(!el)return;if(DEMO&&!items.leng
   const dSave=last.save!=null?+last.save:r50(X*.1),dl=Math.max(1,Math.round((new Date(P.e+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5));
   const row=(ic,lab,sub,inner)=>`<div class="salr"><span class="salic">${ic}</span><span class="saln"><b>${lab}</b>${sub?`<small>${sub}</small>`:""}</span>${inner}</div>`;
   const inp=(id,v)=>`<input class="salin" id="${id}" inputmode="numeric" value="${v?(+v).toLocaleString("id-ID"):""}" placeholder="0">`;
-  el.innerHTML=`<div class="holdc salc"><div class="holdh"><b>💰 Salary plan</b><span class="holdt">${rp(X)} in ${esc(wName(W))}</span></div>
+  let mn=false;try{mn=localStorage.getItem("pk_salmin")==="1"}catch(e){}
+  el.innerHTML=`<div class="holdc salc${mn?" min":""}"><button type="button" class="holdh holdtg" id="saltg" aria-expanded="${!mn}"><b>💰 Salary plan</b><span class="holdrt"><span class="holdt">${rp(X)} in ${esc(wName(W))}</span><i class="holdcv" aria-hidden="true">›</i></span></button><div class="holdbody">
    <p class="holdn" style="margin:0 0 8px">Payday! Here is a split for this period. Change any amount, then tap Do it.</p>
    ${row("🧾","Bills to pay",B.n?`${B.n} left this period, saved by themselves on their day`:"Nothing left this period",`<b class="salv">${rp(B.t)}</b>`)}
    ${SV.length&&!(W&&SV.some(w=>w.id===W))?row("🏦","Move to savings",`<select id="salsv" class="salsel">${SV.map(w=>`<option value="${esc(w.id)}"${last.sv===w.id?" selected":""}>${esc(w.name)}</option>`).join("")}</select>`,inp("salsave",dSave)):""}
    ${PK.map(x=>row("📦",esc(x.name),"Set aside in this pocket",inp("salpk_"+x.id,(last.pk||{})[x.id]||0))).join("")}
    <div class="salleft"><span>Left for daily life</span><b id="salleft"></b><small id="salday"></small></div>
-   <div class="holdb"><button type="button" class="sbtn" id="salno">Not now</button><button type="button" class="sbtn salok" id="salok">Do it</button></div></div>`;
+   <div class="holdb"><button type="button" class="sbtn" id="salno">Not now</button><button type="button" class="sbtn salok" id="salok">Do it</button></div></div></div>`;
+  $("saltg").onclick=()=>{const c=el.querySelector(".salc"),m=!c.classList.contains("min");c.classList.toggle("min",m);$("saltg").setAttribute("aria-expanded",!m);try{localStorage.setItem("pk_salmin",m?"1":"0")}catch(e){}};
   const val=id=>$(id)?digits($(id).value):0,calc=()=>{const S=val("salsave"),Pk=PK.reduce((t,x)=>t+val("salpk_"+x.id),0),L=X-B.t-S-Pk;$("salleft").textContent=rp(L);$("salleft").classList.toggle("neg",L<0);const A=Math.max(0,sumP(P).spent||0),L2=L-A;$("salday").textContent=L<0?"More than your salary. Lower an amount.":(A>0?"Already spent "+rp(A)+" · ":"")+(L2>0?"≈ "+rp(Math.floor(L2/dl/1000)*1000)+" a day for "+dl+" days":"nothing left for the other days");return {S,Pk,L}};
   el.querySelectorAll(".salin").forEach(i=>i.oninput=()=>{fmtIn(i);calc()});calc();
   $("salno").onclick=()=>{try{localStorage.setItem(SK(key),"skip")}catch(e){}renderSalPlan();showToast("OK. The plan won't show again this period.")};
