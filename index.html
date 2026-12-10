@@ -1036,6 +1036,9 @@ body.hasbg{--panel:color-mix(in srgb,var(--panel0) 52%,transparent);--soft:color
 #det,input,select,textarea{background-color:color-mix(in srgb,var(--panel0) 80%,transparent)}
 body.hasbg .spage{background:linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 72%,transparent)),var(--bgimg) center/cover no-repeat fixed}
 :root:not([data-skin]) .ringwrap{background:url(art/classic-coins.svg) right bottom/auto 100% no-repeat,radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.16),transparent 55%),linear-gradient(135deg,#173a8a 0%,#2556c4 55%,#3f7fe6 100%)}
+.txw .txbg{opacity:0;transition:opacity .15s}.txw.drag .txbg,.txw.open .txbg{opacity:1}
+.wceye{border:0;background:rgba(255,255,255,.22);color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;flex:0 0 auto;margin-left:6px}
+.wceye svg{width:17px;height:17px}.wch .wcamt{margin-left:auto}
 </style>
 </head><body>
 
@@ -1662,7 +1665,7 @@ function renderFavs(){
 let pref="quick";try{pref=localStorage.getItem("pk_mode")||"quick"}catch(e){}
 function setMode(m,save){$("qf").hidden=m!=="quick";$("f").hidden=m!=="detail";$("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===m));if(save){pref=m;try{localStorage.setItem("pk_mode",m)}catch(e){}}}
 $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(editing)resetForm();setMode(b.dataset.m,true);(b.dataset.m==="quick"?$("qin"):$("amt")).focus()});
-const mask=n=>showBal?rp(n):"Rp ••••••";
+const mask=n=>showBal?rp(n):"Rp ••••••";let wShow=new Set(),wPend=null;const wm=(id,n)=>(showBal||wShow.has(id))?rp(n):"Rp ••••••";const EYEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const isPhone=()=>true;
 function openSheet(){setMode("detail");document.body.classList.add("sheet")}
 function closeSheet(){document.body.classList.remove("sheet");if(!editing)setMode(pref)}
@@ -2072,7 +2075,7 @@ function balOf(id){let b=+(wallets.find(w=>w.id===id)?.start)||0;for(const i of 
     if(d.w===id)b-=sg*a;for(const p of pays){const pa=+p.a||0;tr+=pa;if((p.w||d.w)===id)b+=sg*pa}
     const rest=Math.min(+d.paid||0,a)-tr;if(rest>0&&d.w===id)b+=sg*rest}return b}
 var mvPending=null,wOpen=null;
-function renderMoney(){try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pkHomeUnlock()}catch(e){}try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
+function renderMoney(){if(wPend&&showBal){wShow.add(wPend);wPend=null;showBal=false;wAuth=true}try{renderConnect()}catch(e){}try{window.pkHomeUnlock&&pkHomeUnlock()}catch(e){}try{if($("sumbalv"))setTimeout(renderSummary,0)}catch(e){}if(gatePending&&showBal){const f=gatePending;gatePending=null;wAuth=true;if(typeof f!=="function")showBal=false;setTimeout(()=>{setView0("goals");if(typeof f==="function")f();else renderMoney()},0)}if(wDraft&&$("wsl").children.length)renderWset();
   if(!editing)fillWsel($("wsel").value);
   const wGoal=(g,b)=>{const t=+g.target||0,pc=t?Math.min(Math.max(b,0)/t,1)*100:0;return `<div class="wgoal" data-wg="${esc(g.id)}" role="button" tabindex="0"><div><span>🎯 ${esc(g.name)}</span><small>${showBal?`${rp(Math.max(b,0))} of ${rp(t)} · ${Math.round(pc)}%`:`Target ${rp(t)}`}</small></div>${showBal?`<div class="gbar"><span class="${pc>=100?"done":""}" style="width:${pc}%"></span></div>`:""}</div>`};
   const wGoals=(id,b)=>goals.filter(g=>g.w===id).map(g=>wGoal(g,b)).join("");
@@ -2085,7 +2088,7 @@ const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div
   const wKey=w=>w.name.trim().toLowerCase(),wCol=(w,i)=>{const c=WBR[wKey(w)]||WPAL[i%4];return `--g1:${c[0]};--g2:${c[1]}`};
   const wType=w=>{const k=wKey(w);return k==="cash"?"Cash":/^(gopay|ovo|dana|shopeepay|grabpay|linkaja|e-?wallet)/.test(k)?"E-wallet":/^(bca|ocbc|bri|bni|mandiri|jago|seabank|blu|cimb|permata|btn|bank)/.test(k)?"Bank account":"Wallet"};
   const wHead=w=>{const src=LG[wKey(w)];return src?`<span class="wcn"><img src="${src}" alt="${esc(w.name)}"></span>`:`<span class="wcn">${esc(w.name)}</span>`};
-  const wCard=(w,i,big)=>{const b=balOf(w.id);tot+=big?0:b;return `<div class="wcard${big?" big":""}" data-wid="${esc(w.id)}" style="${wCol(w,i)}" role="button" tabindex="0" aria-label="${esc(w.name)}"><div class="wch">${wHead(w)}<b class="wcamt${b<0&&showBal?" neg":""}">${mask(b)}</b></div><i class="wcchip" aria-hidden="true"></i><div class="wcfoot"><span>${(()=>{const d=wIdle(w.id);return b>0&&d>=14?"Idle "+d+" days":wType(w)})()}</span><span>${w.id===defW()?"★ Default":""}</span></div></div>`};
+  const wCard=(w,i,big)=>{const b=balOf(w.id);tot+=big?0:b;return `<div class="wcard${big?" big":""}" data-wid="${esc(w.id)}" style="${wCol(w,i)}" role="button" tabindex="0" aria-label="${esc(w.name)}"><div class="wch">${wHead(w)}<b class="wcamt${b<0&&(showBal||wShow.has(w.id))?" neg":""}">${wm(w.id,b)}</b>${big?"":`<button type="button" class="wceye" data-we="${esc(w.id)}" aria-label="${showBal||wShow.has(w.id)?"Hide":"Show"} balance of ${esc(w.name)}">${showBal||wShow.has(w.id)?EYEO:EYEC}</button>`}</div><i class="wcchip" aria-hidden="true"></i><div class="wcfoot"><span>${(()=>{const d=wIdle(w.id);return b>0&&d>=14?"Idle "+d+" days":wType(w)})()}</span><span>${w.id===defW()?"★ Default":""}</span></div></div>`};
   const kRp=n=>{if(!showBal)return "Rp ••••";const a=Math.abs(n),sg=n<0?"−":"";return sg+"Rp"+(a>=1e6?(a/1e6).toFixed(1).replace(/\.0$/,"").replace(".",",")+" jt":a>=1e3?Math.round(a/1e3)+"rb":String(Math.round(a)))};
   const P0=period(vy,vm),inPer=d=>{d=String(d);return d>=P0.s&&d<P0.e};
   const wDetail=w=>{const i0=evW.indexOf(w),b=balOf(w.id);let inn=0,out=0,used=0;const tx=[];
@@ -2096,7 +2099,7 @@ const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div
     tx.sort((x,y)=>String(y.date).localeCompare(String(x.date))||(+y.ts||0)-(+x.ts||0));
     const rows=tx.slice(0,15).map(i=>{const mv=isMove(i),v=+i.amt||0,inc=mv?i.to===w.id:isInc(i),nm=mv?(i.to===w.id?"From "+wName(i.w):"To "+wName(i.to)):(i.note||(CAT[i.cat]||{}).n||"Entry");return `<div class="wdtx"><span class="wdti">${mv?"🔁":ICO[i.cat]||"💰"}</span><span class="wdtn"><b>${esc(nm)}</b><small>${esc(fdd(String(i.date)))}</small></span><b class="${inc?"pos":""}">${inc?"+":"−"}${mask(Math.abs(v))}</b></div>`}).join("");
     return `<div class="wdet"><button type="button" class="sbtn wdback" id="wdback">‹ All wallets</button>${wCard(w,i0<0?0:i0,true)}
-      <div class="wdbox"><div class="wdr1"><div><span class="muted">Balance</span><b class="wdbal${b<0&&showBal?" neg":""}">${mask(b)}</b></div><button type="button" class="wfixb wdfix"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Update</button></div>
+      <div class="wdbox"><div class="wdr1"><div><span class="muted">Balance</span><b class="wdbal${b<0&&(showBal||wShow.has(w.id))?" neg":""}">${wm(w.id,b)}</b></div><button type="button" class="wfixb wdfix"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Update</button></div>
       <div class="wdst"><div><span>Start of period</span><b>${kRp(awal)}</b></div><div><span>Money in</span><b class="pos">+${kRp(inn)}</b></div><div><span>Spent</span><b>${kRp(used)}${showBal&&awal>0?` <small>${pc}%</small>`:""}</b></div></div>${wfix===w.id?fixForm(w):""}</div>
       ${wGoals(w.id,b)}${goals.some(g=>g.w===w.id)?"":`<button type="button" class="sbtn wdtgt" data-wt="${esc(w.id)}">+ Savings target</button>`}
       <div class="wdbox"><b class="wdh">Transactions in this wallet</b><small class="muted" style="display:block;margin-bottom:6px">${esc(plabel(P0))}</small>${rows||'<p class="muted" style="margin:6px 0">No transactions in this period.</p>'}</div></div>`};
@@ -2106,6 +2109,11 @@ const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div
   {const ag=goals.filter(g=>g.w==="*all");if(ag.length){const all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("wl").insertAdjacentHTML("beforeend",`<div class="wgrp"><span>All wallets</span><b>${mask(all)}</b></div>`+ag.map(g=>wGoal(g,all)).join(""))}}
   if($("svtot"))$("svtot").textContent=mask(svt);
   $("wl").querySelectorAll(".wcards .wcard").forEach(c=>{const go=()=>{wOpen=c.dataset.wid;wfix=null;renderMoney();try{$("wl").scrollIntoView({block:"start"})}catch(e){}};c.onclick=go;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  $("wl").querySelectorAll("[data-we]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.we;
+    if(showBal){showBal=false;wfix=null;wShow=new Set(evW.map(w=>w.id).filter(x=>x!==id));renderMoney();return}
+    if(wShow.has(id)){wShow.delete(id);renderMoney();return}
+    if(!pinh||wAuth){wShow.add(id);renderMoney();return}
+    wPend=id;if(fpId())tryFp();else setLocked(true)});
   if($("wdback"))$("wdback").onclick=()=>{wOpen=null;wfix=null;renderMoney()};
   $("wl").querySelectorAll("[data-wg]").forEach(el=>el.onclick=()=>goalEdit(el.dataset.wg));
   $("wl").querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{const w=wallets.find(x=>x.id===b.dataset.wt);if(!w)return;$("gnf").hidden=false;renderMoney();$("gwal").value=w.id;$("gname").value=(PK_LANG==="id"?"Nabung ":"Save in ")+w.name;$("gtarget").value="";$("gerr").textContent="";$("gnf").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>$("gtarget").focus(),350)});
@@ -2316,7 +2324,7 @@ const UKEY="pk_unlock";
 async function hashPin(pin,salt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function unlockedOk(){try{const t=+sessionStorage.getItem(UKEY)||0;return t&&t===hashKey()}catch(e){return false}}
 const hashKey=()=>{let h=0;for(const c of pinh)h=(h*31+c.charCodeAt(0))|0;return h||1};
-function setLocked(on){document.body.classList.toggle("locked",on);$("lock").hidden=!on;if(on){$("lkfp").hidden=!fpId();lkEntry="";drawDots();$("lmsg").className="";$("lmsg").textContent="Enter your PIN to show balances"}}
+function setLocked(on){if(!on)setTimeout(()=>{wPend=null},0);document.body.classList.toggle("locked",on);$("lock").hidden=!on;if(on){$("lkfp").hidden=!fpId();lkEntry="";drawDots();$("lmsg").className="";$("lmsg").textContent="Enter your PIN to show balances"}}
 function lockCheck(){lkReady=true}
 function drawDots(){[...$("ldots").children].forEach((d,i)=>d.classList.toggle("on",i<lkEntry.length))}
 $("lpad").innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join("")+`<button type="button" class="ghostk" data-k="c" aria-label="Clear">Clear</button><button type="button" data-k="0">0</button><button type="button" class="ghostk" data-k="b" aria-label="Delete">⌫</button>`;
@@ -2324,7 +2332,7 @@ async function lkPress(k){if(!pinh)return;if(k==="b")lkEntry=lkEntry.slice(0,-1)
   if(lkEntry.length===6){const tryPin=lkEntry;const h=await hashPin(tryPin,pins);if(h===pinh){setLocked(false);showBal=true;renderMoney()}else{lkEntry="";$("ldots").classList.remove("shake");void $("ldots").offsetWidth;$("ldots").classList.add("shake");$("lmsg").className="bad";$("lmsg").textContent="Wrong PIN. Try again.";setTimeout(drawDots,350)}}}
 $("lpad").querySelectorAll("button").forEach(b=>b.onclick=()=>lkPress(b.dataset.k));
 document.addEventListener("keydown",e=>{if($("lock").hidden)return;if(/^[0-9]$/.test(e.key))lkPress(e.key);else if(e.key==="Backspace")lkPress("b")});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){try{wAuth=false}catch(e){}if(showBal){showBal=false;wfix=null;renderMoney()}if(!$("lock").hidden)setLocked(false)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){try{wAuth=false;wShow=new Set();wPend=null}catch(e){}if(wShow.size===0&&!showBal)renderMoney();if(showBal){showBal=false;wfix=null;renderMoney()}if(!$("lock").hidden)setLocked(false)}});
 $("dshow").onclick=()=>{dShow=true;renderMoney();$("dsec").scrollIntoView({block:"start",behavior:"smooth"})};
 $("lkcancel").onclick=()=>{gatePending=null;setLocked(false)};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -2333,7 +2341,7 @@ async function fpCheck(){await navigator.credentials.get({publicKey:{challenge:c
 async function fpRegister(){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Pocket"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"pocket",displayName:"Pocket"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});try{localStorage.setItem("pk_fp",b64(c.rawId))}catch(e){}}
 const revealBal=()=>{setLocked(false);showBal=true;renderMoney()};
 async function tryFp(){try{await fpCheck();revealBal()}catch(e){if(!$("lock").hidden){$("lmsg").textContent="Fingerprint didn't work. Enter your PIN."}else setLocked(true)}}
-$("eyeb").onclick=()=>{if(showBal){showBal=false;wfix=null;renderMoney();return}if(!pinh||(wAuth&&curViewIs("goals"))){showBal=true;renderMoney();return}if(fpId())tryFp();else setLocked(true)};
+$("eyeb").onclick=()=>{wShow=new Set();wPend=null;if(showBal){showBal=false;wfix=null;renderMoney();return}if(!pinh||(wAuth&&curViewIs("goals"))){showBal=true;renderMoney();return}if(fpId())tryFp();else setLocked(true)};
 $("lkfp").onclick=tryFp;
 setTimeout(()=>{if(!lkReady){$("lmsg").textContent="Still opening… check your connection."}},10000);
 $("pm_lock").onclick=()=>{try{sessionStorage.removeItem(UKEY)}catch(e){}setLocked(true)};
