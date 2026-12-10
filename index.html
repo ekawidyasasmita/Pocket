@@ -830,6 +830,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .shopch[hidden]{display:none}
 .shopchc{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .shopchc small{margin:-6px 0 6px 4px}
+.stkh{flex-wrap:wrap}.stkh>b{white-space:nowrap;flex:1 0 auto}
 .stkr.dn .stkn{text-decoration:line-through;opacity:.55}
 .nlogr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .nlogr>span{min-width:0;overflow-wrap:anywhere}
@@ -2486,12 +2487,13 @@ function shopRender(){
   const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),ticked=L.length-todo.length,NL=noteLog();
   const recNames=[...new Set(NL.filter(e=>e.ev==="added"||e.ev==="removed").map(e=>e.name))].filter(n=>!shopHas(L,n)).slice(0,8);
   const rows=L.map(x=>{const on=x.status==="bought";return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
-  const stkHtml=`<div class="stk"><div class="stkh"><b>Daftar Belanja</b>${L.length?'<button type="button" class="stkbtn" id="stkclr">Kosongkan daftar</button>':""}</div><div class="stkc"><span>${todo.length} barang${ticked?" · "+ticked+" dicentang":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Rekomendasi</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
-  const histHtml=NL.length?`<div class="stkrec nlog"><h3>Riwayat note</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(e.at)}</small></div>`).join("")}</div>`:"";
-  const sl=$("shoplist");sl.innerHTML=stkHtml+histHtml;
+  const stkHtml=`<div class="stk"><div class="stkh"><b>Daftar Belanja</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Bagikan</button><button type="button" class="stkbtn" id="stkclr">Kosongkan daftar</button></span>':""}</div><div class="stkc"><span>${todo.length} barang${ticked?" · "+ticked+" dicentang":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Rekomendasi</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
+  const histHtml=NL.length?`<div class="stkrec nlog"><h3>Riwayat note</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
+  const sl=$("shoplist"),ar=$("shopaddrow");if(ar)sl.parentNode.insertBefore(ar,$("trsec"));sl.innerHTML=stkHtml+histHtml;const card=sl.querySelector(".stk");if(ar&&card)card.appendChild(ar);
   sl.querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
   sl.querySelectorAll(".stkx").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".stkr").dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(x){noteLogAdd(x.name,"removed");shopSave(L.filter(i=>i.id!==id))}shopRender()});
   sl.querySelectorAll(".chip[data-add]").forEach(c=>c.onclick=()=>{shopAddItem(c.dataset.add);shopRender()});
+  const shr=$("stkshare");if(shr)shr.onclick=async()=>{const t="Daftar Belanja\n"+shopLoad().map(x=>(x.status==="bought"?"☑ ":"☐ ")+x.name).join("\n");try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);showToast("List copied")}catch(e){showToast("Can't share here")}};
   const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Kosongkan daftar"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
 }
 const TRC=[["all","Semua"],["minum","Minuman"],["makan","Makanan"],["bersih","Kebersihan"],["rawat","Perawatan"],["lain","Lainnya"]];
@@ -2519,6 +2521,7 @@ function nowStamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return tod
 function noteLog(){try{return JSON.parse(localStorage.getItem("pk_notelog")||"[]")}catch(e){return[]}}
 function noteLogAdd(name,ev){try{const N=noteLog();N.unshift({name,ev,at:nowStamp()});localStorage.setItem("pk_notelog",JSON.stringify(N.slice(0,60)))}catch(e){}}
 const NEV={added:"Ditambah",bought:"Dicentang",unbought:"Centang dibatalkan",removed:"Dihapus"};
+function nlWhen(a){a=String(a||"");const d=a.slice(0,10),tm=a.slice(11,16);if(d===today())return tm||"today";if(d===shiftDay(-1))return "yesterday "+tm;const x=new Date(d+"T00:00:00");return isNaN(x)?a:x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]+" "+tm}
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Dicentang":"Centang dibatalkan");shopRender()}
