@@ -8,7 +8,7 @@ if(THEME==="light"||THEME==="dark")R.setAttribute("data-theme",THEME);
 window.PK_LANG=LANG;window.PK_THEME=THEME;
 window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}location.reload()};
 var SKIN="classic";try{SKIN=localStorage.getItem("pk_skin")||"classic"}catch(e){}
-var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fbf4e6","#1d1813"],matcha:["#eef5e6","#101710"],ocean:["#e8f4f8","#0b1519"],sakura:["#fdf0f3","#1a1013"],lavender:["#f0effa","#0f0d1d"]};var PALS={matcha:1,ocean:1,sakura:1,lavender:1};
+var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fffaf0","#1c1b18"],matcha:["#eef5e6","#101710"],ocean:["#e8f4f8","#0b1519"],sakura:["#fdf0f3","#1a1013"],lavender:["#f0effa","#0f0d1d"]};var PALS={matcha:1,ocean:1,sakura:1,lavender:1};
 function skinFonts(){if(SKIN==="classic"||document.getElementById("skinfont"))return;var l=document.createElement("link");l.id="skinfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap";document.head.appendChild(l)}
 var FONT="default";try{FONT=localStorage.getItem("pk_font")||"default"}catch(e){}
 var FONTS={comic:"Comic+Neue:wght@400;700",times:"Tinos:wght@400;700",poppins:"Poppins:wght@400;600;700",quicksand:"Quicksand:wght@400;600;700",hand:"Patrick+Hand",lora:"Lora:wght@400;600;700",mono:"Courier+Prime:wght@400;700"};
