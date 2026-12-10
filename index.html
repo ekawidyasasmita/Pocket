@@ -860,6 +860,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .wdh{display:block;font-size:15px}
 .wdtx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.wdti{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg,rgba(127,127,127,.12));flex:0 0 34px}.wdtn{flex:1;min-width:0}.wdtn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wdtn small{color:var(--mute);font-size:12px}.wdtx>b{font-size:14px;white-space:nowrap}
 .wdtgt{margin:0 0 12px}
+.wtop{position:relative;isolation:isolate;overflow:hidden;min-height:196px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;border:0!important;border-radius:20px;padding:18px 20px 16px!important;color:#fff!important;background:linear-gradient(135deg,#10192f 0%,#24345f 55%,#4a3b86 100%)!important;box-shadow:0 14px 30px rgba(0,0,0,.28)!important}
+.wtop::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 80% at 100% 0,rgba(255,255,255,.16),transparent 55%),radial-gradient(60% 50% at 0 100%,rgba(120,160,255,.18),transparent 70%);pointer-events:none}
+.wtop::before{content:"";order:1;display:block;width:42px;height:31px;border-radius:7px;background:linear-gradient(135deg,#f6dc8c,#c99a3c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);margin:2px 0}
+.wtop .wtoph{order:0;color:rgba(255,255,255,.8)}.wtop .wtotbig,.wtop #wall{order:2;color:#fff}.wtop .wtops{order:3;border-top-color:rgba(255,255,255,.2)}
+.wtop .wtops span{color:rgba(255,255,255,.72)}.wtop .wtops b{color:#fff}
+.wtop .wtoph .eyeb{background:rgba(255,255,255,.16);color:#fff}
+.wtop>*,.wtop::before{flex-shrink:0}.wtop .wtotbig{margin:4px 0 10px}
 </style>
 </head><body>
 
@@ -952,7 +959,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="view" data-v="goals" hidden>
 <div class="wrap money">
   <section class="panel" aria-label="Wallets" id="wpanel">
-    <div class="wtop"><div class="wtoph"><span>Total di <span id="wcnt">0</span> rekening</span><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button></div><b class="wtotbig" id="wall">Rp 0</b><div class="wtops"><div><span>Spendable</span><b id="wtot">Rp 0</b></div><div><span>Savings</span><b id="wsav">Rp 0</b></div></div></div>
+    <div class="wtop"><div class="wtoph"><span>All <span id="wcnt">0</span> wallets</span><button type="button" class="eyeb" id="eyeb" aria-label="Show balances" aria-pressed="false"></button></div><b class="wtotbig" id="wall">Rp 0</b><div class="wtops"><div><span>Spendable</span><b id="wtot">Rp 0</b></div><div><span>Savings</span><b id="wsav">Rp 0</b></div></div></div>
     <div id="wl"></div>
     <button type="button" class="tog" id="mvt">Move money</button>
     <form class="mini" id="mvf" hidden novalidate>
@@ -1228,7 +1235,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="qprev fpprev" id="fprev"></div>
   <form class="fpf" id="fpf" novalidate><button type="button" class="camb" id="fcam" aria-label="Scan a receipt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><input id="fin" autocomplete="off" placeholder="Add expense or ask…" aria-label="Type an expense or a question" enterkeyhint="send"><button class="fpgo" id="fpgo" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
-<div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Tambah ke Shopping</b><button type="button" class="fav" id="shopch1">Note barang</button><small class="muted">Masuk ke daftar belanja</small><button type="button" class="fav" id="shopch2">Tracking harga</button><small class="muted">Catat harga per toko</small><button type="button" class="fav" id="shopch0">Batal</button></div></div>
+<div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Add to Shopping</b><button type="button" class="fav" id="shopch1">Shopping note</button><small class="muted">Goes on your shopping list</small><button type="button" class="fav" id="shopch2">Price tracking</button><small class="muted">Log a price per store</small><button type="button" class="fav" id="shopch0">Cancel</button></div></div>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
   
@@ -1794,7 +1801,7 @@ const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div
   const evW=wallets.filter(w=>!w.sv),svW=wallets.filter(w=>w.sv);
   const WBR={bca:["#173a94","#3f6fe2"],ocbc:["#b91f1a","#ee5a4b"],gopay:["#0a8f9c","#3cc6c4"],ovo:["#47268a","#7d52d6"],dana:["#0a74d0","#41aaf5"],jago:["#e9801c","#f6b24c"],cash:["#2a8550","#5bbd7e"],bri:["#00529c","#2f86d6"],mandiri:["#0b3a75","#f2b632"],bni:["#e26b11","#0f6f78"],seabank:["#f05a28","#f7934a"],shopeepay:["#ee4d2d","#ff7a45"]},WPAL=[["#5b4bd6","#a66ad9"],["#2f9e7c","#6fd1a8"],["#e98c5c","#e66f78"],["#3f6fe0","#38c3c9"]];
   const wKey=w=>w.name.trim().toLowerCase(),wCol=(w,i)=>{const c=WBR[wKey(w)]||WPAL[i%4];return `--g1:${c[0]};--g2:${c[1]}`};
-  const wType=w=>{const k=wKey(w);return k==="cash"?"Uang tunai":/^(gopay|ovo|dana|shopeepay|grabpay|linkaja|e-?wallet)/.test(k)?"E-wallet":/^(bca|ocbc|bri|bni|mandiri|jago|seabank|blu|cimb|permata|btn|bank)/.test(k)?"Rekening bank":"Dompet"};
+  const wType=w=>{const k=wKey(w);return k==="cash"?"Cash":/^(gopay|ovo|dana|shopeepay|grabpay|linkaja|e-?wallet)/.test(k)?"E-wallet":/^(bca|ocbc|bri|bni|mandiri|jago|seabank|blu|cimb|permata|btn|bank)/.test(k)?"Bank account":"Wallet"};
   const wHead=w=>{const src=LG[wKey(w)];return src?`<span class="wcn"><img src="${src}" alt="${esc(w.name)}"></span>`:`<span class="wcn">${esc(w.name)}</span>`};
   const wCard=(w,i,big)=>{const b=balOf(w.id);tot+=big?0:b;return `<div class="wcard${big?" big":""}" data-wid="${esc(w.id)}" style="${wCol(w,i)}" role="button" tabindex="0" aria-label="${esc(w.name)}"><div class="wch">${wHead(w)}<b class="wcamt${b<0&&showBal?" neg":""}">${mask(b)}</b></div><i class="wcchip" aria-hidden="true"></i><div class="wcfoot"><span>${wType(w)}</span><span>${w.id===defW()?"★ Default":""}</span></div></div>`};
   const kRp=n=>{if(!showBal)return "Rp ••••";const a=Math.abs(n),sg=n<0?"−":"";return sg+"Rp"+(a>=1e6?(a/1e6).toFixed(1).replace(/\.0$/,"").replace(".",",")+" jt":a>=1e3?Math.round(a/1e3)+"rb":String(Math.round(a)))};
@@ -1805,15 +1812,15 @@ const brandIc=w=>{const k=w.name.trim().toLowerCase();if(k==="cash")return `<div
       if(inPer(i.date))tx.push(i)}
     const awal=b-inn+out,pc=awal>0?Math.round(used/awal*100):0;
     tx.sort((x,y)=>String(y.date).localeCompare(String(x.date))||(+y.ts||0)-(+x.ts||0));
-    const rows=tx.slice(0,15).map(i=>{const mv=isMove(i),v=+i.amt||0,inc=mv?i.to===w.id:isInc(i),nm=mv?(i.to===w.id?"Dari "+wName(i.w):"Ke "+wName(i.to)):(i.note||(CAT[i.cat]||{}).n||"Entry");return `<div class="wdtx"><span class="wdti">${mv?"🔁":ICO[i.cat]||"💰"}</span><span class="wdtn"><b>${esc(nm)}</b><small>${esc(fdd(String(i.date)))}</small></span><b class="${inc?"pos":""}">${inc?"+":"−"}${mask(Math.abs(v))}</b></div>`}).join("");
-    return `<div class="wdet"><button type="button" class="sbtn wdback" id="wdback">‹ Semua dompet</button>${wCard(w,i0<0?0:i0,true)}
-      <div class="wdbox"><div class="wdr1"><div><span class="muted">Saldo</span><b class="wdbal${b<0&&showBal?" neg":""}">${mask(b)}</b></div><button type="button" class="wfixb wdfix"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Perbarui</button></div>
-      <div class="wdst"><div><span>Awal periode</span><b>${kRp(awal)}</b></div><div><span>Uang masuk</span><b class="pos">+${kRp(inn)}</b></div><div><span>Terpakai</span><b>${kRp(used)}${showBal&&awal>0?` <small>${pc}%</small>`:""}</b></div></div>${wfix===w.id?fixForm(w):""}</div>
-      ${wGoals(w.id,b)}${goals.some(g=>g.w===w.id)?"":`<button type="button" class="sbtn wdtgt" data-wt="${esc(w.id)}">+ Target nabung</button>`}
-      <div class="wdbox"><b class="wdh">Transaksi di dompet ini</b><small class="muted" style="display:block;margin-bottom:6px">${esc(plabel(P0))}</small>${rows||'<p class="muted" style="margin:6px 0">Belum ada transaksi di periode ini.</p>'}</div></div>`};
+    const rows=tx.slice(0,15).map(i=>{const mv=isMove(i),v=+i.amt||0,inc=mv?i.to===w.id:isInc(i),nm=mv?(i.to===w.id?"From "+wName(i.w):"To "+wName(i.to)):(i.note||(CAT[i.cat]||{}).n||"Entry");return `<div class="wdtx"><span class="wdti">${mv?"🔁":ICO[i.cat]||"💰"}</span><span class="wdtn"><b>${esc(nm)}</b><small>${esc(fdd(String(i.date)))}</small></span><b class="${inc?"pos":""}">${inc?"+":"−"}${mask(Math.abs(v))}</b></div>`}).join("");
+    return `<div class="wdet"><button type="button" class="sbtn wdback" id="wdback">‹ All wallets</button>${wCard(w,i0<0?0:i0,true)}
+      <div class="wdbox"><div class="wdr1"><div><span class="muted">Balance</span><b class="wdbal${b<0&&showBal?" neg":""}">${mask(b)}</b></div><button type="button" class="wfixb wdfix"${showBal?"":" hidden"} data-wf="${esc(w.id)}" aria-expanded="${wfix===w.id}">Update</button></div>
+      <div class="wdst"><div><span>Start of period</span><b>${kRp(awal)}</b></div><div><span>Money in</span><b class="pos">+${kRp(inn)}</b></div><div><span>Spent</span><b>${kRp(used)}${showBal&&awal>0?` <small>${pc}%</small>`:""}</b></div></div>${wfix===w.id?fixForm(w):""}</div>
+      ${wGoals(w.id,b)}${goals.some(g=>g.w===w.id)?"":`<button type="button" class="sbtn wdtgt" data-wt="${esc(w.id)}">+ Savings target</button>`}
+      <div class="wdbox"><b class="wdh">Transactions in this wallet</b><small class="muted" style="display:block;margin-bottom:6px">${esc(plabel(P0))}</small>${rows||'<p class="muted" style="margin:6px 0">No transactions in this period.</p>'}</div></div>`};
   if(wOpen&&!evW.some(w=>w.id===wOpen))wOpen=null;
   evW.forEach(w=>{if(wOpen)tot+=balOf(w.id)});
-  $("wl").innerHTML=(wOpen?wDetail(evW.find(w=>w.id===wOpen)):`<div class="wch2"><b>Dompetmu</b><small class="muted">Ketuk kartu untuk membukanya</small></div><div class="wcards" id="wstk">${evW.map((w,i)=>wCard(w,i,false)).join("")}</div>`)+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
+  $("wl").innerHTML=(wOpen?wDetail(evW.find(w=>w.id===wOpen)):`<div class="wch2"><b>My wallets</b><small class="muted">Tap a card to open it</small></div><div class="wcards" id="wstk">${evW.map((w,i)=>wCard(w,i,false)).join("")}</div>`)+(svW.length?`<div class="wgrp"><span>Savings · kept aside, not for spending</span><b id="svtot"></b></div>`+svW.map(wrow).join(""):"");
   {const ag=goals.filter(g=>g.w==="*all");if(ag.length){const all=wallets.reduce((s,w)=>s+balOf(w.id),0);$("wl").insertAdjacentHTML("beforeend",`<div class="wgrp"><span>All wallets</span><b>${mask(all)}</b></div>`+ag.map(g=>wGoal(g,all)).join(""))}}
   if($("svtot"))$("svtot").textContent=mask(svt);
   $("wl").querySelectorAll(".wcards .wcard").forEach(c=>{const go=()=>{wOpen=c.dataset.wid;wfix=null;renderMoney();try{$("wl").scrollIntoView({block:"start"})}catch(e){}};c.onclick=go;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
@@ -2535,16 +2542,16 @@ function shopRender(){
   const L=shopLoad(),todo=L.filter(i=>i.status!=="bought"),ticked=L.length-todo.length,NL=noteLog();
   const recNames=[...new Set(NL.filter(e=>e.ev==="added"||e.ev==="removed").map(e=>e.name))].filter(n=>!shopHas(L,n)).slice(0,8);
   const rows=L.map(x=>{const on=x.status==="bought";return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
-  const stkHtml=`<div class="stk"><div class="stkh"><b>Daftar Belanja</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Bagikan</button><button type="button" class="stkbtn" id="stkclr">Kosongkan daftar</button></span>':""}</div><div class="stkc"><span>${todo.length} barang${ticked?" · "+ticked+" dicentang":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Rekomendasi</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
-  const histHtml=NL.length?`<div class="stkrec nlog"><h3>Riwayat note</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
+  const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
+  const histHtml=NL.length?`<div class="stkrec nlog"><h3>Note history</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
   const sl=$("shoplist"),ar=$("shopaddrow");if(ar)sl.parentNode.insertBefore(ar,$("trsec"));sl.innerHTML=stkHtml+histHtml;const card=sl.querySelector(".stk");if(ar&&card)card.appendChild(ar);
   sl.querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
   sl.querySelectorAll(".stkx").forEach(bt=>bt.onclick=()=>{const id=bt.closest(".stkr").dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(x){noteLogAdd(x.name,"removed");shopSave(L.filter(i=>i.id!==id))}shopRender()});
   sl.querySelectorAll(".chip[data-add]").forEach(c=>c.onclick=()=>{shopAddItem(c.dataset.add);shopRender()});
-  const shr=$("stkshare");if(shr)shr.onclick=async()=>{const t="Daftar Belanja\n"+shopLoad().map(x=>(x.status==="bought"?"☑ ":"☐ ")+x.name).join("\n");try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);showToast("List copied")}catch(e){showToast("Can't share here")}};
-  const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Kosongkan daftar"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
+  const shr=$("stkshare");if(shr)shr.onclick=async()=>{const t="Shopping list\n"+shopLoad().map(x=>(x.status==="bought"?"☑ ":"☐ ")+x.name).join("\n");try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);showToast("List copied")}catch(e){showToast("Can't share here")}};
+  const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Clear list"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
 }
-const TRC=[["all","Semua"],["minum","Minuman"],["makan","Makanan"],["bersih","Kebersihan"],["rawat","Perawatan"],["lain","Lainnya"]];
+const TRC=[["all","All"],["minum","Drinks"],["makan","Food"],["bersih","Cleaning"],["rawat","Personal care"],["lain","Other"]];
 function trCatGet(){try{return localStorage.getItem("pk_trcat")||"all"}catch(e){return"all"}}
 function trCatSet(c){try{localStorage.setItem("pk_trcat",c)}catch(e){}renderTrack()}
 function renderTrack(){
@@ -2556,7 +2563,7 @@ function renderTrack(){
   const chips=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===fcSel}">${n}</button>`).join("");
   const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
     return `<div class="trcard"><div class="trhead"><b>${esc(k)}</b><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(String(v.at))}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
-  el.innerHTML=`<h3 class="trtitle">Harga per toko</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<div class="trform"><b style="font-size:15px">Catat harga</b><input id="trname" list="trlist" placeholder="Item, e.g. Coca Cola" maxlength="40" aria-label="Item"><datalist id="trlist">${Object.keys(names).map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="trtabs trchips" role="group" aria-label="Item category">${chips}</div><div class="trpair"><input id="trstore" placeholder="Store" maxlength="30" aria-label="Store"><input id="trprice" inputmode="numeric" placeholder="Price" aria-label="Price"></div><button type="button" id="tradd" class="fav">Save price</button></div>`;
+  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<div class="trform"><b style="font-size:15px">Log a price</b><input id="trname" list="trlist" placeholder="Item, e.g. Coca Cola" maxlength="40" aria-label="Item"><datalist id="trlist">${Object.keys(names).map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="trtabs trchips" role="group" aria-label="Item category">${chips}</div><div class="trpair"><input id="trstore" placeholder="Store" maxlength="30" aria-label="Store"><input id="trprice" inputmode="numeric" placeholder="Price" aria-label="Price"></div><button type="button" id="tradd" class="fav">Save price</button></div>`;
   el.querySelectorAll(".trtab[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c));
   el.querySelectorAll(".trchips .trtab").forEach(b=>b.onclick=()=>{el.querySelectorAll(".trchips .trtab").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));el.dataset.fc=b.dataset.fc});
   const tp=$("trprice");tp.oninput=()=>{tp.value=digits(tp.value)?digits(tp.value).toLocaleString("id-ID"):""};
@@ -2568,11 +2575,11 @@ function shopAddItem(n){n=(n||"").trim().slice(0,40);if(!n)return false;const L=
 function nowStamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return today()+" "+p(d.getHours())+":"+p(d.getMinutes())}
 function noteLog(){try{return JSON.parse(localStorage.getItem("pk_notelog")||"[]")}catch(e){return[]}}
 function noteLogAdd(name,ev){try{const N=noteLog();N.unshift({name,ev,at:nowStamp()});localStorage.setItem("pk_notelog",JSON.stringify(N.slice(0,60)))}catch(e){}}
-const NEV={added:"Ditambah",bought:"Dicentang",unbought:"Centang dibatalkan",removed:"Dihapus"};
+const NEV={added:"Added",bought:"Ticked",unbought:"Unticked",removed:"Removed"};
 function nlWhen(a){a=String(a||"");const d=a.slice(0,10),tm=a.slice(11,16);if(d===today())return tm||"today";if(d===shiftDay(-1))return "yesterday "+tm;const x=new Date(d+"T00:00:00");return isNaN(x)?a:x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]+" "+tm}
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
-function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Dicentang":"Centang dibatalkan");shopRender()}
+function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
 (function bgSetup(){
   const apply=d=>{document.body.classList.toggle("hasbg",!!d);if(d)document.documentElement.style.setProperty("--bgimg",`url("${d}")`);else document.documentElement.style.removeProperty("--bgimg")};
   let cur=null;try{cur=localStorage.getItem("pk_bg")}catch(e){}
