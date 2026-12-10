@@ -2829,6 +2829,8 @@ async function launchAction(){const a=new URLSearchParams(location.search).get("
   if(a==="add"){setView("home");setTimeout(()=>$("bin").focus(),300)}
   else if(a==="scan"){setView("home");setTimeout(()=>$("bcam").click(),300)}
   else if(a==="ask")fpOpen(true);
+  else if(a==="shop")setView("shop");
+  else if(a==="bills")setView("bills");
   else if(a==="shared"){try{const c=await caches.open("pk-share");const im=await c.match("shared-image"),tx=await c.match("shared-text");await c.delete("shared-image");await c.delete("shared-text");
     if(im){const b=await im.blob();scanReceipt(new File([b],"shared.jpg",{type:b.type||"image/jpeg"}))}
     else if(tx){fpOpen(true);$("fin").value=(await tx.text()).slice(0,300);$("fin").dispatchEvent(new Event("input"))}}catch(e){}}}

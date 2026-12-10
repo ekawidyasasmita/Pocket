@@ -29,7 +29,7 @@
    "url": "./?a=add",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "sc-add.png",
      "sizes": "192x192",
      "type": "image/png"
     }
@@ -41,19 +41,31 @@
    "url": "./?a=scan",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "sc-scan.png",
      "sizes": "192x192",
      "type": "image/png"
     }
    ]
   },
   {
-   "name": "Ask Pocket",
-   "short_name": "Ask",
-   "url": "./?a=ask",
+   "name": "Shopping list",
+   "short_name": "Shopping",
+   "url": "./?a=shop",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "sc-shop.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Bills",
+   "short_name": "Bills",
+   "url": "./?a=bills",
+   "icons": [
+    {
+     "src": "sc-bill.png",
      "sizes": "192x192",
      "type": "image/png"
     }
