@@ -1464,10 +1464,10 @@ body.hasbg .spage{background:linear-gradient(color-mix(in srgb,var(--bg) 72%,tra
 <div class="view" data-v="bills" hidden style="padding:16px max(5vw,16px) 40px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Bills</h2><button type="button" id="billx" class="fav">Home</button></div>
   <div id="billsum"></div><div id="billl"></div><div id="subl"></div>
-  <div class="billbtns"><button type="button" class="sbtn" id="billadd">+ Add a bill</button><button type="button" class="sbtn" id="subscan">📷 Scan subscriptions</button></div><input type="file" id="subfile" accept="image/*" hidden>
+  <div class="billbtns"><button type="button" class="sbtn" id="billadd">+ Add a bill</button><button type="button" class="sbtn" id="subscan">📷 Scan subscriptions</button></div><input type="file" id="subfile" accept="image/*" multiple hidden>
   <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Bills are saved as spending on their due day. Tap Pay if you pay earlier.</p>
 </div>
-<input type="file" id="prfile" accept="image/*" hidden>
+<input type="file" id="prfile" accept="image/*" multiple hidden>
 <div id="sbsh" class="shopch prwrap" hidden role="dialog" aria-label="Subscriptions from screenshot"><div class="prsheet">
   <div class="prgrab" aria-hidden="true"></div>
   <div class="prhd"><b>Pick what to add</b><button type="button" class="prx" id="sbx" aria-label="Close">✕</button></div>
@@ -1512,9 +1512,9 @@ body.hasbg .spage{background:linear-gradient(color-mix(in srgb,var(--bg) 72%,tra
 <div class="scrim" id="scrim"></div>
 <div class="ptr" id="ptr" aria-hidden="true">Pull to sync</div>
 
-<div class="pmenu cmenu" id="cmenu" hidden role="menu" aria-label="Scan a receipt"><button type="button" role="menuitem" id="cm_cam"><span style="display:flex;align-items:center;gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Camera</span></button><button type="button" role="menuitem" id="cm_gal"><span style="display:flex;align-items:center;gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Gallery</span></button></div>
+<div class="pmenu cmenu" id="cmenu" hidden role="menu" aria-label="Scan a receipt"><button type="button" role="menuitem" id="cm_cam"><span style="display:flex;align-items:center;gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Camera</span></button><button type="button" role="menuitem" id="cm_gal"><span style="display:flex;align-items:center;gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span style="display:grid;text-align:left">Gallery<small style="opacity:.7;font-size:12px;font-weight:500">Pick 1 or more photos</small></span></span></button></div>
 <input type="file" id="rcpt" accept="image/*" capture="environment" hidden>
-<input type="file" id="rcptg" accept="image/*" hidden>
+<input type="file" id="rcptg" accept="image/*" multiple hidden>
 <div class="feeask" id="feeask" hidden role="dialog" aria-label="Transfer fee"><div class="fat"><b id="fatitle">Any transfer fee?</b><button type="button" class="fpx" id="fax" aria-label="Close">×</button></div><div class="fachips" id="fachips"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
 
@@ -2047,7 +2047,7 @@ function fpOpen(o){$("fpan").hidden=!o;$("fab").setAttribute("aria-expanded",o);
 $("fab").onclick=e=>{e.stopPropagation();if(shopActive()){shopChoose(true);return}fpOpen($("fpan").hidden)};
 $("shopch0").onclick=()=>shopChoose(false);
 $("billx").onclick=()=>setView("home");
-$("subscan").onclick=()=>$("subfile").click();$("subfile").onchange=()=>subScan($("subfile").files[0]);
+$("subscan").onclick=()=>$("subfile").click();$("subfile").onchange=()=>filesIn($("subfile"),subScan);
 $("sbx").onclick=sbClose;$("sbsh").onclick=e=>{if(e.target.id==="sbsh")sbClose()};$("sbvat").onchange=()=>{if(sbData){sbData.items.forEach(x=>{x.fixed=null});sbRender()}};
 $("sbsave").onclick=async()=>{const D=sbData;if(!D||!api)return;const sel=D.items.filter(x=>x.on);if(!sel.length)return;const t=today(),R=recur.slice();
   sel.forEach((x,k)=>{const amt=x.fixed||sbAmt(x),dt=x.date&&x.date>=t?x.date:"",day=dt?+dt.slice(8,10):new Date().getDate(),mon=dt?+dt.slice(5,7)-1:new Date().getMonth();
@@ -2075,7 +2075,7 @@ $("shopch1").onclick=()=>{shopChoose(false);const i=$("shopnew");i.scrollIntoVie
 $("shopch2").onclick=()=>{shopChoose(false);prOpen()};
 $("prx").onclick=prClose;
 $("shopch3").onclick=()=>{shopChoose(false);$("prfile").click()};
-$("prfile").onchange=()=>prScan($("prfile").files[0]);
+$("prfile").onchange=()=>filesIn($("prfile"),prScan);
 $("rcx").onclick=rcClose;$("rcsh").onclick=e=>{if(e.target.id==="rcsh")rcClose()};
 $("rcstore").oninput=()=>{if(rcData)rcData.store=$("rcstore").value};$("rcdate").onchange=()=>{if(rcData)rcData.date=$("rcdate").value};
 $("rcsave").onclick=()=>{const R=rcData;if(!R)return;const sel=R.items.filter(x=>x.on);if(!sel.length)return;const st=($("rcstore").value||"").trim().slice(0,30),d=$("rcdate").value||today(),up=prRise(sel,st),P=priceLog(),m=shopLastMap();sel.forEach(x=>{P.push({name:x.name,cat:x.cat,store:st,price:x.price,at:d});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);rcClose();showToast(up.length?"⚠ "+up[0]+(up.length>1?" · +"+(up.length-1)+" more went up":""):sel.length+" prices saved"+(st?" · "+st:""));renderTrack()};$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
@@ -2305,7 +2305,14 @@ $("xport").onclick=async()=>{
 };
 
 // receipt scan
-function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
+async function stitch(files){files=[...files].filter(Boolean).slice(0,6);if(files.length<2)return files[0]||null;
+  const ims=await Promise.all(files.map(loadImg)),W=Math.min(1100,Math.max(...ims.map(i=>i.width))),gap=24;
+  let hs=ims.map(i=>Math.round(i.height*W/i.width)),H=hs.reduce((a,b)=>a+b,0)+gap*(ims.length-1);const k=Math.min(1,6000/H),w=Math.round(W*k);hs=hs.map(h=>Math.round(h*k));H=hs.reduce((a,b)=>a+b,0)+Math.round(gap*k)*(ims.length-1);
+  const c=document.createElement("canvas");c.width=w;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,H);let y=0;ims.forEach((im,i)=>{g.drawImage(im,0,y,w,hs[i]);y+=hs[i]+Math.round(gap*k)});
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));b._max=Math.max(1600,H,w);b._n=ims.length;return b}
+async function filesIn(inp,fn){const fs=[...(inp.files||[])];inp.value="";if(!fs.length)return;if(fs.length>6)showToast("Using the first 6 photos.");try{const f=await stitch(fs);if(f)fn(f)}catch(e){showToast("Couldn't read those photos.")}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=file._max||1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
 async function scanReceipt(file){
   if(!file)return;
   const btns=[$("bcam"),$("qcam")];btns.forEach(b=>b.disabled=true);
@@ -2314,10 +2321,13 @@ async function scanReceipt(file){
   const prompt=`The image is a photo or screenshot of a receipt, bill, invoice or payment confirmation, most likely from Indonesia. Reply with only a JSON object, nothing else:
 {"is_receipt": true or false, "merchant": short store or payee name (max 30 characters), "total": the final amount paid as a whole number of rupiah after discounts and including tax, delivery, service and platform fees (if no final total is printed, compute it as subtotal + every fee − every discount), "total_shown": true only if a final total / amount paid line is visible on the image, "subtotal": the items subtotal in whole rupiah or null, "date": "YYYY-MM-DD" if a transaction date is visible else null, "items": array of the purchased lines as {"name": short item name in the receipt language, "qty": number or null, "price": line total in whole rupiah before order-level fees and discounts or null, "person": name of the participant this line belongs to if the receipt is a group order (GoFood/GrabFood/ShopeeFood group order, patungan, split bill) else null}, empty array if none are listed, "group": true if this is a group order shared by several people else false, "you_paid": the amount the app says the viewer personally paid in a split bill (a line like "You paid", "Kamu bayar", "Bagianmu") as whole rupiah, else null, "shares": if the image lists each participant's own amount to pay (for example a GrabFood or GoFood group order showing every person with an amount, where fees and discounts are already split), an array of {"person": the name exactly as shown (keep "You", "Kamu" or "Anda" as written), "amount": that person's amount in whole rupiah}, else empty array, "fees": total of delivery, service, platform, packaging and other order-level fees in whole rupiah (0 if none), "discount": total of order-level discounts, vouchers and promos in whole rupiah as a positive number (0 if none), "charges": array of every order-level fee and discount line as printed, each {"name": label as printed (e.g. "Delivery fee", "Platform fee", "45% off"), "amount": whole rupiah, positive for fees and negative for discounts}, empty array if none, "source": one of "shop" (minimarket, supermarket, pharmacy, traditional market or any store selling goods), "food_app" (GoFood, GrabFood, ShopeeFood or other food delivery), "ride" (GoRide, GoCar, GrabBike, GrabCar, Maxim, inDrive or other transport), "restaurant" (eating at a restaurant or cafe), "other", "app": the app name if the receipt is from an app (e.g. "GoFood", "GrabFood", "ShopeeFood", "Gojek", "Grab") else null, "restaurant": the restaurant name for food delivery or restaurant receipts, including the branch or area if shown (e.g. "Katsu Tei Nagoya Hill"), max 35 characters, else null, "from": for rides the short pickup place name (max 25 characters, e.g. "Nagoya Hill Mall") else null, "to": for rides the short drop-off place name (max 25 characters) else null, "vehicle": for rides "car" or "bike" else null, "category": one of ${cats}, "wallet": one of ${JSON.stringify(wallets.map(w=>w.name))} only if the payment method clearly matches (GoPay, OVO, ShopeePay, DANA; GrabPay in Indonesia is OVO; debit, card or bank transfer means the bank wallet; cash or tunai means cash), else null}
 Indonesian receipts write thousands with dots (154.000 is one hundred fifty-four thousand). Use the grand total, not a subtotal or the cash handed over or the change.`;
+  const multi=file._n>1?`
+The image is ${file._n} photos stacked top to bottom with white gaps. If they are parts of ONE receipt (for example a long receipt photographed in pieces, or one order split across screenshots), read them together as one receipt and do not count anything twice. If they are DIFFERENT receipts, still fill the fields above for the first one, and also add "receipts": an array with one {"merchant","total","date","category"} per separate receipt, in order.`:"";
   try{
     const img=await shrink(file);pendingPhoto={data:img.data,mime:img.mime};
-    const {text}=await aiCall(prompt,{json:true,image:img.data,mime:img.mime});
+    const {text}=await aiCall(prompt+multi,{json:true,image:img.data,mime:img.mime});
     let r=null;try{r=JSON.parse(text.replace(/^```(json)?|```$/g,"").trim())}catch(x){r=null}
+    if(r&&Array.isArray(r.receipts)&&r.receipts.filter(x=>x&&+x.total>0).length>1){const L=r.receipts.filter(x=>x&&+x.total>0).slice(0,10).map(x=>{const d=typeof x.date==="string"&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.date<=today()?" "+(+x.date.slice(8))+"/"+(+x.date.slice(5,7)):"";return (String(x.merchant||"Receipt").replace(/[\d.,]+/g," ").replace(/\s+/g," ").trim().slice(0,30)||"Receipt")+" "+Math.round(+x.total)+d});pendingPhoto=null;setView("home");$("bin").value=L.join("; ");$("bin").dispatchEvent(new Event("input"));$("bin").focus();showToast(L.length+" receipts found. Check each line, then tap Save.");return}
     let total=Math.round(+r?.total||0);
     {const its=Array.isArray(r?.items)?r.items:[],isum=its.reduce((s,x)=>s+(Math.round(+(x&&x.price)||0)),0),sub=Math.round(+r?.subtotal||0)||isum,fe=Math.round(+r?.fees||0),dc=Math.round(+r?.discount||0);
      if(sub&&(fe||dc)){const comp=sub+fe-dc;if(comp>0&&comp!==total&&(r?.total_shown===false||!total))total=comp}}
@@ -2348,7 +2358,7 @@ $("cm_gal").onclick=()=>{$("cmenu").hidden=true;$("rcptg").click()};
 document.addEventListener("click",e=>{if(!$("cmenu").hidden&&!$("cmenu").contains(e.target))$("cmenu").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cmenu").hidden=true});
 $("qcam").onclick=()=>$("rcptg").click();
-$("rcptg").onchange=()=>{const f=$("rcptg").files[0];$("rcptg").value="";scanReceipt(f)};
+$("rcptg").onchange=()=>filesIn($("rcptg"),scanReceipt);
 $("rcpt").onchange=()=>scanReceipt($("rcpt").files[0]);
 
 // app lock
