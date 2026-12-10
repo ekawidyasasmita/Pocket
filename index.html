@@ -898,7 +898,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (max-width:420px){#bf #bdet,#bf .camb{width:40px;height:40px}#bf{gap:6px}}
 .center.sumcard{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 :root:not([data-skin]) .ringwrap{--hink:#fff;--hmute:rgba(255,255,255,.85);--hfx:rgba(255,255,255,.18);--hfx2:rgba(255,255,255,.3);color:#fff;background:radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.16),transparent 55%),linear-gradient(135deg,#173a8a 0%,#2556c4 55%,#3f7fe6 100%);border-radius:28px;padding:24px 20px;box-shadow:0 14px 30px rgba(10,30,80,.35);grid-template-columns:132px minmax(0,1fr);overflow:hidden}
-:root:not([data-skin]) .ringwrap svg{width:132px;height:132px}
+:root:not([data-skin]) .ringwrap #ring{width:132px;height:132px}
 :root:not([data-skin]) .ringwrap .lbl,:root:not([data-skin]) .ringwrap .of{color:rgba(255,255,255,.85)!important}
 :root:not([data-skin]) .ringwrap .bignum{color:#fff!important;font-size:clamp(24px,7.6vw,34px);overflow-wrap:anywhere}
 :root:not([data-skin]) .ringwrap .linkb{color:#fff}
@@ -907,6 +907,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .catlist .crow{grid-template-columns:46px minmax(0,1fr) 40px auto!important;gap:12px;padding:8px 2px!important;border-top:0!important}
 .cill{width:46px;height:46px;display:grid;place-items:center}
 .catlist .cname{font-size:15px;white-space:normal;line-height:1.25}.catlist .cpct{text-align:center;font-size:14px;color:var(--ink)}.catlist .crow b{text-align:right;font-weight:600}
+:root:not([data-skin]) .ringwrap{grid-template-columns:144px minmax(0,1fr)!important}:root:not([data-skin]) .ringwrap #ring{width:144px!important;height:144px!important}
 </style>
 </head><body>
 
@@ -1378,11 +1379,16 @@ const lsave=()=>{if(DEMO)return;try{localStorage.setItem(LKEY,JSON.stringify({it
 const localApi={add:async o=>{items.push({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...o});lsave();render()},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});lsave();render()},del:async id=>{items=items.filter(i=>i.id!==id);lsave();render()},prof:async o=>{({budget=budget,learn=learn,cb=cb,recur=recur,cut=cut,wallets=wallets,debts=debts,goals=goals,dw=dw,svm=svm,pinh=pinh,pins=pins}=o);lsave();render()}};
 
 function drawRing(byCat,spent,budget){
-  const R=84,C=2*Math.PI*R,scale=Math.max(budget,spent,1);let off=0;
-  let s=`<circle r="${R}" cx="100" cy="100" fill="none" style="stroke:var(--hfx)" stroke-width="16"/>`;
-  byCat.forEach(c=>{const len=c.t/scale*C,gap=byCat.length>1?1.6:0;s+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${c.c}" stroke-width="16" stroke-dasharray="${Math.max(len-gap,.01)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=len});
-  if(budget>0&&spent>budget){const a=(budget/scale*360-90)*Math.PI/180;s+=`<line x1="${100+70*Math.cos(a)}" y1="${100+70*Math.sin(a)}" x2="${100+98*Math.cos(a)}" y2="${100+98*Math.sin(a)}" stroke="#fff" stroke-width="2.5"/>`}
-  $("ring").innerHTML=s;
+  const R=70,SW=28,C=2*Math.PI*R,scale=Math.max(budget,spent,1);let off=0,bub="";
+  let s=`<defs><filter id="rshd" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".3"/></filter></defs><circle r="${R}" cx="100" cy="100" fill="none" style="stroke:var(--hfx)" stroke-width="${SW}"/>`;
+  byCat.forEach(c=>{const len=c.t/scale*C,col=(typeof CDEEP!=="undefined"&&CDEEP[c.k])||c.c;s+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${col}" stroke-width="${SW}" stroke-dasharray="${Math.max(len,.01)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
+    if(len/C>=0.07&&typeof CICO!=="undefined"){const m=(off+len/2)/C*2*Math.PI-Math.PI/2,br=R+SW/2+2,x=100+br*Math.cos(m),y=100+br*Math.sin(m);bub+=`<g filter="url(#rshd)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="#fff" stroke="${col}" stroke-width="3"/></g><svg x="${(x-12).toFixed(1)}" y="${(y-12).toFixed(1)}" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#4a3b33" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${CICO[c.k]||CICO.lain}</svg>`}
+    off+=len});
+  if(budget>0&&spent>budget){const a=(budget/scale*360-90)*Math.PI/180;s+=`<line x1="${100+(R-SW/2)*Math.cos(a)}" y1="${100+(R-SW/2)*Math.sin(a)}" x2="${100+(R+SW/2)*Math.cos(a)}" y2="${100+(R+SW/2)*Math.sin(a)}" stroke="#fff" stroke-width="3"/>`}
+  const pc=budget>0?Math.round(spent/budget*100):null,top=byCat[0];
+  s+=pc!==null?`<text x="100" y="104" text-anchor="middle" font-size="30" font-weight="800" style="fill:var(--hink,currentColor)">${pc}%</text><text x="100" y="124" text-anchor="middle" font-size="12" style="fill:var(--hmute,currentColor)">${pc>100?"over":"used"}</text>`
+    :top?`<text x="100" y="96" text-anchor="middle" font-size="12" style="fill:var(--hmute,currentColor)">Most on</text><text x="100" y="116" text-anchor="middle" font-size="15" font-weight="800" style="fill:var(--hink,currentColor)">${esc(String(top.n).split(" ")[0])}</text>`:"";
+  $("ring").setAttribute("viewBox","-10 -10 220 220");$("ring").innerHTML=s+bub;
 }
 function fitBig(){const el=$("big"),ph=matchMedia("(max-width:700px)").matches,w=ph?$("ringwrap").clientWidth-150:$("ringwrap").clientWidth*.66,len=el.textContent.length;el.style.fontSize=Math.max(22,Math.min(ph?34:44,w/(len*.6)))+"px"}
 new ResizeObserver(fitBig).observe($("ringwrap"));
