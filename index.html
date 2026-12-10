@@ -1028,6 +1028,13 @@ body.hascard #ringwrap{--hfx:rgba(255,255,255,.22);--hfx2:rgba(255,255,255,.34);
 html:root:root:root body.hasbg.hasbg{background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 72%,transparent)),var(--bgimg)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
 body.hascard #ringwrap .linkb{color:#fff!important}
 body.hascard #ringwrap::before,body.hascard #ringwrap::after{display:none!important}
+html{--panel0:var(--panel);--soft0:var(--soft)}
+body{--panel:color-mix(in srgb,var(--panel0) 78%,transparent);--soft:color-mix(in srgb,var(--soft0) 72%,transparent)}
+body.hasbg{--panel:color-mix(in srgb,var(--panel0) 52%,transparent);--soft:color-mix(in srgb,var(--soft0) 48%,transparent)}
+:is(.card,.panel,.sgrp,.stk,.trcard,.wtop,.month,.amtbox,.sumcard,.trform,.shoprow,.bubble,.qadd){-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+.pmenu,.prsheet{background:color-mix(in srgb,var(--panel0) 86%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+#det,input,select,textarea{background-color:color-mix(in srgb,var(--panel0) 80%,transparent)}
+body.hasbg .spage{background:linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 72%,transparent)),var(--bgimg) center/cover no-repeat fixed}
 </style>
 </head><body>
 
