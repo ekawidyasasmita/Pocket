@@ -1020,6 +1020,9 @@ body{font-variant-numeric:tabular-nums}
 :root[data-skin=candy] .tabbar button:nth-child(5){background:color-mix(in srgb,color-mix(in srgb,var(--sk2) 50%,var(--sk4)) 48%,transparent)!important}
 :root[data-skin=candy] .tabbar button[aria-current=page]{filter:saturate(1.15)}
 :root[data-skin=candy] .tabbar button{box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)!important}
+:root:not([data-skin]) .tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;border-radius:28px;padding:6px 6px!important;background:color-mix(in srgb,var(--panel) 35%,transparent)!important;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+:root:not([data-skin]) .tabbar button{border-radius:22px}
+:root:not([data-skin]) .tabbar button[aria-current=page]{background:color-mix(in srgb,var(--tabon) 16%,transparent)}
 </style>
 </head><body>
 
