@@ -1157,6 +1157,7 @@ html:root[data-skin=cozy][data-cream] .tabbar button[aria-current=page]{backgrou
 #segskin button[data-s=cream]::before{background:#f3dfa2}
 .delb{color:#e5484d!important;border-color:color-mix(in srgb,#e5484d 40%,transparent)!important}
 .bunpay{background:rgba(0,0,0,.25)!important;color:#fff!important}
+.trline{display:flex;align-items:center;gap:8px}.trline>span{flex:1;min-width:0}.trx{border:0;background:none;color:var(--mute);font-size:14px;padding:2px 4px;line-height:1}
 </style>
 </head><body>
 
@@ -3039,7 +3040,7 @@ function renderTrack(){
   const tabs=TRC.map(([k,n])=>`<button type="button" class="trtab" data-c="${k}" aria-pressed="${k===cur}">${n}</button>`).join("");
   const chips=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===fcSel}">${n}</button>`).join("");
   const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
-    return `<div class="trcard"><div class="trhead"><b><span class="tremo">${itemEmo(k,g.cat)}</span>${esc(k)}</b><span style="display:flex;gap:6px"><button type="button" class="trlog fav" data-n="${esc(k)}" data-cat="${esc(g.cat)}" aria-label="Log a price for ${esc(k)}">+ Price</button><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></span></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(nlWhen(String(v.at)).trim())}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
+    return `<div class="trcard"><div class="trhead"><b><span class="tremo">${itemEmo(k,g.cat)}</span>${esc(k)}</b><span style="display:flex;gap:6px"><button type="button" class="trlog fav" data-n="${esc(k)}" data-cat="${esc(g.cat)}" aria-label="Log a price for ${esc(k)}">+ Price</button><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></span></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(nlWhen(String(v.at)).trim())}</small></span><b>${rp(v.price)}</b><button type="button" class="trx" data-pn="${esc(k)}" data-ps="${esc(st)}" aria-label="Remove ${esc(st)} price">✕</button></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
   const cc={all:Object.keys(names).length};Object.values(names).forEach(g=>{cc[g.cat]=(cc[g.cat]||0)+1});
   const TI={all:"🛒",...CEMO},tiles=[["all","All"],...TRC.slice(1)].map(([k,n])=>`<button type="button" class="trtile${(cc[k]||0)?"":" zero"}" data-c="${k}" aria-pressed="${k===cur}"><span class="tri">${TI[k]||"🛍️"}</span><b>${esc(n)}</b><small>${cc[k]||0} item${(cc[k]||0)===1?"":"s"}</small></button>`).join("");
   const nm=cur?(cur==="all"?"All":(TRC.find(x=>x[0]===cur)||["","Other"])[1]):"";
@@ -3051,7 +3052,9 @@ function renderTrack(){
    $("prqf").onsubmit=e=>{e.preventDefault();const r=prParse(q.value);if(r.err){showToast(r.err);return}const up=prRise(r.list,r.store);const P=priceLog(),m=shopLastMap();r.list.forEach(x=>{P.push({name:x.name,cat:x.cat,store:r.store,price:x.price,at:today()});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);showToast(up.length?"⚠ "+up[0]+(up.length>1?" · +"+(up.length-1)+" more went up":""):r.list.length>1?r.list.length+" prices saved":"Price saved · "+r.list[0].name+" "+rp(r.list[0].price));renderTrack()};
    $("prcam").onclick=()=>$("prfile").click()}
   el.querySelectorAll(".trlog").forEach(bt=>bt.onclick=()=>prOpen(bt.dataset.n,bt.dataset.cat));
-  el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
+  const prUndo=(prev,msg)=>{try{shopTouch()}catch(e){}renderTrack();showToast(msg,()=>{priceLogSave(prev);try{shopTouch()}catch(e){}renderTrack()})};
+  el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n,prev=priceLog();priceLogSave(prev.filter(p=>p.name!==n));prUndo(prev,"Cleared prices for "+n)});
+  el.querySelectorAll(".trx").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.pn,st=bt.dataset.ps,prev=priceLog();priceLogSave(prev.filter(p=>!(p.name===n&&(p.store||"—")===st)));prUndo(prev,"Removed "+n+" at "+st)});
 }
 const STORE_RE=/\b(gofood|grabfood|shopeefood|goride|gocar|grabbike|grabcar|maxim|indrive|indomaret|alfamart|alfamidi|alfa express|superindo|super indo|hypermart|lottemart|lotte mart|transmart|giant|carrefour|hero|foodmart|food mart|ranch market|farmers market|family ?mart|lawson|circle ?k|7-?eleven|grand mall|hypermart|top 100|mega mall|nagoya hill|bcs mall|kepri mall|gogo(?: supermarket)?|mumuso|miniso|daiso|ramayana|mitra ?10|courts|yogya|hari hari|lulu|guardian|watsons|matahari|ace hardware|informa|toko [a-z0-9]+|pasar [a-z0-9]+|warung [a-z0-9]+)\b/i;
 const CATG=[[/ocha|boba|latte|matcha|milo|thai tea|lemon tea|\bes |^es |smoothie|coca|cola|sprite|fanta|soda|pepsi|teh|tea|kopi|coffee|susu|milk|air|aqua|water|jus|juice|yakult|pocari|minuman|drink|le minerale|ultra/,"minum"],[/sabun|deterjen|detergent|rinso|so ?klin|attack|daia|downy|superpell|vixal|baygon|hit |kamper|molto|pewangi|sunlight|pel|bayclin|wipol|tisu|tissue|pembersih|sapu/,"bersih"],[/sampo|shampo|shampoo|conditioner|odol|pasta gigi|sikat gigi|lotion|skincare|sunscreen|serum|deodoran|pembalut|softex|charm|laurier|kotex|popok|diaper|mamy ?poko|sweety|merries|cotton bud|parfum|bedak|facial/,"rawat"],[/mie|indomie|beras|minyak|telur|gula|garam|roti|keju|coklat|ayam|daging|ikan|sayur|buah|snack|chitato|keripik|biskuit|kecap|saos|sambal|tepung|mentega|nugget|sosis|es krim/,"makan"]];
@@ -3323,7 +3326,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
-const APP_VER=224,APP_DATE="10 Dec 2026";
+const APP_VER=225,APP_DATE="10 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
