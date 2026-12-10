@@ -916,6 +916,28 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .flr b{white-space:nowrap}.flp{text-align:right;color:var(--mute);font-weight:600}
 .flb{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.flb i{display:block;height:100%;border-radius:99px}
 body.hmask .flamt{filter:blur(7px)}
+.prwrap{padding:0!important;align-items:flex-end}
+.prsheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--panel);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.prgrab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.prhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.prhd b{font-size:22px}
+.prx{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:18px}
+.pramt{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:16px}
+.pramt span{font-size:22px;font-weight:700;color:var(--mute)}
+.pramt input{flex:1;min-width:0;border:0!important;background:none!important;font-size:34px;font-weight:800;color:var(--ink);padding:0!important;outline:none;box-shadow:none!important}
+#pr000{border:0;border-radius:12px;background:var(--acc,#3d6fe0);color:#fff;font-weight:800;min-height:40px;padding:0 14px;opacity:.9}
+.prlbl{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 2px 8px}
+.prgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.prtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;min-width:0}
+.prtile span{font-size:28px;line-height:1}.prtile b{font-size:12.5px;font-weight:600;line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%}
+.prtile[aria-pressed=true]{border-color:var(--acc,#3d6fe0);background:color-mix(in srgb,var(--acc,#3d6fe0) 16%,var(--soft))}
+.prin{width:100%;box-sizing:border-box;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 14px;font-size:16px;margin-bottom:12px}
+#prcats{margin:0 0 14px}
+.prpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.prpair label{min-width:0}
+.prsave{width:100%;min-height:54px;border:0;border-radius:18px;background:var(--acc,#3d6fe0);color:#fff;font-size:17px;font-weight:800;margin-top:8px}
+.prbig{width:100%;min-height:50px;border-radius:16px;border:1.5px dashed var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;margin:4px 0 12px}
+.tremo{margin-right:8px}
+body.noscroll{overflow:hidden}
+.pramt #trprice{font-size:34px!important;font-weight:800!important;min-height:0!important;height:auto!important;border:0!important;background:none!important;padding:0!important}
 </style>
 </head><body>
 
@@ -1303,6 +1325,20 @@ body.hmask .flamt{filter:blur(7px)}
   <button type="button" class="sbtn" id="billadd" style="width:100%;min-height:46px;margin-top:6px">+ Add a bill</button>
   <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Bills are saved as spending on their due day. Tap Pay if you pay earlier.</p>
 </div>
+<div id="prsh" class="shopch prwrap" hidden role="dialog" aria-label="Log a price"><div class="prsheet">
+  <div class="prgrab" aria-hidden="true"></div>
+  <div class="prhd"><b>Log a price</b><button type="button" class="prx" id="prx" aria-label="Close">✕</button></div>
+  <div class="pramt"><span>Rp</span><input id="trprice" inputmode="numeric" placeholder="0" aria-label="Price" autocomplete="off"><button type="button" id="pr000" aria-label="Add three zeros">000</button></div>
+  <div id="proft"></div>
+  <div class="prlbl">Item</div>
+  <input id="trname" class="prin" placeholder="e.g. Coca Cola" maxlength="40" aria-label="Item" autocomplete="off">
+  <div class="trtabs trchips" id="prcats" role="group" aria-label="Item category"></div>
+  <div class="prpair"><label><span class="prlbl">Store</span><input id="trstore" class="prin" list="prstl" placeholder="e.g. Indomaret" maxlength="30" autocomplete="off"></label><label><span class="prlbl">Date</span><input id="trdate" class="prin" type="date"></label></div>
+  <datalist id="prstl"></datalist>
+  <div class="err" id="prerr" style="margin:6px 0 0"></div>
+  <button type="button" id="tradd" class="prsave">Save price</button>
+  <p class="muted" style="font-size:12px;margin:10px 2px 0;text-align:center">Only for comparing prices. Never counted as spending.</p>
+</div></div>
 <div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Add to Shopping</b><button type="button" class="fav" id="shopch1">Shopping note</button><small class="muted">Goes on your shopping list</small><button type="button" class="fav" id="shopch2">Price tracking</button><small class="muted">Log a price per store</small><button type="button" class="fav" id="shopch0">Cancel</button></div></div>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
@@ -1853,7 +1889,13 @@ $("pkf").addEventListener("submit",async e=>{e.preventDefault();const n=$("pkn")
 
 $("shopch").onclick=e=>{if(e.target.id==="shopch")shopChoose(false)};
 $("shopch1").onclick=()=>{shopChoose(false);const i=$("shopnew");i.scrollIntoView({block:"center"});i.focus()};
-$("shopch2").onclick=()=>{shopChoose(false);const t=$("trname");(t||$("trsec")).scrollIntoView({block:"center"});if(t)t.focus()};
+$("shopch2").onclick=()=>{shopChoose(false);prOpen()};
+$("prx").onclick=prClose;$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
+$("trprice").oninput=()=>{const v=digits($("trprice").value);$("trprice").value=v?v.toLocaleString("id-ID"):""};
+$("pr000").onclick=()=>{const v=digits($("trprice").value)||0;$("trprice").value=(v?v*1000:0)?(v*1000).toLocaleString("id-ID"):"";$("trprice").focus()};
+$("tradd").onclick=()=>{const n=($("trname").value||"").trim().slice(0,40),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),d=$("trdate").value||today();
+  if(!pr){$("prerr").textContent="Type the price.";$("trprice").focus();return}if(!n){$("prerr").textContent="Pick or type the item.";$("trname").focus();return}
+  const c=prCat||((priceLog().find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).cat)||"lain";const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:d});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);prClose();showToast("Price saved · "+n+" "+rp(pr));renderTrack()};
 $("fpx").onclick=()=>fpOpen(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpan").hidden)fpOpen(false)});
 $("fpsug").innerHTML=SUG.slice(0,3).map(q=>`<button type="button">${esc(q)}</button>`).join("");
@@ -2650,14 +2692,27 @@ function renderTrack(){
   const tabs=TRC.map(([k,n])=>`<button type="button" class="trtab" data-c="${k}" aria-pressed="${k===cur}">${n}</button>`).join("");
   const chips=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===fcSel}">${n}</button>`).join("");
   const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
-    return `<div class="trcard"><div class="trhead"><b>${esc(k)}</b><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(String(v.at))}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
-  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<div class="trform"><b style="font-size:15px">Log a price</b><input id="trname" list="trlist" placeholder="Item, e.g. Coca Cola" maxlength="40" aria-label="Item"><datalist id="trlist">${Object.keys(names).map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="trtabs trchips" role="group" aria-label="Item category">${chips}</div><div class="trpair"><input id="trstore" placeholder="Store" maxlength="30" aria-label="Store"><input id="trprice" inputmode="numeric" placeholder="Price" aria-label="Price"></div><button type="button" id="tradd" class="fav">Save price</button></div>`;
+    return `<div class="trcard"><div class="trhead"><b><span class="tremo">${itemEmo(k,g.cat)}</span>${esc(k)}</b><span style="display:flex;gap:6px"><button type="button" class="trlog fav" data-n="${esc(k)}" data-cat="${esc(g.cat)}" aria-label="Log a price for ${esc(k)}">+ Price</button><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></span></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(nlWhen(String(v.at)).trim())}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
+  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
   el.querySelectorAll(".trtab[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c));
-  el.querySelectorAll(".trchips .trtab").forEach(b=>b.onclick=()=>{el.querySelectorAll(".trchips .trtab").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));el.dataset.fc=b.dataset.fc});
-  const tp=$("trprice");tp.oninput=()=>{tp.value=digits(tp.value)?digits(tp.value).toLocaleString("id-ID"):""};
-  $("tradd").onclick=()=>{const n=($("trname").value||"").trim(),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),c=el.dataset.fc||(cur!=="all"?cur:"lain");if(!n||!pr){showToast("Item and price needed");return}const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:today()});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);showToast("Price saved");renderTrack()};
+  $("tropen").onclick=()=>prOpen();
+  el.querySelectorAll(".trlog").forEach(bt=>bt.onclick=()=>prOpen(bt.dataset.n,bt.dataset.cat));
   el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
 }
+const EMO=[[/coca|cola|sprite|fanta|soda|pepsi|teh botol|pocari/,"🥤"],[/kopi|coffee|nescafe|kapal api/,"☕"],[/\bteh\b|tea|greentea|matcha/,"🍵"],[/susu|milk|ultra|yakult/,"🥛"],[/\bair\b|aqua|water|le minerale/,"💧"],[/minyak|oil/,"🫗"],[/beras|rice|nasi/,"🍚"],[/telur|egg/,"🥚"],[/gula|sugar/,"🍬"],[/garam|salt|merica|bumbu|kecap|saos|sambal/,"🧂"],[/roti|bread|sari roti/,"🍞"],[/mie|indomie|noodle|mi instan/,"🍜"],[/sabun|soap|lifebuoy|dettol/,"🧼"],[/sampo|shampo|shampoo|conditioner|lotion|skincare|sunscreen|serum/,"🧴"],[/odol|pasta gigi|toothpaste|pepsodent|sikat/,"🪥"],[/tisu|tissue|tisue/,"🧻"],[/deterjen|rinso|so klin|molto|pewangi|sunlight|pel|bayclin|wipol/,"🫧"],[/pisang|banana/,"🍌"],[/keju|cheese/,"🧀"],[/coklat|cokelat|chocolate/,"🍫"],[/ayam|chicken/,"🍗"],[/daging|beef|sapi/,"🥩"],[/ikan|fish/,"🐟"],[/sayur|bayam|kangkung|sawi|wortel/,"🥬"],[/apel|apple|buah|jeruk|mangga|anggur/,"🍎"],[/snack|chitato|keripik|kripik|qtela|taro/,"🍿"],[/biskuit|biscuit|oreo|roma|cookies/,"🍪"],[/popok|diaper|pampers|mamypoko/,"👶"],[/es krim|ice cream/,"🍦"],[/bensin|pertalite|pertamax/,"⛽"],[/gas|elpiji|lpg/,"🔥"],[/obat|vitamin|panadol|paracetamol/,"💊"]];
+const CEMO={minum:"🥤",makan:"🍱",bersih:"🧼",rawat:"🧴",lain:"🛍️"};
+function itemEmo(n,c){n=String(n||"").toLowerCase();for(const [r,e] of EMO)if(r.test(n))return e;return CEMO[c]||"🛍️"}
+let prCat="";
+function prOpen(name,cat){const PL=priceLog(),cnt={},cats={},stores={};PL.forEach(p=>{cnt[p.name]=(cnt[p.name]||0)+1;cats[p.name]=p.cat||"lain";if(p.store)stores[p.store]=(stores[p.store]||0)+1});
+  const oft=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+  prCat=cat||(trCatGet()!=="all"?trCatGet():"");
+  $("proft").innerHTML=oft.length?`<div class="prlbl">Often tracked</div><div class="prgrid">${oft.map(n=>`<button type="button" class="prtile" data-n="${esc(n)}" data-cat="${esc(cats[n])}" aria-pressed="${n===name}"><span>${itemEmo(n,cats[n])}</span><b>${esc(n)}</b></button>`).join("")}</div>`:"";
+  $("prstl").innerHTML=Object.keys(stores).sort((a,b)=>stores[b]-stores[a]).map(x=>`<option value="${esc(x)}">`).join("");
+  const drawCats=()=>{$("prcats").innerHTML=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===prCat}">${CEMO[k]} ${n}</button>`).join("");$("prcats").querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{prCat=b.dataset.fc;drawCats()})};drawCats();
+  $("trname").value=name||"";$("trprice").value="";$("trstore").value="";$("trdate").value=today();$("prerr").textContent="";
+  $("proft").querySelectorAll(".prtile").forEach(t=>t.onclick=()=>{$("proft").querySelectorAll(".prtile").forEach(x=>x.setAttribute("aria-pressed",x===t?"true":"false"));$("trname").value=t.dataset.n;prCat=t.dataset.cat;drawCats();$("trprice").focus()});
+  $("prsh").hidden=false;document.body.classList.add("noscroll");setTimeout(()=>{(name?$("trprice"):$("trname")).focus()},60)}
+function prClose(){$("prsh").hidden=true;document.body.classList.remove("noscroll")}
 function shopHas(L,n){return L.some(i=>i.name.toLowerCase()===n.toLowerCase())}
 function shopAddItem(n){n=(n||"").trim().slice(0,40);if(!n)return false;const L=shopLoad();if(shopHas(L,n))return false;L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,status:"todo"});shopSave(L);noteLogAdd(n,"added");return true}
 function nowStamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return today()+" "+p(d.getHours())+":"+p(d.getMinutes())}
