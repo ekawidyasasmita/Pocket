@@ -951,6 +951,18 @@ body.noscroll{overflow:hidden}
 .rcr{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
 .rcr input{width:20px;height:20px;accent-color:var(--acc,#3d6fe0)}.rce{font-size:22px}.rcn{font-size:15px;line-height:1.3}.rcr b{white-space:nowrap}
 #rcl{margin-bottom:10px}
+.stkn small.stkp{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.stkr .stkn{line-height:1.3}
+.stkest{font-weight:700;color:var(--ink)}.stkest small{font-weight:500;color:var(--mute)}
+.stkc{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.holdc,.recap{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:14px 14px 12px;margin:12px 0 0}
+.holdh,.recaph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.holdh b,.recaph b{font-size:15px}.holdt,.recaph small{font-size:12.5px;color:var(--mute)}
+.holdr{padding:10px 0;border-top:1px solid var(--line)}.holdl{display:flex;align-items:center;gap:10px}.holda{white-space:nowrap}
+.holdb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.holdb .sbtn{min-height:36px;font-size:13px}
+.holdn{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.4}
+.recapg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.recapg span{display:block;font-size:12px;color:var(--mute)}.recapg b{font-size:17px;white-space:nowrap}.recapg small{display:block;font-size:12px;font-weight:600}
+.recapg .up{color:#e5484d}.recapg .dn{color:#2f9e5b}.recapt{font-size:13.5px;margin:4px 0 10px}#recapok{width:100%;min-height:38px}
+body.hmask :is(.holda,.holdt,.recapg b,.recapt b+*,.recapg small){filter:blur(7px)}
 </style>
 </head><body>
 
@@ -984,6 +996,7 @@ body.noscroll{overflow:hidden}
         <form class="budgetf" id="budgetf" hidden><input id="budgetin" inputmode="numeric" placeholder="Optional. Empty means no budget" aria-label="Monthly budget"><button class="linkb" style="margin:0;min-height:46px;background:var(--lime);color:var(--on)">Save</button><button type="button" class="linkb" id="budgetx" style="margin:0;min-height:46px">Cancel</button></form>
         <p class="pace" id="pace"></p>
         <div class="hnotes" id="hnotes"></div>
+        <div id="recapbox"></div><div id="holdbox"></div>
         <div class="brk" id="brk"></div>
       </div>
     </div>
@@ -1918,12 +1931,12 @@ $("shopch3").onclick=()=>{shopChoose(false);$("prfile").click()};
 $("prfile").onchange=()=>prScan($("prfile").files[0]);
 $("rcx").onclick=rcClose;$("rcsh").onclick=e=>{if(e.target.id==="rcsh")rcClose()};
 $("rcstore").oninput=()=>{if(rcData)rcData.store=$("rcstore").value};$("rcdate").onchange=()=>{if(rcData)rcData.date=$("rcdate").value};
-$("rcsave").onclick=()=>{const R=rcData;if(!R)return;const sel=R.items.filter(x=>x.on);if(!sel.length)return;const st=($("rcstore").value||"").trim().slice(0,30),d=$("rcdate").value||today(),P=priceLog(),m=shopLastMap();sel.forEach(x=>{P.push({name:x.name,cat:x.cat,store:st,price:x.price,at:d});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);rcClose();showToast(sel.length+" prices saved"+(st?" · "+st:""));renderTrack()};$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
+$("rcsave").onclick=()=>{const R=rcData;if(!R)return;const sel=R.items.filter(x=>x.on);if(!sel.length)return;const st=($("rcstore").value||"").trim().slice(0,30),d=$("rcdate").value||today(),up=prRise(sel,st),P=priceLog(),m=shopLastMap();sel.forEach(x=>{P.push({name:x.name,cat:x.cat,store:st,price:x.price,at:d});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);rcClose();showToast(up.length?"⚠ "+up[0]+(up.length>1?" · +"+(up.length-1)+" more went up":""):sel.length+" prices saved"+(st?" · "+st:""));renderTrack()};$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
 $("trprice").oninput=()=>{const v=digits($("trprice").value);$("trprice").value=v?v.toLocaleString("id-ID"):""};
 $("pr000").onclick=()=>{const v=digits($("trprice").value)||0;$("trprice").value=(v?v*1000:0)?(v*1000).toLocaleString("id-ID"):"";$("trprice").focus()};
 $("tradd").onclick=()=>{const n=($("trname").value||"").trim().slice(0,40),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),d=$("trdate").value||today();
   if(!pr){$("prerr").textContent="Type the price.";$("trprice").focus();return}if(!n){$("prerr").textContent="Pick or type the item.";$("trname").focus();return}
-  const c=prCat||((priceLog().find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).cat)||"lain";const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:d});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);prClose();showToast("Price saved · "+n+" "+rp(pr));renderTrack()};
+  const c=prCat||((priceLog().find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).cat)||"lain";const up=prRise([{name:n,price:pr}],st);const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:d});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);prClose();showToast(up.length?"⚠ "+up[0]:"Price saved · "+n+" "+rp(pr));renderTrack()};
 $("fpx").onclick=()=>fpOpen(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpan").hidden)fpOpen(false)});
 $("fpsug").innerHTML=SUG.slice(0,3).map(q=>`<button type="button">${esc(q)}</button>`).join("");
@@ -2699,8 +2712,9 @@ function shopRender(){
   const low=runLow(L,NL),lowN=new Set(low.map(x=>x.name.toLowerCase()));
   const recNames=[...new Set(NL.filter(e=>e.ev==="added"||e.ev==="removed").map(e=>e.name))].filter(n=>!shopHas(L,n)&&!lowN.has(n.toLowerCase())).slice(0,8);
   const lowHtml=low.length?`<div class="stkrec"><h3>Running low</h3><div class="lowl">${low.map(x=>`<button type="button" class="lowr chip" data-add="${esc(x.name)}"><span><b>${esc(x.name)}</b><small>every ~${x.avg} day${x.avg===1?"":"s"} · ${x.due<0?(-x.due)+" day"+(x.due===-1?"":"s")+" late":x.due===0?"due today":"in "+x.due+" day"+(x.due===1?"":"s")}</small></span><span>+</span></button>`).join("")}</div></div>`:"";
-  const rows=L.map(x=>{const on=x.status==="bought";return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
-  const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span></div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
+  const bp=prBest(),est=todo.reduce((a,x)=>{const b=bp(x.name);return b?{t:a.t+b.price,m:a.m}:{t:a.t,m:a.m+1}},{t:0,m:0});
+  const rows=L.map(x=>{const on=x.status==="bought",b=bp(x.name);return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}${b?`<small class="stkp">${rp(b.price)}${b.store?" · "+esc(b.store):""}</small>`:""}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
+  const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span>${est.t?`<span class="stkest">Est. ${rp(est.t)}${est.m?` <small>+${est.m} no price</small>`:""}</span>`:""}</div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
   const histHtml=NL.length?`<div class="stkrec nlog"><h3>Note history</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
   const sl=$("shoplist"),ar=$("shopaddrow");if(ar)sl.parentNode.insertBefore(ar,$("trsec"));sl.innerHTML=stkHtml.replace('<div class="stkrec"><h3>Buy again</h3>',lowHtml+'<div class="stkrec"><h3>Buy again</h3>')+(recNames.length?"":lowHtml)+histHtml;const card=sl.querySelector(".stk");if(ar&&card)card.appendChild(ar);
   sl.querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
@@ -2729,7 +2743,7 @@ function renderTrack(){
   el.querySelectorAll(".trtile[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c===cur?"":b.dataset.c));
   $("tropen").onclick=()=>prOpen();
   {const q=$("prq"),pv=$("prqp");q.oninput=()=>{const r=prParse(q.value);pv.innerHTML=!q.value.trim()?"":r.err?`<span class="muted">${esc(r.err)}</span>`:r.list.map(x=>`${itemEmo(x.name,x.cat)} <b>${esc(x.name)}</b> · ${rp(x.price)}`).join("<br>")+(r.store?` <span class="muted">· ${esc(r.store)}</span>`:` <span class="muted">· no store</span>`)};
-   $("prqf").onsubmit=e=>{e.preventDefault();const r=prParse(q.value);if(r.err){showToast(r.err);return}const P=priceLog(),m=shopLastMap();r.list.forEach(x=>{P.push({name:x.name,cat:x.cat,store:r.store,price:x.price,at:today()});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);showToast(r.list.length>1?r.list.length+" prices saved":"Price saved · "+r.list[0].name+" "+rp(r.list[0].price));renderTrack()};
+   $("prqf").onsubmit=e=>{e.preventDefault();const r=prParse(q.value);if(r.err){showToast(r.err);return}const up=prRise(r.list,r.store);const P=priceLog(),m=shopLastMap();r.list.forEach(x=>{P.push({name:x.name,cat:x.cat,store:r.store,price:x.price,at:today()});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);showToast(up.length?"⚠ "+up[0]+(up.length>1?" · +"+(up.length-1)+" more went up":""):r.list.length>1?r.list.length+" prices saved":"Price saved · "+r.list[0].name+" "+rp(r.list[0].price));renderTrack()};
    $("prcam").onclick=()=>$("prfile").click()}
   el.querySelectorAll(".trlog").forEach(bt=>bt.onclick=()=>prOpen(bt.dataset.n,bt.dataset.cat));
   el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
@@ -2789,7 +2803,25 @@ function runLow(L,NL){const by={};NL.forEach(e=>{if(e.ev!=="bought")return;const
   for(const k in by){const ds=[...new Set(by[k].ds)].sort();if(ds.length<2)continue;let g=0;for(let i=1;i<ds.length;i++)g+=(new Date(ds[i]+"T00:00:00")-new Date(ds[i-1]+"T00:00:00"))/864e5;const avg=Math.round(g/(ds.length-1));if(avg<1)continue;
     const due=Math.round((new Date(ds[ds.length-1]+"T00:00:00")-t0)/864e5)+avg;if(due<=2&&!shopHas(L,by[k].name))out.push({name:by[k].name,avg,due})}
   return out.sort((a,b)=>a.due-b.due).slice(0,6)}
-function renderExtras(){try{renderClaims()}catch(e){}try{if(!document.querySelector('.view[data-v="bills"]').hidden)renderBills()}catch(e){}try{renderPockets()}catch(e){}}
+function prBest(){const PL=priceLog();return n=>{const t=String(n).toLowerCase();let c=PL.filter(p=>p.name.toLowerCase()===t);if(!c.length&&t.length>=3)c=PL.filter(p=>{const q=p.name.toLowerCase();return q.startsWith(t+" ")||t.startsWith(q+" ")});if(!c.length)return null;const ls={};c.forEach(p=>{const k=(p.store||"—")+"|"+p.name;if(!ls[k]||String(p.at)>=String(ls[k].at))ls[k]=p});return Object.values(ls).sort((a,b)=>a.price-b.price)[0]}}
+function prRise(list,store){const PL=priceLog(),out=[];(list||[]).forEach(x=>{const t=String(x.name).toLowerCase(),all=PL.filter(p=>p.name.toLowerCase()===t).sort((a,b)=>String(b.at).localeCompare(String(a.at))),same=store?all.filter(p=>p.store===store):[],prev=same[0]||all[0];if(prev&&x.price>prev.price)out.push(`${x.name} up ${rp(x.price-prev.price)} (was ${rp(prev.price)}${prev.store&&prev.store!==store?" at "+prev.store:""})`)});return out}
+function renderHolds(){const el=$("holdbox");if(!el)return;const H=items.filter(i=>i.pend&&!i.skipped).sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(!H.length){el.innerHTML="";return}
+  const t0=new Date(today()+"T00:00:00"),tot=H.reduce((s,i)=>s+(+i.amt||0),0);
+  el.innerHTML=`<div class="holdc"><div class="holdh"><b>⏳ On hold</b><span class="holdt">${rp(tot)} · ${H.length} waiting</span></div>${H.map(i=>{const d=Math.max(0,Math.round((t0-new Date(String(i.date)+"T00:00:00"))/864e5));return `<div class="holdr"><div class="holdl"><span class="wdtn"><b>${esc(i.note||(CAT[i.cat]||CAT.lain).n)}</b><small>${esc(wName(wOf(i)))} · ${d===0?"since today":d===1?"1 day waiting":d+" days waiting"}</small></span><b class="holda">${rp(+i.amt||0)}</b></div><div class="holdb"><button type="button" class="sbtn" data-hc="${esc(i.id)}">Went through</button><button type="button" class="sbtn" data-hr="${esc(i.id)}">Refunded</button></div></div>`}).join("")}<p class="holdn">Went through = the charge is final. Refunded = the money came back, so Pocket adds it back to your balance.</p></div>`;
+  el.querySelectorAll("[data-hc]").forEach(b=>b.onclick=async()=>{const i=items.find(x=>x.id===b.dataset.hc);if(!i||!api)return;const {id,pend,...o}=i;try{await api.set(id,o);showToast("Marked as went through",()=>api.set(id,{...o,pend:1}))}catch(e){showToast("Couldn't save. Try again.")}});
+  el.querySelectorAll("[data-hr]").forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap to confirm";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="Refunded"}},3000);return}
+    const i=items.find(x=>x.id===b.dataset.hr);if(!i||!api)return;const {id,pend,...o}=i;try{await api.set(id,o);await api.add({amt:-Math.abs(+i.amt||0),cat:i.cat,note:("Refund "+(i.note||"")).trim().slice(0,80),date:today(),w:i.w||wOf(i),ts:Date.now(),rf:1});showToast("Refund added · "+rp(+i.amt||0)+" back")}catch(e){showToast("Couldn't save. Try again.")}});
+}
+function renderRecap(){const el=$("recapbox");if(!el)return;const [y,m]=periodOf(today()),Pc=period(y,m),d0=new Date(Pc.sd);const since=Math.round((new Date(today()+"T00:00:00")-d0)/864e5);
+  let dis="";try{dis=localStorage.getItem("pk_recap")||""}catch(e){}
+  if(since>3||dis===Pc.s){el.innerHTML="";return}
+  const prevP=P=>{const d=new Date(P.sd);d.setDate(d.getDate()-1);const [a,b]=periodOf(ymd(d));return period(a,b)},Pp=prevP(Pc),Ppp=prevP(Pp);
+  const sum=P=>{let out=0,inc=0;const bc={};for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;const v=+i.amt||0;if(isInc(i))inc+=v;else{out+=v;bc[i.cat]=(bc[i.cat]||0)+v}}const top=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0];return {out,inc,top}};
+  const A=sum(Pp),B=sum(Ppp);if(!A.out&&!A.inc){el.innerHTML="";return}
+  const ch=B.out?Math.round((A.out-B.out)/B.out*100):null,left=A.inc-A.out;
+  el.innerHTML=`<div class="recap"><div class="recaph"><b>🗓 Last period recap</b><small>${esc(plabel(Pp))}</small></div><div class="recapg"><div><span>Spent</span><b>${rp(A.out)}</b>${ch!==null?`<small class="${ch>0?"up":"dn"}">${ch>0?"↑":"↓"} ${Math.abs(ch)}% vs before</small>`:""}</div><div><span>Money in</span><b>${rp(A.inc)}</b>${A.inc?`<small class="${left>=0?"dn":"up"}">${left>=0?"Left "+rp(left):"Over by "+rp(-left)}</small>`:""}</div></div>${A.top?`<p class="recapt">Most went to <b>${esc((CAT[A.top[0]]||CAT.lain).n)}</b> · ${rp(A.top[1])}</p>`:""}<button type="button" class="sbtn" id="recapok">Got it</button></div>`;
+  $("recapok").onclick=()=>{try{localStorage.setItem("pk_recap",Pc.s)}catch(e){}el.innerHTML=""}}
+function renderExtras(){try{renderHolds()}catch(e){}try{renderRecap()}catch(e){}try{renderClaims()}catch(e){}try{if(!document.querySelector('.view[data-v="bills"]').hidden)renderBills()}catch(e){}try{renderPockets()}catch(e){}}
 function renderBills(){const el=$("billl");if(!el)return;const t=today(),ym=t.slice(0,7),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00");
   const L=recur.map(r=>{const ds=ym+"-"+pad(Math.min(+r.day||1,dim)),st=startOf(r),it=items.find(i=>i.id==="r_"+r.id+"_"+ym&&!i.skipped);return {r,ds,st,paid:!!it,it,later:ds<st,dd:Math.round((new Date(ds+"T00:00:00")-t0)/864e5)}});
   const cur=L.filter(x=>!x.later),tot=cur.reduce((s,x)=>s+(+x.r.amt||0),0),pd=cur.filter(x=>x.paid).reduce((s,x)=>s+(+x.it.amt||+x.r.amt||0),0),left=cur.filter(x=>!x.paid).reduce((s,x)=>s+(+x.r.amt||0),0),pc=tot?Math.round(pd/tot*100):0;
