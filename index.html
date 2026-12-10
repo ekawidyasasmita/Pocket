@@ -907,7 +907,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .catlist .crow{grid-template-columns:46px minmax(0,1fr) 40px auto!important;gap:12px;padding:8px 2px!important;border-top:0!important}
 .cill{width:46px;height:46px;display:grid;place-items:center}
 .catlist .cname{font-size:15px;white-space:normal;line-height:1.25}.catlist .cpct{text-align:center;font-size:14px;color:var(--ink)}.catlist .crow b{text-align:right;font-weight:600}
-:root:not([data-skin]) .ringwrap{grid-template-columns:144px minmax(0,1fr)!important}:root:not([data-skin]) .ringwrap #ring{width:144px!important;height:144px!important}
+:root:not([data-skin]) .ringwrap{grid-template-columns:124px minmax(0,1fr)!important;column-gap:14px!important;padding-left:16px!important;padding-right:14px!important}:root:not([data-skin]) .ringwrap #ring{width:124px!important;height:124px!important}
 .sechelp{font-size:13px;line-height:1.45;color:var(--mute);margin:2px 0 12px}
 #sumchart,#sumlab,.sumleg{display:none!important}
 .flw{display:grid;gap:12px;margin-top:4px}
@@ -999,6 +999,12 @@ body{font-variant-numeric:tabular-nums}
 .sbg{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;gap:8px;margin-top:10px}.sbg label{min-width:0}.sbg .prin{margin:0;padding:0 10px;font-size:14.5px;min-height:44px}
 #sbl{margin:6px 0 10px}.subr>b small{font-size:11px;font-weight:500;color:var(--mute)}
 .sbg{grid-template-columns:1fr 1fr!important}.sbg label:nth-child(2){grid-column:1/-1;order:3}
+#of{white-space:pre-line;line-height:1.45}.ringwrap #of{font-size:12.5px!important;line-height:1.5!important}
+.xrow{display:flex;justify-content:center;margin:14px 0 4px}
+.tx>div:nth-child(2){min-width:0}.tx .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moretr{white-space:nowrap;font-size:15px}
+.stkbest .sbt{display:block;font-size:12.5px;color:var(--mute);margin-bottom:2px}.stkbest .sbm{display:flex;justify-content:space-between;gap:8px;font-size:15px}.stkbest small{display:block}
+.trtile.zero{opacity:.55}
 </style>
 </head><body>
 
@@ -1046,10 +1052,11 @@ body{font-variant-numeric:tabular-nums}
 <div class="view" data-v="activity" hidden>
 <div id="clbbox"></div>
 <section class="wrap panel ledger" aria-label="Transactions">
-  <div class="lhead"><h2 id="ltitle">Transactions</h2><div class="ltools"><input id="q" type="search" placeholder="Search notes…" aria-label="Search notes"><div class="lfilt"><select id="fcat" aria-label="Filter by category"></select><select id="fwal" aria-label="Filter by wallet"></select></div><button type="button" class="xbtn2" id="xport" hidden>Export to Excel</button></div></div>
+  <div class="lhead"><h2 id="ltitle">Transactions</h2><div class="ltools"><input id="q" type="search" placeholder="Search notes…" aria-label="Search notes"><div class="lfilt"><select id="fcat" aria-label="Filter by category"></select><select id="fwal" aria-label="Filter by wallet"></select></div></div></div>
   <div class="achips" id="achips" role="group" aria-label="Quick filters"></div>
   <div id="cal"></div>
   <div id="list"></div>
+  <div class="xrow"><button type="button" class="xbtn2" id="xport" hidden>Export to Excel</button></div>
 </section>
 </div>
 <div class="view" data-v="insights" hidden>
@@ -1076,7 +1083,7 @@ body{font-variant-numeric:tabular-nums}
 </section>
 
 
-<button type="button" class="wrap moretr" id="moretr" aria-expanded="false">See trends & monthly comparison ▾</button>
+<button type="button" class="wrap moretr" id="moretr" aria-expanded="false">See trends ▾</button>
 <section class="wrap panel" aria-label="Six month trend" data-tr hidden>
   <div class="mhead"><h2>6-month trend</h2><select id="tcat" aria-label="Trend category" style="width:auto;min-height:38px;padding:4px 10px;font-size:14px"></select></div>
   <p class="sechelp">Spending per month. The striped bar is this month, which is not finished yet.</p>
@@ -1527,7 +1534,7 @@ function drawRing(byCat,spent,budget){
     :top?`<text x="100" y="96" text-anchor="middle" font-size="12" style="fill:var(--hmute,currentColor)">Most on</text><text x="100" y="116" text-anchor="middle" font-size="15" font-weight="800" style="fill:var(--hink,currentColor)">${esc(String(top.n).split(" ")[0])}</text>`:"";
   $("ring").setAttribute("viewBox","-10 -10 220 220");$("ring").innerHTML=s+bub;
 }
-function fitBig(){const el=$("big"),ph=matchMedia("(max-width:700px)").matches,w=ph?$("ringwrap").clientWidth-150:$("ringwrap").clientWidth*.66,len=el.textContent.length;el.style.fontSize=Math.max(22,Math.min(ph?34:44,w/(len*.6)))+"px"}
+function fitBig(){const el=$("big"),ph=matchMedia("(max-width:700px)").matches,pw=el.parentElement?el.parentElement.clientWidth:0,w=pw>60?pw-4:ph?$("ringwrap").clientWidth-150:$("ringwrap").clientWidth*.66,len=el.textContent.length;el.style.fontSize=Math.max(22,Math.min(ph?34:44,w/(len*.6)))+"px"}
 new ResizeObserver(fitBig).observe($("ringwrap"));
 
 function render(){
@@ -1545,7 +1552,7 @@ function render(){
   const left=bud-spent,big=$("big"),avg0=spent/Math.max(tDay,1);
   if(bud>0){
     $("biglbl").textContent=byInc?(left>=0?"Left from salary":"Over your salary"):(left>=0?"Left to spend":"Over budget");big.textContent=rp(Math.abs(left));big.classList.toggle("over",left<0);
-    $("of").textContent=byInc?`${rp(spent)} spent of ${rp(income)} salary`:`${rp(spent)} of ${rp(bud)} spent`+(income?` · ${rp(income)} in`:"");$("editb").textContent=budget?"Edit budget":byInc?"Add a budget (optional)":"Set total budget";
+    $("of").textContent=byInc?`Spent ${rp(spent)}\nof ${rp(income)} salary`:`Spent ${rp(spent)}\nof ${rp(bud)}`+(income?`\nIn ${rp(income)}`:"");$("editb").textContent=budget?"Edit budget":byInc?"Add a budget (optional)":"Set total budget";
     const dl=dim-tDay+1;const p=$("pace");p.hidden=false;p.classList.toggle("bad",left<0);
     p.innerHTML=!isNow?`${Math.round(spent/bud*100)}% of ${byInc?"your salary":"the budget"} used this month.`:left>=0?`You can spend <strong>${rp(left/dl)}</strong> a day for the next ${dl} day${dl>1?"s":""}.`:`You're <strong>${rp(-left)}</strong> over. Time to slow down.`;
   }else{
@@ -1979,7 +1986,7 @@ $("sbsave").onclick=async()=>{const D=sbData;if(!D||!api)return;const sel=D.item
     const r={id:(Date.now()+k).toString(36)+Math.random().toString(36).slice(2,5),amt,cat:"tagihan",note:x.name,day,sub:1,from:(dt||t).slice(0,7),...(dt?{start:dt}:{}),...(x.period==="year"?{every:"y",mon}:{})};if(!r.start)r.start=startOf({...r,start:null});
     const j=R.findIndex(q=>String(q.note||"").toLowerCase()===x.name.toLowerCase());if(j>=0)R[j]={...R[j],amt,day,...(dt?{start:dt}:{}),...(x.period==="year"?{every:"y",mon}:{every:undefined,mon:undefined}),sub:1};else R.push(r)});
   try{await api.prof({recur:R});sbClose();showToast(sel.length+" subscription"+(sel.length===1?"":"s")+" added to Bills");renderBills();renderPlan()}catch(e){showToast("Couldn't save. Try again.")}};
-$("moretr").onclick=()=>{const o=$("moretr").getAttribute("aria-expanded")!=="true";$("moretr").setAttribute("aria-expanded",o);$("moretr").textContent=o?"Hide trends ▴":"See trends & monthly comparison ▾";document.querySelectorAll("section[data-tr]").forEach(x=>x.hidden=!o)};
+$("moretr").onclick=()=>{const o=$("moretr").getAttribute("aria-expanded")!=="true";$("moretr").setAttribute("aria-expanded",o);$("moretr").textContent=o?"Hide trends ▴":"See trends ▾";document.querySelectorAll("section[data-tr]").forEach(x=>x.hidden=!o)};
 $("wisht").onclick=()=>{$("wishf").hidden=!$("wishf").hidden;if(!$("wishf").hidden)$("wishn").focus()};
 $("wishp").oninput=()=>{const v=digits($("wishp").value);$("wishp").value=v?v.toLocaleString("id-ID"):""};
 $("wishf").addEventListener("submit",async e=>{e.preventDefault();const n=$("wishn").value.trim().slice(0,40),v=digits($("wishp").value);if(!n||!v){$("wisherr").textContent="Add the item and its price.";return}$("wisherr").textContent="";const pid="pk"+Date.now().toString(36);try{await wishSave([...wishGet(),{id:"w"+Date.now().toString(36),name:n,price:v,p0:v,pk:pid,at:today()}],[...pkGet(),{id:pid,name:n,amt:0}]);$("wishn").value="";$("wishp").value="";$("wishf").hidden=true;showToast("Added to wishlist")}catch(x){$("wisherr").textContent="Couldn't save. Try again."}});
@@ -2814,7 +2821,7 @@ function shopRender(){
   const lowHtml=low.length?`<div class="stkrec"><h3>Running low</h3><div class="lowl">${low.map(x=>`<button type="button" class="lowr chip" data-add="${esc(x.name)}"><span><b>${esc(x.name)}</b><small>every ~${x.avg} day${x.avg===1?"":"s"} · ${x.due<0?(-x.due)+" day"+(x.due===-1?"":"s")+" late":x.due===0?"due today":"in "+x.due+" day"+(x.due===1?"":"s")}</small></span><span>+</span></button>`).join("")}</div></div>`:"";
   const bp=prBest(),est=todo.reduce((a,x)=>{const b=bp(x.name);return b?{t:a.t+b.price,m:a.m}:{t:a.t,m:a.m+1}},{t:0,m:0});
   const rows=L.map(x=>{const on=x.status==="bought",b=bp(x.name);return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}${b?`<small class="stkp">${rp(b.price)}${b.store?" · "+esc(b.store):""}</small>`:""}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
-  const sr=storeRank(todo.map(x=>x.name)),srH=sr.length?`<div class="stkbest">🏪 Cheapest for your list: <b>${esc(sr[0].store)}</b> · ${rp(sr[0].total)} <small>(${sr[0].n} of ${todo.length} item${todo.length===1?"":"s"})</small>${sr[1]&&sr[1].common>0&&sr[1].diff>0?`<small class="stkbd">${rp(sr[1].diff)} less than ${esc(sr[1].store)} for the same ${sr[1].common} item${sr[1].common===1?"":"s"}</small>`:""}</div>`:"";
+  const sr=storeRank(todo.map(x=>x.name)),srH=sr.length?`<div class="stkbest"><span class="sbt">🏪 Cheapest for your list</span><span class="sbm"><b>${esc(sr[0].store)}</b><b>${rp(sr[0].total)}</b></span><small>${sr[0].n} of ${todo.length} item${todo.length===1?"":"s"} have a price there</small>${sr[1]&&sr[1].common>0&&sr[1].diff>0?`<small class="stkbd">${rp(sr[1].diff)} less than ${esc(sr[1].store)} for the same ${sr[1].common} item${sr[1].common===1?"":"s"}</small>`:""}</div>`:"";
   const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span>${est.t?`<span class="stkest">Est. ${rp(est.t)}${est.m?` <small>+${est.m} no price</small>`:""}</span>`:""}</div>${srH}${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
   const histHtml=NL.length?`<div class="stkrec nlog"><h3>Note history</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
   const sl=$("shoplist"),ar=$("shopaddrow");if(ar)sl.parentNode.insertBefore(ar,$("trsec"));sl.innerHTML=stkHtml.replace('<div class="stkrec"><h3>Buy again</h3>',lowHtml+'<div class="stkrec"><h3>Buy again</h3>')+(recNames.length?"":lowHtml)+histHtml;const card=sl.querySelector(".stk");if(ar&&card)card.appendChild(ar);
@@ -2837,7 +2844,7 @@ function renderTrack(){
   const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
     return `<div class="trcard"><div class="trhead"><b><span class="tremo">${itemEmo(k,g.cat)}</span>${esc(k)}</b><span style="display:flex;gap:6px"><button type="button" class="trlog fav" data-n="${esc(k)}" data-cat="${esc(g.cat)}" aria-label="Log a price for ${esc(k)}">+ Price</button><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></span></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(nlWhen(String(v.at)).trim())}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
   const cc={all:Object.keys(names).length};Object.values(names).forEach(g=>{cc[g.cat]=(cc[g.cat]||0)+1});
-  const TI={all:"🛒",...CEMO},tiles=[["all","All"],...TRC.slice(1)].map(([k,n])=>`<button type="button" class="trtile" data-c="${k}" aria-pressed="${k===cur}"><span class="tri">${TI[k]||"🛍️"}</span><b>${esc(n)}</b><small>${cc[k]||0} item${(cc[k]||0)===1?"":"s"}</small></button>`).join("");
+  const TI={all:"🛒",...CEMO},tiles=[["all","All"],...TRC.slice(1)].map(([k,n])=>`<button type="button" class="trtile${(cc[k]||0)?"":" zero"}" data-c="${k}" aria-pressed="${k===cur}"><span class="tri">${TI[k]||"🛍️"}</span><b>${esc(n)}</b><small>${cc[k]||0} item${(cc[k]||0)===1?"":"s"}</small></button>`).join("");
   const nm=cur?(cur==="all"?"All":(TRC.find(x=>x[0]===cur)||["","Other"])[1]):"";
   el.innerHTML=`<h3 class="trtitle">Prices by store</h3><form class="prq" id="prqf" novalidate><input id="prq" placeholder="indomaret coca cola 8k" autocomplete="off" aria-label="Type a price"><button type="button" class="prcam" id="prcam" aria-label="Scan a receipt">📷</button><button class="go" id="prqgo">Save</button></form><p class="prqp" id="prqp"></p><p class="sechelp">Tap a category to see every price you logged.</p><div class="trtiles" role="group" aria-label="Category">${tiles}</div>${cur?`<div class="trlisth" id="trlisth"><b>${TI[cur]||""} ${esc(nm)}</b><button type="button" class="fav" id="trclose">Close</button></div>${body}`:""}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
   {const x=$("trclose");if(x)x.onclick=()=>trCatSet("")}
