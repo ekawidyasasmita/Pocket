@@ -908,6 +908,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cill{width:46px;height:46px;display:grid;place-items:center}
 .catlist .cname{font-size:15px;white-space:normal;line-height:1.25}.catlist .cpct{text-align:center;font-size:14px;color:var(--ink)}.catlist .crow b{text-align:right;font-weight:600}
 :root:not([data-skin]) .ringwrap{grid-template-columns:144px minmax(0,1fr)!important}:root:not([data-skin]) .ringwrap #ring{width:144px!important;height:144px!important}
+.sechelp{font-size:13px;line-height:1.45;color:var(--mute);margin:2px 0 12px}
+#sumchart,#sumlab,.sumleg{display:none!important}
+.flw{display:grid;gap:12px;margin-top:4px}
+.flr{display:grid;grid-template-columns:minmax(0,1fr) auto 42px;gap:4px 10px;align-items:center}
+.fln{display:flex;align-items:center;gap:8px;font-weight:600}.fln i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.flr b{white-space:nowrap}.flp{text-align:right;color:var(--mute);font-weight:600}
+.flb{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.flb i{display:block;height:100%;border-radius:99px}
+body.hmask .flamt{filter:blur(7px)}
 </style>
 </head><body>
 
@@ -960,9 +968,17 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </section>
 </div>
 <div class="view" data-v="insights" hidden>
+<section class="wrap panel" aria-label="Spending by category"><div class="chead"><h2>Spending by category</h2></div><p class="sumrange" id="ctnote"></p><p class="sechelp">Where your spending went this period.</p><div id="catc"></div></section>
+<section class="wrap panel" aria-label="This period"><div class="chead"><h2>This period</h2></div><p class="sechelp">Daily average = spent so far ÷ days so far. At this pace = what you will have spent by the end of the period if you keep going like this.</p><div class="stats lightstats" id="stats"></div></section>
+  <section class="wrap panel" aria-label="Spending per day">
+    <div class="chead"><h2 id="ctitle">Daily spending</h2><span id="cnote"></span></div><p class="sechelp">Each bar is one day. The dotted line is your daily average.</p>
+    <div class="chart" id="chart"></div>
+    <div class="days" id="days"></div>
+  </section>
 <section class="wrap panel sumpanel" aria-label="Summary">
   <div class="chead"><h2>Summary</h2><span class="seg" id="sumseg"><button type="button" data-g="d">Day</button><button type="button" data-g="w">Week</button><button type="button" data-g="m">Month</button></span></div>
   <div class="sumtop"><p class="sumrange" id="sumrange"></p><button type="button" class="sumcp" id="sumcp">Copy</button></div>
+  <p class="sechelp">Your money for the chosen day, week or month. Net cash flow = money in minus money out.</p>
   <div class="sumgrid">
     <button type="button" class="sumc sumbal" id="sumbal"><span>Total balance</span><b id="sumbalv">Rp ••••••</b><small id="sumbalh">Tap to show</small></button>
     <div class="sumc"><span>Income</span><b class="in" id="sumin">Rp 0</b></div>
@@ -973,20 +989,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="sumleg"><span><i class="li"></i>Income</span><span><i class="lo"></i>Expenses</span><span><i class="ln"></i>Net (number under the line)</span></div>
 </section>
 <section class="wrap panel flowpanel" id="flowpanel" aria-label="Where income goes"><div class="lblsplit" id="lblsplit"></div></section>
-<section class="wrap panel" aria-label="Spending by category"><div class="chead"><h2>Spending by category</h2></div><p class="sumrange" id="ctnote"></p><div id="catc"></div></section>
-<section class="wrap panel" aria-label="This period"><div class="chead"><h2>This period</h2></div><div class="stats lightstats" id="stats"></div></section>
-  <section class="wrap panel" aria-label="Spending per day">
-    <div class="chead"><h2 id="ctitle">Daily spending</h2><span id="cnote"></span></div>
-    <div class="chart" id="chart"></div>
-    <div class="days" id="days"></div>
-  </section>
+
 <section class="wrap panel" aria-label="Six month trend">
   <div class="mhead"><h2>6-month trend</h2><select id="tcat" aria-label="Trend category" style="width:auto;min-height:38px;padding:4px 10px;font-size:14px"></select></div>
+  <p class="sechelp">Spending per month. The striped bar is this month, which is not finished yet.</p>
   <div class="tr6" id="tr6"></div>
   <p class="tr6n" id="tr6n"></p>
 </section>
 <section class="wrap panel cmp" aria-label="Compare">
   <div class="mhead"><h2 id="cmpt">Compare by month</h2><div class="ctabs" role="tablist"><button type="button" role="tab" data-cv="m" aria-selected="true">By month</button><button type="button" role="tab" data-cv="y" aria-selected="false">By year</button></div></div>
+  <p class="sechelp">Money in and spending for each month. "vs before" is the change from the month before: green = you spent less, red = more.</p>
   <div class="tw"><table class="ctab" id="ct1"></table></div>
   <h3 id="ct2h">Spending by category</h3>
   <div class="tw"><table class="ctab" id="ct2"></table></div>
@@ -1420,7 +1432,7 @@ function render(){
   }
   fitBig();
   const avg=spent/Math.max(tDay,1);
-  $("stats").innerHTML=`<div>Daily average<b>${rp(avg)}</b></div>`+(isNow?`<div>${"At this pace by "+sh(dayAt(dim-1))}<b>${tDay>=5?rp(avg*dim):"–"}</b>${tDay>=5?"":`<small class="sn">Shows after 5 days</small>`}</div>`:`<div>Transactions<b>${month.length}</b></div>`)+`<div>Top category<b>${byCat[0]&&byCat[0].t?esc(byCat[0].n):"–"}</b></div>`;
+  const srp=n=>"Rp "+(n>=1e6?(n/1e6).toFixed(1).replace(".",",").replace(/,0$/,"")+" jt":n>=1e3?Math.round(n/1e3)+"rb":Math.round(n));$("stats").innerHTML=`<div>Daily average<b>${srp(avg)}</b></div>`+(isNow?`<div>${"At this pace by "+sh(dayAt(dim-1))}<b>${tDay>=5?srp(avg*dim):"–"}</b>${tDay>=5?"":`<small class="sn">Shows after 5 days</small>`}</div>`:`<div>Transactions<b>${month.length}</b></div>`)+`<div>Top category<b>${byCat[0]&&byCat[0].t?esc(byCat[0].n):"–"}</b></div>`;
   const PCAT=(()=>{try{return sumP(prevPeriod(period(vy,vm))).cats}catch(e){return {}}})();
   $("brk").innerHTML=byCat.length?byCat.map(c=>{const L=+cb[c.k]||0,pv=PCAT[c.k]||0,dm=pv?Math.round((c.t-pv)/pv*100):null,MOM=dm===null||!c.t?"":`<small class="mom ${dm>0?"up":dm<0?"dn":""}">${dm>0?"▲ "+dm:dm<0?"▼ "+(-dm):"="}${dm?"%":""}</small>`,over=L&&c.t>L,w=L?Math.min(c.t/L,1)*100:c.t/(byCat[0].t||1)*100;return `<button data-k="${c.k}" aria-pressed="${filter===c.k}"><i style="--c:${c.c}">${ICO[c.k]||""}</i><span class="nm"><span>${esc(c.n)}</span>${L?`<small class="${over?"ov":""}">${over?rp(c.t-L)+" over":rp(L-c.t)+" left"} of ${rp(L)}</small>`:""}${MOM}</span><span class="amt">${rp(c.t)}</span><span class="pc${over?" ov":""}">${L?Math.round(c.t/L*100):Math.round(c.t/(spent||1)*100)}%</span><span class="track"><span style="width:${w}%;background:${over?"#ff8a6b":c.c}"></span></span></button>${filter===c.k?catDetail(month.filter(i=>i.cat===c.k),c):""}`}).join("")+(Object.keys(PCAT).length?`<p class="momleg">▲▼ compared with last month</p>`:""):`<div class="none">Categories show up here once you add expenses.</div>`;
   $("brk").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=filter===b.dataset.k?null:b.dataset.k;render()});
@@ -2528,22 +2540,8 @@ function sankeySVG(a,b){
   const L=lblSplit(a,b),tin=S.inc,used=L.need+L.want+L.save,sisa=Math.max(0,tin-used);
   const H=200,G=8,W=360;
   const outs=[[T("Needs"),L.need,"#e0785a"],[T("Wants"),L.want,"#e9b44c"],[T("Saved"),L.save,"#4fa37a"],[T("Left"),sisa,"#9b9084"]].filter(o=>o[1]>0);
-  const sc=(H-G*(ents.length-1))/tin, so=(H-G*(outs.length-1))/tin;
-  let y=0;const left=ents.map(([n,v],k)=>{const h=v*sc,r={n,v,y0:y,y1:y+h,c:"#4fa37a"};y+=h+G;return r});
-  const cen={y0:0,y1:H};
-  let yo=0;const right=outs.map(([n,v,c])=>{const h=v*so,r={n,v,c,y0:yo,y1:yo+h};yo+=h+G;return r});
-  const link=(x1,a0,a1,x2,b0,b1,c,op)=>{const m=(x1+x2)/2;return `<path d="M${x1},${a0} L${x1},${a1} C${m},${a1} ${m},${b1} ${x2},${b1} L${x2},${b0} C${m},${b0} ${m},${a0} ${x1},${a0}Z" fill="${c}" opacity="${op}"/>`};
   const pct=v=>Math.round(v/tin*100);
-  let svg="",cy=0;
-  left.forEach(l=>{const h=l.v/tin*H;svg+=link(14,l.y0,l.y1,130,cy,cy+h,"#4fa37a",.35);cy+=h});
-  svg+=`<rect x="130" y="0" width="8" height="${H}" rx="3" fill="currentColor" opacity=".75"/>`;
-  let rc=0;right.forEach(r=>{const h=r.y1-r.y0;svg+=link(138,rc,rc+h,270,r.y0,r.y1,r.c,.35);rc+=h});
-  right.forEach(r=>{svg+=`<rect x="270" y="${r.y0}" width="8" height="${Math.max(2,r.y1-r.y0)}" rx="3" fill="${r.c}"/>`;
-    svg+=`<text x="286" y="${(r.y0+r.y1)/2-2}" font-size="12" font-weight="700" fill="currentColor">${r.n}</text><text x="286" y="${(r.y0+r.y1)/2+12}" font-size="11" fill="currentColor" opacity=".8">${rp(r.v)} · ${pct(r.v)}%</text>`});
-  left.forEach(l=>{svg+=`<rect x="6" y="${l.y0}" width="8" height="${Math.max(2,l.y1-l.y0)}" rx="3" fill="#4fa37a"/>`;
-    svg+=`<text x="20" y="${(l.y0+l.y1)/2+4}" font-size="11" fill="currentColor">${esc(l.n)}</text>`});
-  svg+=`<text x="134" y="${H+16}" font-size="11" fill="currentColor" text-anchor="middle">${T("Total in")} ${rp(tin)}</text>`;
-  return `<p class="lbh">${T("Where the money flows this period")}</p><svg viewBox="0 0 ${W} ${H+24}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Income flow to needs, wants and savings">${svg}</svg>`;
+  return `<div class="chead"><h2>${T("Where your income went")}</h2></div><p class="sechelp">${T("Out of")} <b class="flamt">${rp(tin)}</b> ${T("money in this period")}</p><div class="flw">${outs.map(([n,v,c])=>`<div class="flr"><span class="fln"><i style="background:${c}"></i>${n}</span><b class="flamt">${rp(v)}</b><span class="flp">${pct(v)}%</span><div class="flb"><i style="width:${Math.max(2,pct(v))}%;background:${c}"></i></div></div>`).join("")}</div><p class="sechelp" style="margin-top:8px">${T("Needs and Wants come from the label on each expense. Left = money not spent yet.")}</p>`;
 }
 function renderSummary(){fitSoon();if(!$("sumchart"))return;$("sumseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sumG));
   const B=sumBuckets(),cur=B[B.length-1],S=sumRange(cur.a,cur.b);
