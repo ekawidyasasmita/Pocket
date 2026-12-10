@@ -965,6 +965,15 @@ body.noscroll{overflow:hidden}
 body.hmask :is(.holda,.holdt,.recapg b,.recapt b+*,.recapg small){filter:blur(7px)}
 .promoln{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(63,176,138,.14);border:1px solid rgba(63,176,138,.35);font-size:14px;line-height:1.4}.promoln b{color:#2f9e7c}.promoln small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .trhead{flex-wrap:wrap;gap:6px}.trhead>b{flex:1 1 55%;min-width:0;overflow-wrap:anywhere}
+.stkbest{margin:2px 0 8px;padding:9px 12px;border-radius:12px;background:rgba(63,176,138,.13);font-size:13.5px;line-height:1.4}.stkbest small{color:var(--mute)}.stkbest .stkbd{display:block;color:#2f9e7c;font-weight:600}
+.subc{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:14px;margin:12px 0}.subh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.subh b{font-size:15px}.subh span{font-size:13px;color:var(--mute)}.subh span b{color:var(--ink);font-size:13px}
+.subr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.subr>b{white-space:nowrap;font-size:14px}.subn{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.4}
+.cal button.nsd{outline:1.5px solid rgba(233,180,76,.55);outline-offset:-2px}.cal .nss{position:absolute;top:1px;right:2px;font-size:10px;font-style:normal;line-height:1}.cal button{position:relative}
+.nsline{margin:8px 2px 0;font-size:13.5px}
+.wish{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:10px}.wishh{display:flex;justify-content:space-between;align-items:center;gap:8px}.wishh b{font-size:15px}
+.wishp{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;flex-wrap:wrap}.wishp b{font-size:20px}.wishp small{font-size:12px;font-weight:600}.wishp .dn,.wishs .dn{color:#2f9e5b}.wishp .up{color:#e5484d}
+.wishs{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);margin:6px 0 10px;flex-wrap:wrap}
+.calg .cd.nsd{box-shadow:inset 0 0 0 1.5px rgba(233,180,76,.6)}.calg .cd .nss{font-size:10px}
 </style>
 </head><body>
 
@@ -1080,6 +1089,12 @@ body.hmask :is(.holda,.holdt,.recapg b,.recapt b+*,.recapg small){filter:blur(7p
     <div id="pkl"></div>
     <button type="button" class="tog" id="pkt">+ New pocket</button>
     <form class="mini" id="pkf" hidden novalidate><div class="two"><input id="pkn" placeholder="Name, e.g. Emergency" maxlength="30" aria-label="Pocket name"><input id="pka" inputmode="numeric" placeholder="Amount" aria-label="Amount to set aside"></div><div class="err" id="pkerr" style="margin:0"></div><button class="go">Add pocket</button></form>
+  </section>
+  <section class="panel" aria-label="Wishlist" id="wishpanel">
+    <div class="mhead"><h2>Wishlist</h2></div>
+    <div id="wishl"></div>
+    <button type="button" class="tog" id="wisht">+ Add to wishlist</button>
+    <form class="mini" id="wishf" hidden novalidate><div class="two"><input id="wishn" placeholder="What, e.g. iPhone 17" maxlength="40" aria-label="Item"><input id="wishp" inputmode="numeric" placeholder="Price" aria-label="Price"></div><div class="err" id="wisherr" style="margin:0"></div><button class="go">Add</button></form>
   </section>
   <section class="panel" aria-label="Savings goals">
     <div class="mhead"><h2>Savings goals</h2><span id="gtot"></span></div>
@@ -1349,7 +1364,7 @@ body.hmask :is(.holda,.holdt,.recapg b,.recapt b+*,.recapg small){filter:blur(7p
 </section>
 <div class="view" data-v="bills" hidden style="padding:16px max(5vw,16px) 40px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Bills</h2><button type="button" id="billx" class="fav">Home</button></div>
-  <div id="billsum"></div><div id="billl"></div>
+  <div id="billsum"></div><div id="billl"></div><div id="subl"></div>
   <button type="button" class="sbtn" id="billadd" style="width:100%;min-height:46px;margin-top:6px">+ Add a bill</button>
   <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Bills are saved as spending on their due day. Tap Pay if you pay earlier.</p>
 </div>
@@ -1532,10 +1547,12 @@ $("stats").innerHTML=`<div>Daily average<b>${srp(avg)}</b></div>`+(isNow?`<div>$
   if(calDay&&(calDay<P.s||calDay>=P.e))calDay=null;
   const cf=new Date(+P.s.slice(0,4),+P.s.slice(5,7)-1,+P.s.slice(8,10)),cn=Math.round((new Date(+P.e.slice(0,4),+P.e.slice(5,7)-1,+P.e.slice(8,10))-cf)/864e5),cmax=Math.max(1,...Object.values(calT));
   const cK=v=>v>=1e6?(v/1e6).toFixed(1).replace(".0","")+"jt":v>=1e3?Math.round(v/1e3)+"rb":String(v);
-  let cc="";for(let k=0;k<(cf.getDay()+6)%7;k++)cc+='<span class="cd blank"></span>';
+  const NS=noSpend();let nsC=0,nsS=0;let cc="";for(let k=0;k<(cf.getDay()+6)%7;k++)cc+='<span class="cd blank"></span>';
   for(let k=0;k<cn;k++){const dt=new Date(cf.getFullYear(),cf.getMonth(),cf.getDate()+k),ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`,v=calT[ds]||0;
-    cc+=`<button type="button" class="cd${v?" has":""}${ds===calDay?" on":""}${ds===today()?" td":""}" data-cd="${ds}" style="--a:${v?(0.2+0.6*v/cmax).toFixed(2):0}" aria-label="${dt.getDate()} ${MON[dt.getMonth()]}, ${rp(v)}"><b>${dt.getDate()}</b>${v?`<small>${cK(v)}</small>`:""}</button>`}
-  $("cal").innerHTML=`<div class="calg" role="group" aria-label="Spending calendar">${["M","T","W","T","F","S","S"].map(d=>`<span class="cdh">${d}</span>`).join("")}${cc}</div>`+(calDay?`<p class="calnote">Showing ${calDay} · <button type="button" class="linkb" id="calall" style="margin:0;padding:0;min-height:0">Show all</button></p>`:"");
+    const ns=!v&&NS.ok(ds);if(ns)nsC++;
+    cc+=`<button type="button" class="cd${v?" has":""}${ns?" nsd":""}${ds===calDay?" on":""}${ds===today()?" td":""}" data-cd="${ds}" style="--a:${v?(0.2+0.6*v/cmax).toFixed(2):0}" aria-label="${dt.getDate()} ${MON[dt.getMonth()]}, ${rp(v)}"><b>${dt.getDate()}</b>${v?`<small>${cK(v)}</small>`:ns?`<small class="nss">⭐</small>`:""}</button>`}
+  {const T=today(),dd=new Date(T+"T00:00:00");if(!NS.ok(T))dd.setDate(dd.getDate()-1);while(NS.ok(ymd(dd))){nsS++;dd.setDate(dd.getDate()-1)}}
+  $("cal").innerHTML=`<div class="calg" role="group" aria-label="Spending calendar">${["M","T","W","T","F","S","S"].map(d=>`<span class="cdh">${d}</span>`).join("")}${cc}</div>`+(nsC?`<p class="nsline">⭐ <b>${nsC}</b> no-spend day${nsC===1?"":"s"} this period${nsS>1?` · <b>${nsS}</b> days in a row 🔥`:""}</p>`:"")+(calDay?`<p class="calnote">Showing ${calDay} · <button type="button" class="linkb" id="calall" style="margin:0;padding:0;min-height:0">Show all</button></p>`:"");
   $("cal").querySelectorAll("button.cd[data-cd]").forEach(b=>b.onclick=()=>{calDay=calDay===b.dataset.cd?null:b.dataset.cd;render()});
   {const ca=$("calall");if(ca)ca.onclick=()=>{calDay=null;render()}}
   const groups={};(calDay?rows.filter(r=>r.date===calDay):rows).forEach(i=>(groups[i.date]=groups[i.date]||[]).push(i));
@@ -1916,6 +1933,10 @@ function fpOpen(o){$("fpan").hidden=!o;$("fab").setAttribute("aria-expanded",o);
 $("fab").onclick=e=>{e.stopPropagation();if(shopActive()){shopChoose(true);return}fpOpen($("fpan").hidden)};
 $("shopch0").onclick=()=>shopChoose(false);
 $("billx").onclick=()=>setView("home");
+$("wisht").onclick=()=>{$("wishf").hidden=!$("wishf").hidden;if(!$("wishf").hidden)$("wishn").focus()};
+$("wishp").oninput=()=>{const v=digits($("wishp").value);$("wishp").value=v?v.toLocaleString("id-ID"):""};
+$("wishf").addEventListener("submit",async e=>{e.preventDefault();const n=$("wishn").value.trim().slice(0,40),v=digits($("wishp").value);if(!n||!v){$("wisherr").textContent="Add the item and its price.";return}$("wisherr").textContent="";const pid="pk"+Date.now().toString(36);try{await wishSave([...wishGet(),{id:"w"+Date.now().toString(36),name:n,price:v,p0:v,pk:pid,at:today()}],[...pkGet(),{id:pid,name:n,amt:0}]);$("wishn").value="";$("wishp").value="";$("wishf").hidden=true;showToast("Added to wishlist")}catch(x){$("wisherr").textContent="Couldn't save. Try again."}});
+
 $("billadd").onclick=()=>openSec("recur");
 $("pkt").onclick=()=>{$("pkf").hidden=!$("pkf").hidden;if(!$("pkf").hidden)$("pkn").focus()};
 $("pka").oninput=()=>{const v=digits($("pka").value);$("pka").value=v?v.toLocaleString("id-ID"):""};
@@ -2558,16 +2579,18 @@ function catDetail(list,c){const g={},rows=[];
 let sumG="m";try{sumG=localStorage.getItem("pk_sumg")||"m"}catch(e){}
 let pdOpen=null;
 let pdMode="cal";try{pdMode=localStorage.getItem("pk_pdmode")||"cal"}catch(e){}
-function renderCal(){const P=period(vy,vm),T=today(),day={};
+function renderCal(){const P=period(vy,vm),T=today(),day={},NS=noSpend();let nsC=0,nsS=0;
   for(const i of items){if(i.skipped||isMove(i))continue;const d=String(i.date);if(d<P.s||d>=P.e)continue;const e=day[d]||(day[d]={inc:0,out:0,arr:[]});if(isInc(i))e.inc+=+i.amt||0;else e.out+=+i.amt||0;e.arr.push(i)}
   const mxo=Math.max(1,...Object.values(day).map(e=>e.out));
   const id=window.PK_LANG==="id",W=id?["Sen","Sel","Rab","Kam","Jum","Sab","Min"]:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
   let h=W.map(w=>`<div class="cw">${w}</div>`).join("");const sd=P.sd,lead=(sd.getDay()+6)%7;for(let k=0;k<lead;k++)h+=`<div class="blank"></div>`;
   for(let k=0;k<P.len;k++){const dt=new Date(sd.getFullYear(),sd.getMonth(),sd.getDate()+k),d=ymd(dt),e=day[d],n=dt.getDate();
     const lab=n===1||k===0?`${n} ${MON[dt.getMonth()].slice(0,3)}`:n;
-    h+=`<button type="button" data-cd="${d}" class="${d===T?"td":""}${pdOpen===d?" sel":""}${d>T?" fut":""}">${e&&e.out?`<span class="heat" style="opacity:${(0.06+0.3*e.out/mxo).toFixed(2)}"></span>`:""}<b>${lab}</b>${e&&e.inc?`<small class="in">+${shortRp(e.inc)}</small>`:""}${e&&e.out?`<small class="out">−${shortRp(e.out)}</small>`:""}</button>`}
+    const ns=NS.ok(d);if(ns)nsC++;
+    h+=`<button type="button" data-cd="${d}" class="${d===T?"td":""}${pdOpen===d?" sel":""}${d>T?" fut":""}${ns?" nsd":""}">${ns?`<i class="nss" aria-label="No spending">⭐</i>`:""}${e&&e.out?`<span class="heat" style="opacity:${(0.06+0.3*e.out/mxo).toFixed(2)}"></span>`:""}<b>${lab}</b>${e&&e.inc?`<small class="in">+${shortRp(e.inc)}</small>`:""}${e&&e.out?`<small class="out">−${shortRp(e.out)}</small>`:""}</button>`}
   let x="";if(pdOpen&&day[pdOpen]){const e=day[pdOpen],dt=new Date(pdOpen+"T00:00:00");x=`<div class="calx"><h3><span>${DAYL(dt)}, ${dt.getDate()} ${MON[dt.getMonth()]}</span><span class="${e.inc-e.out>=0?"in":"out"}" style="color:var(${e.inc-e.out>=0?"--inc":"--hot"})">${e.inc-e.out>=0?"+":"−"}${rp(Math.abs(e.inc-e.out))}</span></h3><div class="pdx" style="padding-left:4px">${pdItems(e.arr)}</div></div>`}
-  $("pdcal").innerHTML=`<div class="cal">${h}</div><p class="calleg">Green = money in · red = money out · darker red = bigger spending day. Tap a day for details.</p>${x}`;
+  {const dd=new Date(T+"T00:00:00");if(!NS.ok(T))dd.setDate(dd.getDate()-1);while(NS.ok(ymd(dd))){nsS++;dd.setDate(dd.getDate()-1)}}
+  $("pdcal").innerHTML=`<div class="cal">${h}</div>${nsC?`<p class="nsline">⭐ <b>${nsC}</b> no-spend day${nsC===1?"":"s"} this period${nsS>1?` · <b>${nsS}</b> days in a row 🔥`:""}</p>`:""}<p class="calleg">Green = money in · red = money out · darker red = bigger spending day. Tap a day for details.</p>${x}`;
   $("pdcal").querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{pdOpen=pdOpen===b.dataset.cd?null:b.dataset.cd;renderCal()});
 }
 function DAYL(dt){return (window.PK_LANG==="id"?["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"])[dt.getDay()]}
@@ -2724,7 +2747,8 @@ function shopRender(){
   const lowHtml=low.length?`<div class="stkrec"><h3>Running low</h3><div class="lowl">${low.map(x=>`<button type="button" class="lowr chip" data-add="${esc(x.name)}"><span><b>${esc(x.name)}</b><small>every ~${x.avg} day${x.avg===1?"":"s"} · ${x.due<0?(-x.due)+" day"+(x.due===-1?"":"s")+" late":x.due===0?"due today":"in "+x.due+" day"+(x.due===1?"":"s")}</small></span><span>+</span></button>`).join("")}</div></div>`:"";
   const bp=prBest(),est=todo.reduce((a,x)=>{const b=bp(x.name);return b?{t:a.t+b.price,m:a.m}:{t:a.t,m:a.m+1}},{t:0,m:0});
   const rows=L.map(x=>{const on=x.status==="bought",b=bp(x.name);return `<div class="stkr${on?" dn":""}" data-id="${x.id}"><input type="checkbox" class="shopck" aria-label="Tick ${esc(x.name)}"${on?" checked":""}><span class="stkn">${esc(x.name)}${b?`<small class="stkp">${rp(b.price)}${b.store?" · "+esc(b.store):""}</small>`:""}</span><button type="button" class="stkx" aria-label="Remove ${esc(x.name)}">✕</button></div>`}).join("");
-  const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span>${est.t?`<span class="stkest">Est. ${rp(est.t)}${est.m?` <small>+${est.m} no price</small>`:""}</span>`:""}</div>${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
+  const sr=storeRank(todo.map(x=>x.name)),srH=sr.length?`<div class="stkbest">🏪 Cheapest for your list: <b>${esc(sr[0].store)}</b> · ${rp(sr[0].total)} <small>(${sr[0].n} of ${todo.length} item${todo.length===1?"":"s"})</small>${sr[1]&&sr[1].common>0&&sr[1].diff>0?`<small class="stkbd">${rp(sr[1].diff)} less than ${esc(sr[1].store)} for the same ${sr[1].common} item${sr[1].common===1?"":"s"}</small>`:""}</div>`:"";
+  const stkHtml=`<div class="stk"><div class="stkh"><b>Shopping list</b>${L.length?'<span style="display:flex;gap:6px"><button type="button" class="stkbtn" id="stkshare">Share</button><button type="button" class="stkbtn" id="stkclr">Clear list</button></span>':""}</div><div class="stkc"><span>${todo.length} item${todo.length===1?"":"s"}${ticked?" · "+ticked+" ticked":""}</span>${est.t?`<span class="stkest">Est. ${rp(est.t)}${est.m?` <small>+${est.m} no price</small>`:""}</span>`:""}</div>${srH}${L.length?rows:'<p class="muted" style="margin:8px 0 14px">Nothing to buy. Add an item below.</p>'}</div>${recNames.length?`<div class="stkrec"><h3>Buy again</h3><div class="chips">${recNames.map(n=>`<button type="button" class="chip" data-add="${esc(n)}">${esc(n)}<span>+</span></button>`).join("")}</div></div>`:""}`;
   const histHtml=NL.length?`<div class="stkrec nlog"><h3>Note history</h3>${NL.slice(0,30).map(e=>`<div class="nlogr"><span><b>${esc(e.name)}</b> · ${esc(NEV[e.ev]||e.ev)}</span><small class="muted">${esc(nlWhen(e.at))}</small></div>`).join("")}</div>`:"";
   const sl=$("shoplist"),ar=$("shopaddrow");if(ar)sl.parentNode.insertBefore(ar,$("trsec"));sl.innerHTML=stkHtml.replace('<div class="stkrec"><h3>Buy again</h3>',lowHtml+'<div class="stkrec"><h3>Buy again</h3>')+(recNames.length?"":lowHtml)+histHtml;const card=sl.querySelector(".stk");if(ar&&card)card.appendChild(ar);
   sl.querySelectorAll(".shopck").forEach(ck=>ck.onchange=()=>shopTick(ck));
@@ -2831,11 +2855,32 @@ function renderRecap(){const el=$("recapbox");if(!el)return;const [y,m]=periodOf
   const ch=B.out?Math.round((A.out-B.out)/B.out*100):null,left=A.inc-A.out;
   el.innerHTML=`<div class="recap"><div class="recaph"><b>🗓 Last period recap</b><small>${esc(plabel(Pp))}</small></div><div class="recapg"><div><span>Spent</span><b>${rp(A.out)}</b>${ch!==null?`<small class="${ch>0?"up":"dn"}">${ch>0?"↑":"↓"} ${Math.abs(ch)}% vs before</small>`:""}</div><div><span>Money in</span><b>${rp(A.inc)}</b>${A.inc?`<small class="${left>=0?"dn":"up"}">${left>=0?"Left "+rp(left):"Over by "+rp(-left)}</small>`:""}</div></div>${A.top?`<p class="recapt">Most went to <b>${esc((CAT[A.top[0]]||CAT.lain).n)}</b> · ${rp(A.top[1])}</p>`:""}<button type="button" class="sbtn" id="recapok">Got it</button></div>`;
   $("recapok").onclick=()=>{try{localStorage.setItem("pk_recap",Pc.s)}catch(e){}el.innerHTML=""}}
-function renderExtras(){try{renderHolds()}catch(e){}try{renderRecap()}catch(e){}try{renderClaims()}catch(e){}try{if(!document.querySelector('.view[data-v="bills"]').hidden)renderBills()}catch(e){}try{renderPockets()}catch(e){}}
+function storeRank(names){if(!names.length)return [];const PL=priceLog().filter(p=>p.store&&p.cat!=="resto"&&p.cat!=="ride"),lat={};PL.forEach(p=>{const k=p.store+"|"+p.name.toLowerCase();if(!lat[k]||String(p.at)>=String(lat[k].at))lat[k]=p});
+  const stores=[...new Set(PL.map(p=>p.store))],match=(st,n)=>{const t=n.toLowerCase();let c=lat[st+"|"+t];if(c)return c;if(t.length<3)return null;return Object.values(lat).filter(p=>p.store===st&&(p.name.toLowerCase().startsWith(t+" ")||t.startsWith(p.name.toLowerCase()+" "))).sort((a,b)=>a.price-b.price)[0]||null};
+  const R=stores.map(st=>{const got={};names.forEach(n=>{const m=match(st,n);if(m)got[n]=m.price});return {store:st,got,n:Object.keys(got).length,total:Object.values(got).reduce((a,b)=>a+b,0)}}).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.total-b.total);
+  if(R.length>1){const A=R[0];for(const r of R.slice(1)){const com=Object.keys(r.got).filter(n=>n in A.got);r.common=com.length;r.diff=com.reduce((s,n)=>s+r.got[n]-A.got[n],0)}}return R.slice(0,3)}
+const SUBRE=/netflix|spotify|youtube|claude|chatgpt|openai|icloud|google one|disney|vidio|prime video|amazon prime|canva|apple|xbox|playstation|game pass|duolingo|notion|viu|wetv|iqiyi|catchplay|mola|hbo|joox|deezer|tidal|adobe|microsoft 365|office 365|dropbox|zoom|capcut|gemini|midjourney|grammarly|langganan|subscription|member/i;
+function renderSubs(){const el=$("subl");if(!el)return;const S=recur.filter(r=>SUBRE.test(String(r.note||""))||r.cat==="hiburan");if(!S.length){el.innerHTML="";return}
+  const t=today(),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00"),mo=S.reduce((a,r)=>a+(+r.amt||0),0);
+  const next=r=>{let x=new Date(d0.getFullYear(),d0.getMonth(),Math.min(+r.day||1,dim));if(ymd(x)<t||items.some(i=>i.id==="r_"+r.id+"_"+t.slice(0,7)&&!i.skipped)){const n2=new Date(d0.getFullYear(),d0.getMonth()+1,1),dm=new Date(n2.getFullYear(),n2.getMonth()+1,0).getDate();x=new Date(n2.getFullYear(),n2.getMonth(),Math.min(+r.day||1,dm))}return Math.round((x-t0)/864e5)};
+  el.innerHTML=`<div class="subc"><div class="subh"><b>🔁 Subscriptions</b><span>${rp(mo)}/month · <b>${rp(mo*12)}/year</b></span></div>${S.map(r=>{const dd=next(r);return `<div class="subr"><span class="bico" style="background:var(--soft)">${ICO[r.cat]||"🔁"}</span><span class="bnm"><b>${esc(r.note||"Subscription")}</b><small>${dd===0?"renews today":dd===1?"renews tomorrow":"renews in "+dd+" days"} · ${rp((+r.amt||0)*12)}/year</small></span><b>${rp(+r.amt||0)}</b></div>`}).join("")}<p class="subn">Not using one anymore? Cancel it in the app or Play Store before it renews, then remove it here with + Add a bill → Recurring.</p></div>`}
+function noSpend(){const T=today();let first="";for(const i of items){if(i.skipped)continue;const d=String(i.date);if(!first||d<first)first=d}const out={};for(const i of items){if(i.skipped||isMove(i)||isInc(i))continue;out[i.date]=(out[i.date]||0)+(+i.amt||0)}return {first,ok:d=>first&&d>=first&&d<=T&&!(out[d]>0)}}
+const wishGet=()=>Array.isArray(learn["~wish"])?learn["~wish"].filter(x=>x&&x.id):[];
+async function wishSave(w,pk){learn={...learn,"~wish":w,...(pk?{"~pockets":pk}:{})};if(api)await api.prof({learn});else renderWish()}
+let wishAct=null;
+function renderWish(){const el=$("wishl");if(!el)return;const W=wishGet(),P=pkGet();
+  el.innerHTML=W.length?W.map(w=>{const pk=P.find(x=>x.id===w.pk),have=pk?+pk.amt||0:0,pc=w.price?Math.min(100,Math.round(have/w.price*100)):0,ch=(+w.price||0)-(+w.p0||+w.price||0);
+    return `<div class="wish"><div class="wishh"><b>${esc(w.name)}</b><button type="button" class="pkx" data-wx="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">✕</button></div><div class="wishp"><b>${rp(+w.price||0)}</b>${ch?`<small class="${ch<0?"dn":"up"}">${ch<0?"↓":"↑"} ${rp(Math.abs(ch))} since added</small>`:""}</div><div class="bbar"><i style="width:${pc}%"></i></div><div class="wishs"><span>${pk?`Saved ${mask(have)} in “${esc(pk.name)}” pocket · ${pc}%`:"No pocket linked"}</span>${w.price>have?`<span>${mask(w.price-have)} to go</span>`:`<span class="dn">Ready to buy 🎉</span>`}</div><div class="pkb"><button type="button" class="sbtn" data-wp="${esc(w.id)}">Update price</button><button type="button" class="sbtn" data-wpk="${esc(pk?pk.id:"")}"${pk?"":" disabled"}>+ Add savings</button></div>${wishAct===w.id?`<form class="pkin" data-wf="${esc(w.id)}" novalidate><input inputmode="numeric" placeholder="New price" aria-label="New price"><button class="go">OK</button></form>`:""}</div>`}).join(""):`<p class="muted" style="margin:0 0 10px;font-size:13.5px">Add something you want to buy. Pocket makes a pocket for it so you can save toward it.</p>`;
+  el.querySelectorAll("[data-wp]").forEach(b=>b.onclick=()=>{wishAct=wishAct===b.dataset.wp?null:b.dataset.wp;renderWish();const f=el.querySelector("[data-wf] input");if(f)f.focus()});
+  el.querySelectorAll("[data-wpk]").forEach(b=>b.onclick=()=>{if(!b.dataset.wpk)return;pkAct={id:b.dataset.wpk,m:"add"};renderPockets();const f=document.querySelector("#pkl [data-pkf] input");if(f){f.scrollIntoView({block:"center"});f.focus()}});
+  el.querySelectorAll("[data-wf]").forEach(f=>{const inp=f.querySelector("input");inp.oninput=()=>{const v=digits(inp.value);inp.value=v?v.toLocaleString("id-ID"):""};f.onsubmit=async e=>{e.preventDefault();const v=digits(inp.value);if(!v)return;const prev=wishGet();wishAct=null;try{await wishSave(prev.map(x=>x.id===f.dataset.wf?{...x,price:v}:x));showToast("Price updated",()=>wishSave(prev))}catch(x){showToast("Couldn't save. Try again.")}}});
+  el.querySelectorAll("[data-wx]").forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="✕"}},3000);return}const prev=wishGet();try{await wishSave(prev.filter(x=>x.id!==b.dataset.wx));showToast("Removed from wishlist",()=>wishSave(prev))}catch(e){}});
+}
+function renderExtras(){try{renderWish()}catch(e){}try{renderSubs()}catch(e){}try{renderHolds()}catch(e){}try{renderRecap()}catch(e){}try{renderClaims()}catch(e){}try{if(!document.querySelector('.view[data-v="bills"]').hidden)renderBills()}catch(e){}try{renderPockets()}catch(e){}}
 function renderBills(){const el=$("billl");if(!el)return;const t=today(),ym=t.slice(0,7),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00");
   const L=recur.map(r=>{const ds=ym+"-"+pad(Math.min(+r.day||1,dim)),st=startOf(r),it=items.find(i=>i.id==="r_"+r.id+"_"+ym&&!i.skipped);return {r,ds,st,paid:!!it,it,later:ds<st,dd:Math.round((new Date(ds+"T00:00:00")-t0)/864e5)}});
   const cur=L.filter(x=>!x.later),tot=cur.reduce((s,x)=>s+(+x.r.amt||0),0),pd=cur.filter(x=>x.paid).reduce((s,x)=>s+(+x.it.amt||+x.r.amt||0),0),left=cur.filter(x=>!x.paid).reduce((s,x)=>s+(+x.r.amt||0),0),pc=tot?Math.round(pd/tot*100):0;
-  $("billsum").innerHTML=recur.length?`<div class="bsum"><span class="muted">Bills left this month</span><div class="bsr"><b>${rp(left)}</b><span class="bpc">${pc}% paid</span></div><div class="bbar"><i style="width:${pc}%"></i></div><div class="bsl"><span>Total</span><b>${rp(tot)}</b></div><div class="bsl"><span>Paid</span><b>${rp(pd)}</b></div></div>`:"";
+  renderSubs();$("billsum").innerHTML=recur.length?`<div class="bsum"><span class="muted">Bills left this month</span><div class="bsr"><b>${rp(left)}</b><span class="bpc">${pc}% paid</span></div><div class="bbar"><i style="width:${pc}%"></i></div><div class="bsl"><span>Total</span><b>${rp(tot)}</b></div><div class="bsl"><span>Paid</span><b>${rp(pd)}</b></div></div>`:"";
   const lab=x=>x.later?"Starts "+fdd(x.st):x.paid?"Paid ✓":x.dd<0?(-x.dd)+" day"+(x.dd===-1?"":"s")+" late":x.dd===0?"Due today":x.dd===1?"Tomorrow":x.dd+" days left";
   const ord2=L.slice().sort((a,b)=>(a.paid-b.paid)||(a.later-b.later)||a.dd-b.dd);
   el.innerHTML=recur.length?ord2.map(x=>{const c=CAT[x.r.cat]||CAT.lain,nm=String(x.r.note||c.n);return `<div class="brow${x.paid?" paid":""}" style="--bc:${c.c}"><span class="bico">${ICO[x.r.cat]||"🧾"}</span><span class="bnm"><b>${esc(nm)}</b><small>${esc(c.n)} · every ${ord(+x.r.day||1)}</small></span><span class="bright"><b>${rp(+x.r.amt||0)}</b><small class="bst${!x.paid&&!x.later&&x.dd<=3?" soon":""}">${esc(lab(x))}</small>${!x.paid&&!x.later?`<button type="button" class="bpay" data-bp="${esc(x.r.id)}">Pay</button>`:""}</span></div>`}).join(""):`<div class="bsum"><b style="font-size:17px">No bills yet</b><p class="muted" style="margin:6px 0 0">Add Wifi, phone credit, BPJS, Netflix… They are saved automatically every month.</p></div>`;
