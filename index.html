@@ -993,6 +993,12 @@ body{font-variant-numeric:tabular-nums}
 .achip{flex:0 0 auto;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font:inherit;font-size:13.5px;font-weight:600}
 .achip[aria-pressed=true]{background:var(--acc,#3d6fe0);border-color:transparent;color:#fff}
 .moretr{display:block;width:calc(100% - 2*max(5vw,16px));max-width:1240px;margin:0 auto 16px;min-height:48px;border-radius:16px;border:1.5px dashed var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700}
+.billbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.billbtns .sbtn{min-height:46px}
+.sbr{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:12px;margin-bottom:10px}.sbr.off{opacity:.55}
+.sbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sbh input{width:22px;height:22px;accent-color:var(--acc,#3d6fe0)}.sbh b{font-size:15.5px}.sbh small{font-size:12px}
+.sbg{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;gap:8px;margin-top:10px}.sbg label{min-width:0}.sbg .prin{margin:0;padding:0 10px;font-size:14.5px;min-height:44px}
+#sbl{margin:6px 0 10px}.subr>b small{font-size:11px;font-weight:500;color:var(--mute)}
+.sbg{grid-template-columns:1fr 1fr!important}.sbg label:nth-child(2){grid-column:1/-1;order:3}
 </style>
 </head><body>
 
@@ -1387,10 +1393,18 @@ body{font-variant-numeric:tabular-nums}
 <div class="view" data-v="bills" hidden style="padding:16px max(5vw,16px) 40px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Bills</h2><button type="button" id="billx" class="fav">Home</button></div>
   <div id="billsum"></div><div id="billl"></div><div id="subl"></div>
-  <button type="button" class="sbtn" id="billadd" style="width:100%;min-height:46px;margin-top:6px">+ Add a bill</button>
+  <div class="billbtns"><button type="button" class="sbtn" id="billadd">+ Add a bill</button><button type="button" class="sbtn" id="subscan">📷 Scan subscriptions</button></div><input type="file" id="subfile" accept="image/*" hidden>
   <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Bills are saved as spending on their due day. Tap Pay if you pay earlier.</p>
 </div>
 <input type="file" id="prfile" accept="image/*" hidden>
+<div id="sbsh" class="shopch prwrap" hidden role="dialog" aria-label="Subscriptions from screenshot"><div class="prsheet">
+  <div class="prgrab" aria-hidden="true"></div>
+  <div class="prhd"><b>Pick what to add</b><button type="button" class="prx" id="sbx" aria-label="Close">✕</button></div>
+  <p class="muted" style="font-size:13px;margin:-6px 2px 10px">Tick the subscriptions you want in Bills. Each one is saved as spending automatically on its payment day.</p>
+  <label class="pendc" id="sbvatl"><input type="checkbox" id="sbvat" checked><span>Add 11% PPN<small>Google Play shows prices before tax. Example: Claude Rp 349.000 is charged Rp 387.390 at your bank.</small></span></label>
+  <div id="sbl"></div>
+  <button type="button" id="sbsave" class="prsave">Add to Bills</button>
+</div></div>
 <div id="rcsh" class="shopch prwrap" hidden role="dialog" aria-label="Prices from receipt"><div class="prsheet">
   <div class="prgrab" aria-hidden="true"></div>
   <div class="prhd"><b>Prices from receipt</b><button type="button" class="prx" id="rcx" aria-label="Close">✕</button></div>
@@ -1891,7 +1905,7 @@ function startOf(r){
 }
 function nextOf(r){
   const d=new Date(),t=today(),day=+r.day||1;let y=d.getFullYear(),m=d.getMonth();
-  for(let k=0;k<14;k++){const dim=new Date(y,m+1,0).getDate(),ds=y+"-"+pad(m+1)+"-"+pad(Math.min(day,dim));if(ds>=t&&ds>=startOf(r)&&!items.some(i=>i.id==="r_"+r.id+"_"+ds.slice(0,7)))return ds;m++;if(m>11){m=0;y++}}
+  for(let k=0;k<26;k++){const dim=new Date(y,m+1,0).getDate(),ds=y+"-"+pad(m+1)+"-"+pad(Math.min(day,dim));if((r.every!=="y"||m===+r.mon)&&ds>=t&&ds>=startOf(r)&&!items.some(i=>i.id==="r_"+r.id+"_"+ds.slice(0,7)))return ds;m++;if(m>11){m=0;y++}}
   return "";
 }
 async function runRecur(){
@@ -1901,6 +1915,7 @@ async function runRecur(){
   for(const i of items){if(!i.rid||i.skipped)continue;const r=recur.find(x=>x.id===i.rid);if(r&&String(i.date)<startOf(r)&&!gen.has("fix"+i.id)){gen.add("fix"+i.id);const {id,...o}=i;try{await api.set(id,{...o,skipped:true})}catch(e){}}}
   for(const r of recur){
     const ds=ym+"-"+pad(Math.min(+r.day||1,dim));
+    if(r.every==="y"&&d.getMonth()!==+r.mon)continue;
     if(ds>t||ds<startOf(r))continue;
     const id="r_"+r.id+"_"+ym;if(gen.has(id))continue;{const ex=items.find(i=>i.id===id);if(ex&&!(ex.skipped&&ex.date!==ds&&String(ex.date)<startOf(r)))continue}
     gen.add(id);try{await api.set(id,{amt:+r.amt,cat:r.cat,note:r.note,date:ds,ts:Date.now(),rid:r.id})}catch(e){gen.delete(id)}
@@ -1957,6 +1972,13 @@ function fpOpen(o){$("fpan").hidden=!o;$("fab").setAttribute("aria-expanded",o);
 $("fab").onclick=e=>{e.stopPropagation();if(shopActive()){shopChoose(true);return}fpOpen($("fpan").hidden)};
 $("shopch0").onclick=()=>shopChoose(false);
 $("billx").onclick=()=>setView("home");
+$("subscan").onclick=()=>$("subfile").click();$("subfile").onchange=()=>subScan($("subfile").files[0]);
+$("sbx").onclick=sbClose;$("sbsh").onclick=e=>{if(e.target.id==="sbsh")sbClose()};$("sbvat").onchange=()=>{if(sbData){sbData.items.forEach(x=>{x.fixed=null});sbRender()}};
+$("sbsave").onclick=async()=>{const D=sbData;if(!D||!api)return;const sel=D.items.filter(x=>x.on);if(!sel.length)return;const t=today(),R=recur.slice();
+  sel.forEach((x,k)=>{const amt=x.fixed||sbAmt(x),dt=x.date&&x.date>=t?x.date:"",day=dt?+dt.slice(8,10):new Date().getDate(),mon=dt?+dt.slice(5,7)-1:new Date().getMonth();
+    const r={id:(Date.now()+k).toString(36)+Math.random().toString(36).slice(2,5),amt,cat:"tagihan",note:x.name,day,sub:1,from:(dt||t).slice(0,7),...(dt?{start:dt}:{}),...(x.period==="year"?{every:"y",mon}:{})};if(!r.start)r.start=startOf({...r,start:null});
+    const j=R.findIndex(q=>String(q.note||"").toLowerCase()===x.name.toLowerCase());if(j>=0)R[j]={...R[j],amt,day,...(dt?{start:dt}:{}),...(x.period==="year"?{every:"y",mon}:{every:undefined,mon:undefined}),sub:1};else R.push(r)});
+  try{await api.prof({recur:R});sbClose();showToast(sel.length+" subscription"+(sel.length===1?"":"s")+" added to Bills");renderBills();renderPlan()}catch(e){showToast("Couldn't save. Try again.")}};
 $("moretr").onclick=()=>{const o=$("moretr").getAttribute("aria-expanded")!=="true";$("moretr").setAttribute("aria-expanded",o);$("moretr").textContent=o?"Hide trends ▴":"See trends & monthly comparison ▾";document.querySelectorAll("section[data-tr]").forEach(x=>x.hidden=!o)};
 $("wisht").onclick=()=>{$("wishf").hidden=!$("wishf").hidden;if(!$("wishf").hidden)$("wishn").focus()};
 $("wishp").oninput=()=>{const v=digits($("wishp").value);$("wishp").value=v?v.toLocaleString("id-ID"):""};
@@ -2752,7 +2774,7 @@ async function launchAction(){const a=new URLSearchParams(location.search).get("
     if(im){const b=await im.blob();scanReceipt(new File([b],"shared.jpg",{type:b.type||"image/jpeg"}))}
     else if(tx){fpOpen(true);$("fin").value=(await tx.text()).slice(0,300);$("fin").dispatchEvent(new Event("input"))}}catch(e){}}}
 
-boot().catch(()=>{}).finally(launchAction);
+setTimeout(()=>{boot().catch(()=>{}).finally(launchAction)},0);
 
 /* ---- Shopping list (local to this phone) ---- */
 function shopLoad(){try{return JSON.parse(localStorage.getItem(SK("pk_shop"))||"[]")}catch(e){return[]}}
@@ -2841,6 +2863,24 @@ function prParse(raw){let t=String(raw||"").trim();if(!t)return {err:"Type somet
   for(const part of parts){const a=prAmt(part);if(!a)return {err:"Add the price, e.g. 8k"};let n=(part.slice(0,a.i)+" "+part.slice(a.i+a.len)).replace(/\s+/g," ").trim();if(!n)return {err:"Add the item name"};
     n=n.replace(/\s+(-|ke|to|>)\s+/i," → ");const ex=Object.keys(shopLastMap()).concat(priceLog().map(p=>p.name)).find(k=>k.toLowerCase()===n.toLowerCase());n=ex||n.replace(/(^|\s)\w/g,c=>c.toUpperCase()).slice(0,50);const sl=store.toLowerCase();list.push({name:n,price:a.v,cat:/goride|gocar|grabbike|grabcar|maxim|indrive/.test(sl)?"ride":/gofood|grabfood|shopeefood/.test(sl)?"resto":prGuessCat(n)})}
   return list.length?{store,list}:{err:"Type something like: indomaret coca cola 8k"}}
+let sbData=null;
+async function subScan(file){if(!file)return;const b=$("subscan");b.disabled=true;showToast("Reading your subscriptions…");clearTimeout(toastT);
+  const prompt=`The image is a screenshot of a list of subscriptions (Google Play, App Store, a bank or an app), most likely from Indonesia. Reply with only a JSON object: {"store": "google_play" or "app_store" or "other", "subs": [{"name": the service name (max 30 characters, e.g. "YouTube Premium", "Claude Pro", "Google One 200 GB"), "price": the next payment amount in whole rupiah as shown, "next_date": "YYYY-MM-DD" of the next payment or null, "period": "month" or "year" (Google One storage and plans priced like a year are usually yearly; if unsure use "month")}]}. Skip anything under an "Expired" or "Cancelled" heading. Indonesian amounts use dots for thousands (69.000 is sixty-nine thousand).`;
+  try{const img=await shrink(file);const {text}=await aiCall(prompt,{json:true,image:img.data,mime:img.mime});let r=null;try{r=JSON.parse(text.replace(/^```(json)?|```$/g,"").trim())}catch(x){}
+    const L=(r&&Array.isArray(r.subs)?r.subs:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,30),base:Math.round(+(x&&x.price)||0),date:typeof x?.next_date==="string"&&/^\d{4}-\d\d-\d\d$/.test(x.next_date)?x.next_date:"",period:x&&x.period==="year"?"year":"month",on:true})).filter(x=>x.name&&x.base>0);
+    if(!L.length){showToast("Couldn't find subscriptions on that screenshot.");return}
+    L.forEach(x=>{x.dup=recur.some(q=>String(q.note||"").toLowerCase()===x.name.toLowerCase());if(x.dup)x.on=false});
+    sbData={gp:!r||r.store!=="app_store",items:L};$("sbvat").checked=sbData.gp;$("sbvatl").hidden=false;sbRender();$("sbsh").hidden=false;document.body.classList.add("noscroll");showToast(L.length+" found. Pick what to add.")}
+  catch(e){const c=e&&e.code;if(c!=="cancelled")showToast(aiErr(c))}finally{b.disabled=false;$("subfile").value=""}}
+function sbAmt(x){return $("sbvat").checked?Math.round(x.base*1.11):x.base}
+function sbRender(){const D=sbData;if(!D)return;
+  $("sbl").innerHTML=D.items.map((x,i)=>`<div class="sbr${x.on?"":" off"}"><label class="sbh"><input type="checkbox" data-si="${i}"${x.on?" checked":""}><b>${esc(x.name)}</b>${x.dup?`<small class="muted">already in Bills</small>`:""}</label><div class="sbg"><label><span class="prlbl">Amount</span><input class="prin" inputmode="numeric" data-sa="${i}" value="${sbAmt(x).toLocaleString("id-ID")}"></label><label><span class="prlbl">Next payment</span><input class="prin" type="date" data-sd="${i}" value="${x.date||""}"></label><label><span class="prlbl">Every</span><select class="prin" data-sp="${i}"><option value="month"${x.period==="month"?" selected":""}>Month</option><option value="year"${x.period==="year"?" selected":""}>Year</option></select></label></div></div>`).join("");
+  const n=D.items.filter(x=>x.on).length;$("sbsave").textContent=n?"Add "+n+" to Bills":"Pick at least one";$("sbsave").disabled=!n;
+  $("sbl").querySelectorAll("[data-si]").forEach(c=>c.onchange=()=>{D.items[+c.dataset.si].on=c.checked;sbRender()});
+  $("sbl").querySelectorAll("[data-sa]").forEach(c=>c.oninput=()=>{const v=digits(c.value);c.value=v?v.toLocaleString("id-ID"):"";const x=D.items[+c.dataset.sa];x.base=$("sbvat").checked?Math.round(v/1.11):v;x.fixed=v});
+  $("sbl").querySelectorAll("[data-sd]").forEach(c=>c.onchange=()=>{D.items[+c.dataset.sd].date=c.value});
+  $("sbl").querySelectorAll("[data-sp]").forEach(c=>c.onchange=()=>{D.items[+c.dataset.sp].period=c.value})}
+function sbClose(){$("sbsh").hidden=true;document.body.classList.remove("noscroll");sbData=null}
 let rcData=null;
 async function prScan(file){if(!file)return;const b=$("prcam");if(b)b.disabled=true;showToast("Reading your receipt…");clearTimeout(toastT);
   const prompt=`The image is a shop receipt, most likely from Indonesia. Reply with only a JSON object: {"is_receipt": true or false, "store": short store name (max 30 characters, e.g. "Alfamart"), "date": "YYYY-MM-DD" or null, "items": [{"name": product name as a shopper would say it (expand abbreviations, max 40 characters, e.g. "Coca Cola 390ml"), "unit_price": price for ONE unit in whole rupiah after any item discount, "qty": number of units, "category": one of "minum" (drinks), "makan" (food and groceries), "bersih" (cleaning and household), "rawat" (personal care and health), "lain" (other)}]}. Indonesian receipts write thousands with dots (15.900 is fifteen thousand nine hundred). Skip totals, tax, change, payment and membership lines.`;
@@ -2896,10 +2936,10 @@ function storeRank(names){if(!names.length)return [];const PL=priceLog().filter(
   const R=stores.map(st=>{const got={};names.forEach(n=>{const m=match(st,n);if(m)got[n]=m.price});return {store:st,got,n:Object.keys(got).length,total:Object.values(got).reduce((a,b)=>a+b,0)}}).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.total-b.total);
   if(R.length>1){const A=R[0];for(const r of R.slice(1)){const com=Object.keys(r.got).filter(n=>n in A.got);r.common=com.length;r.diff=com.reduce((s,n)=>s+r.got[n]-A.got[n],0)}}return R.slice(0,3)}
 const SUBRE=/netflix|spotify|youtube|claude|chatgpt|openai|icloud|google one|disney|vidio|prime video|amazon prime|canva|apple|xbox|playstation|game pass|duolingo|notion|viu|wetv|iqiyi|catchplay|mola|hbo|joox|deezer|tidal|adobe|microsoft 365|office 365|dropbox|zoom|capcut|gemini|midjourney|grammarly|langganan|subscription|member/i;
-function renderSubs(){const el=$("subl");if(!el)return;const S=recur.filter(r=>SUBRE.test(String(r.note||""))||r.cat==="hiburan");if(!S.length){el.innerHTML="";return}
-  const t=today(),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00"),mo=S.reduce((a,r)=>a+(+r.amt||0),0);
-  const next=r=>{let x=new Date(d0.getFullYear(),d0.getMonth(),Math.min(+r.day||1,dim));if(ymd(x)<t||items.some(i=>i.id==="r_"+r.id+"_"+t.slice(0,7)&&!i.skipped)){const n2=new Date(d0.getFullYear(),d0.getMonth()+1,1),dm=new Date(n2.getFullYear(),n2.getMonth()+1,0).getDate();x=new Date(n2.getFullYear(),n2.getMonth(),Math.min(+r.day||1,dm))}return Math.round((x-t0)/864e5)};
-  el.innerHTML=`<div class="subc"><div class="subh"><b>🔁 Subscriptions</b><span>${rp(mo)}/month · <b>${rp(mo*12)}/year</b></span></div>${S.map(r=>{const dd=next(r);return `<div class="subr"><span class="bico" style="background:var(--soft)">${ICO[r.cat]||"🔁"}</span><span class="bnm"><b>${esc(r.note||"Subscription")}</b><small>${dd===0?"renews today":dd===1?"renews tomorrow":"renews in "+dd+" days"} · ${rp((+r.amt||0)*12)}/year</small></span><b>${rp(+r.amt||0)}</b></div>`}).join("")}<p class="subn">Not using one anymore? Cancel it in the app or Play Store before it renews, then remove it here with + Add a bill → Recurring.</p></div>`}
+function renderSubs(){const el=$("subl");if(!el)return;const S=recur.filter(r=>SUBRE.test(String(r.note||""))||r.cat==="hiburan"||r.sub);if(!S.length){el.innerHTML="";return}
+  const t=today(),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00"),mo=Math.round(S.reduce((a,r)=>a+(r.every==="y"?(+r.amt||0)/12:+r.amt||0),0));
+  const next=r=>{const nx=nextOf(r);if(nx)return Math.round((new Date(nx+"T00:00:00")-t0)/864e5);let x=new Date(d0.getFullYear(),d0.getMonth(),Math.min(+r.day||1,dim));if(ymd(x)<t||items.some(i=>i.id==="r_"+r.id+"_"+t.slice(0,7)&&!i.skipped)){const n2=new Date(d0.getFullYear(),d0.getMonth()+1,1),dm=new Date(n2.getFullYear(),n2.getMonth()+1,0).getDate();x=new Date(n2.getFullYear(),n2.getMonth(),Math.min(+r.day||1,dm))}return Math.round((x-t0)/864e5)};
+  el.innerHTML=`<div class="subc"><div class="subh"><b>🔁 Subscriptions</b><span>${rp(mo)}/month · <b>${rp(mo*12)}/year</b></span></div>${S.map(r=>{const dd=next(r);return `<div class="subr"><span class="bico" style="background:var(--soft)">${ICO[r.cat]||"🔁"}</span><span class="bnm"><b>${esc(r.note||"Subscription")}</b><small>${dd===0?"renews today":dd===1?"renews tomorrow":"renews in "+dd+" days"} · ${r.every==="y"?"yearly":rp((+r.amt||0)*12)+"/year"}</small></span><b>${rp(+r.amt||0)}${r.every==="y"?"<small>/yr</small>":""}</b></div>`}).join("")}<p class="subn">Not using one anymore? Cancel it in the app or Play Store before it renews, then remove it here with + Add a bill → Recurring.</p></div>`}
 function noSpend(){const T=today();let first="";for(const i of items){if(i.skipped)continue;const d=String(i.date);if(!first||d<first)first=d}const out={};for(const i of items){if(i.skipped||isMove(i)||isInc(i))continue;out[i.date]=(out[i.date]||0)+(+i.amt||0)}return {first,ok:d=>first&&d>=first&&d<=T&&!(out[d]>0)}}
 const wishGet=()=>Array.isArray(learn["~wish"])?learn["~wish"].filter(x=>x&&x.id):[];
 async function wishSave(w,pk){learn={...learn,"~wish":w,...(pk?{"~pockets":pk}:{})};if(api)await api.prof({learn});else renderWish()}
@@ -2925,12 +2965,12 @@ const BSVG={"🧾":"<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9
 const bTileHTML=t=>t.startsWith("svg:")?`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BSVG[t.slice(4)]||""}</svg>`:t;
 function billBrand(n,cat){for(const [re,bg,t,tb,tf,k] of BRANDS)if(re.test(n))return {bg,t,tb,tf,k};const c=CAT[cat]||CAT.lain;return {bg:c.c,t:"svg:🧾",tb:"#fff",tf:"#111",k:""}}
 function renderBills(){const el=$("billl");if(!el)return;const t=today(),ym=t.slice(0,7),d0=new Date(),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),t0=new Date(t+"T00:00:00");
-  const L=recur.map(r=>{const ds=ym+"-"+pad(Math.min(+r.day||1,dim)),st=startOf(r),it=items.find(i=>i.id==="r_"+r.id+"_"+ym&&!i.skipped);return {r,ds,st,paid:!!it,it,later:ds<st,dd:Math.round((new Date(ds+"T00:00:00")-t0)/864e5)}});
+  const L=recur.map(r=>{const ds=ym+"-"+pad(Math.min(+r.day||1,dim)),st=startOf(r),it=items.find(i=>i.id==="r_"+r.id+"_"+ym&&!i.skipped);const yo=r.every==="y"&&d0.getMonth()!==+r.mon;return {r,ds,st:yo?nextOf(r):st,yearly:r.every==="y",paid:!!it,it,later:yo||ds<st,dd:Math.round((new Date(ds+"T00:00:00")-t0)/864e5)}});
   const cur=L.filter(x=>!x.later),tot=cur.reduce((s,x)=>s+(+x.r.amt||0),0),pd=cur.filter(x=>x.paid).reduce((s,x)=>s+(+x.it.amt||+x.r.amt||0),0),left=cur.filter(x=>!x.paid).reduce((s,x)=>s+(+x.r.amt||0),0),pc=tot?Math.round(pd/tot*100):0;
   renderSubs();$("billsum").innerHTML=recur.length?`<div class="bsum"><span class="muted">Bills left this month</span><div class="bsr"><b>${rp(left)}</b><span class="bpc">${pc}% paid</span></div><div class="bbar"><i style="width:${pc}%"></i></div><div class="bsl"><span>Total</span><b>${rp(tot)}</b></div><div class="bsl"><span>Paid</span><b>${rp(pd)}</b></div></div>`:"";
-  const lab=x=>x.later?"Starts "+fdd(x.st):x.paid?"Paid ✓":x.dd<0?(-x.dd)+" day"+(x.dd===-1?"":"s")+" late":x.dd===0?"Due today":x.dd===1?"Tomorrow":x.dd+" days left";
+  const lab=x=>x.later?(x.yearly?"Next "+fdd(x.st||""):"Starts "+fdd(x.st)):x.paid?"Paid ✓":x.dd<0?(-x.dd)+" day"+(x.dd===-1?"":"s")+" late":x.dd===0?"Due today":x.dd===1?"Tomorrow":x.dd+" days left";
   const ord2=L.slice().sort((a,b)=>(a.paid-b.paid)||(a.later-b.later)||a.dd-b.dd);
-  el.innerHTML=recur.length?ord2.map(x=>{const c=CAT[x.r.cat]||CAT.lain,nm=String(x.r.note||c.n);const B=billBrand(nm,x.r.cat),op=billOpen===x.r.id;return `<div class="bcard${x.paid?" paid":""}${op?" open":""}" style="--bc:${x.paid?"#2c2f36":B.bg}" data-bo="${esc(x.r.id)}" role="button" tabindex="0" aria-expanded="${op}"><div class="bctop"><span class="btile">${bTileHTML(B.t)}</span><span class="bnm"><b>${esc(nm)}</b><small>${esc(B.k||c.n)}</small></span><span class="bright"><b>${rp(+x.r.amt||0)}</b><small class="bst${!x.paid&&!x.later&&x.dd<=3?" soon":""}">${esc(lab(x).replace(" ✓",""))}</small></span></div>${op?`<div class="bcx"><span>Every ${ord(+x.r.day||1)} of the month${x.paid&&x.it?" · paid "+esc(fdd(String(x.it.date))):""}</span>${!x.paid&&!x.later?`<button type="button" class="bpay" data-bp="${esc(x.r.id)}">Pay now</button>`:""}</div>`:""}</div>`}).join(""):`<div class="bsum"><b style="font-size:17px">No bills yet</b><p class="muted" style="margin:6px 0 0">Add Wifi, phone credit, BPJS, Netflix… They are saved automatically every month.</p></div>`;
+  el.innerHTML=recur.length?ord2.map(x=>{const c=CAT[x.r.cat]||CAT.lain,nm=String(x.r.note||c.n);const B=billBrand(nm,x.r.cat),op=billOpen===x.r.id;return `<div class="bcard${x.paid?" paid":""}${op?" open":""}" style="--bc:${x.paid?"#2c2f36":B.bg}" data-bo="${esc(x.r.id)}" role="button" tabindex="0" aria-expanded="${op}"><div class="bctop"><span class="btile">${bTileHTML(B.t)}</span><span class="bnm"><b>${esc(nm)}</b><small>${esc(B.k||c.n)}</small></span><span class="bright"><b>${rp(+x.r.amt||0)}</b><small class="bst${!x.paid&&!x.later&&x.dd<=3?" soon":""}">${esc(lab(x).replace(" ✓",""))}</small></span></div>${op?`<div class="bcx"><span>${x.yearly?"Every year on "+(+x.r.day||1)+" "+MON[+x.r.mon].slice(0,3):"Every "+ord(+x.r.day||1)+" of the month"}${x.paid&&x.it?" · paid "+esc(fdd(String(x.it.date))):""}</span>${!x.paid&&!x.later?`<button type="button" class="bpay" data-bp="${esc(x.r.id)}">Pay now</button>`:""}</div>`:""}</div>`}).join(""):`<div class="bsum"><b style="font-size:17px">No bills yet</b><p class="muted" style="margin:6px 0 0">Add Wifi, phone credit, BPJS, Netflix… They are saved automatically every month.</p></div>`;
   el.querySelectorAll("[data-bo]").forEach(c=>{const t=()=>{billOpen=billOpen===c.dataset.bo?null:c.dataset.bo;renderBills()};c.onclick=e=>{if(e.target.closest("[data-bp]"))return;t()};c.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t()}}});
   el.querySelectorAll("[data-bp]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const r=recur.find(x=>x.id===b.dataset.bp);if(!r||!api)return;const id="r_"+r.id+"_"+ym;b.disabled=true;try{await api.set(id,{amt:+r.amt,cat:r.cat,note:r.note,date:t,ts:Date.now(),rid:r.id});showToast("Paid "+(r.note||"bill")+" · "+rp(+r.amt),()=>api.del(id));renderBills()}catch(e){b.disabled=false;showToast("Couldn't save. Try again.")}});
 }
