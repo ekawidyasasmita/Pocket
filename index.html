@@ -2190,7 +2190,7 @@ $("trprice").oninput=()=>{const v=digits($("trprice").value);$("trprice").value=
 $("pr000").onclick=()=>{const v=digits($("trprice").value)||0;$("trprice").value=(v?v*1000:0)?(v*1000).toLocaleString("id-ID"):"";$("trprice").focus()};
 $("tradd").onclick=()=>{const n=($("trname").value||"").trim().slice(0,40),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),d=$("trdate").value||today();
   if(!pr){$("prerr").textContent="Type the price.";$("trprice").focus();return}if(!n){$("prerr").textContent="Pick or type the item.";$("trname").focus();return}
-  const c=prCat||((priceLog().find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).cat)||"lain";const up=prRise([{name:n,price:pr}],st);const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:d});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);prClose();showToast(up.length?"⚠ "+up[0]:"Price saved · "+n+" "+rp(pr));renderTrack()};
+  const c=prCat||((priceLog().find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).cat)||"lain";const up=prRise([{name:n,price:pr}],st);const P=priceLog();P.push({name:n,cat:c,store:st,price:pr,at:d,...(prCat?{man:1}:{})});priceLogSave(P.slice(-800));const m=shopLastMap();m[n]=pr;shopLastSave(m);prClose();showToast(up.length?"⚠ "+up[0]:"Price saved · "+n+" "+rp(pr));renderTrack()};
 $("fpx").onclick=()=>fpOpen(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fpan").hidden)fpOpen(false)});
 $("fpsug").innerHTML=SUG.slice(0,3).map(q=>`<button type="button">${esc(q)}</button>`).join("");
@@ -3007,8 +3007,12 @@ function shopSave(l){try{localStorage.setItem(SK("pk_shop"),JSON.stringify(l))}c
 function shopOpen(){document.body.classList.remove("fabaway");setView("shop");shopRender()}
 function shopLastMap(){try{return JSON.parse(localStorage.getItem(SK("pk_shoplast"))||"{}")}catch(e){return{}}}
 function shopLastSave(m){try{localStorage.setItem(SK("pk_shoplast"),JSON.stringify(m))}catch(e){}shopTouch()}
-function priceLog(){try{return JSON.parse(localStorage.getItem(SK("pk_prices"))||"[]")}catch(e){return[]}}
-function priceLogSave(l){try{localStorage.setItem(SK("pk_prices"),JSON.stringify(l))}catch(e){}shopTouch()}
+function priceLog(){try{const L=JSON.parse(localStorage.getItem(SK("pk_prices"))||"[]");return Array.isArray(L)?L.map(prNorm):[]}catch(e){return []}}
+function prTitle(n){n=String(n||"").trim();if(!n||/[a-z]/.test(n)||!/[A-Z]{3}/.test(n))return n;return n.toLowerCase().replace(/(^|[\s(/-])([\p{L}])/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(x{0,3}l|xs|ml|gr|kg|pcs)\b/gi,m=>m.toUpperCase()).replace(/(\d)'S\b/g,"$1's").replace(/(\d)l\b/g,"$1L")}
+function prStore(st){st=String(st||"").trim();if(!st)return st;const m=st.match(STORE_RE);if(m&&m[0].length>=Math.min(st.length,4)){const k=m[0].toLowerCase().replace(/\s+supermarket$/,"");return k.replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Gogo$/,"Gogo")}return prTitle(st)}
+function prKwCat(n){const t=String(n||"").toLowerCase();for(const [r,c] of CATG)if(r.test(t))return c;return ""}
+function prNorm(p){if(!p||typeof p!=="object")return p;const o={...p};o.name=prTitle(o.name);if(o.store)o.store=prStore(o.store);if(!o.man){const k=prKwCat(o.name);if(k)o.cat=k}return o}
+function priceLogSave(l){try{localStorage.setItem(SK("pk_prices"),JSON.stringify((l||[]).map(prNorm)))}catch(e){}shopTouch()}
 function shopMode(){try{return localStorage.getItem("pk_shopmode")==="track"?"track":"list"}catch(e){return"list"}}
 function shopSetMode(m){try{localStorage.setItem("pk_shopmode",m)}catch(e){}shopRender()}
 function shopRender(){
@@ -3032,7 +3036,8 @@ function shopRender(){
 const TRC=[["all","All"],["minum","Drinks"],["makan","Groceries"],["resto","Eating out"],["bersih","Cleaning"],["rawat","Personal care"],["ride","Rides"],["lain","Other"]];
 function trCatGet(){try{return localStorage.getItem(SK("pk_trcat2"))||""}catch(e){return""}}
 function trCatSet(c){try{localStorage.setItem(SK("pk_trcat2"),c)}catch(e){}renderTrack();if(c){const h=document.getElementById("trlisth");if(h)h.scrollIntoView({block:"start",behavior:"smooth"})}}
-function renderTrack(){
+let prMig=false;
+function renderTrack(){if(!prMig){prMig=true;try{const L=priceLog();if(L.length)priceLogSave(L)}catch(e){}}
   const el=$("trsec");if(!el)return;
   const cur=trCatGet(),fcSel=el.dataset.fc||"",PL=priceLog(),names={};
   PL.forEach(p=>{const g=names[p.name]=names[p.name]||{last:"",cat:p.cat||"lain",stores:{}};if(String(p.at)>=g.last){g.last=String(p.at);g.cat=p.cat||"lain"}const sk=p.store||"—",c=g.stores[sk];if(!c||String(p.at)>=String(c.at))g.stores[sk]={price:p.price,at:p.at}});
@@ -3057,8 +3062,8 @@ function renderTrack(){
   el.querySelectorAll(".trx").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.pn,st=bt.dataset.ps,prev=priceLog();priceLogSave(prev.filter(p=>!(p.name===n&&(p.store||"—")===st)));prUndo(prev,"Removed "+n+" at "+st)});
 }
 const STORE_RE=/\b(gofood|grabfood|shopeefood|goride|gocar|grabbike|grabcar|maxim|indrive|indomaret|alfamart|alfamidi|alfa express|superindo|super indo|hypermart|lottemart|lotte mart|transmart|giant|carrefour|hero|foodmart|food mart|ranch market|farmers market|family ?mart|lawson|circle ?k|7-?eleven|grand mall|hypermart|top 100|mega mall|nagoya hill|bcs mall|kepri mall|gogo(?: supermarket)?|mumuso|miniso|daiso|ramayana|mitra ?10|courts|yogya|hari hari|lulu|guardian|watsons|matahari|ace hardware|informa|toko [a-z0-9]+|pasar [a-z0-9]+|warung [a-z0-9]+)\b/i;
-const CATG=[[/ocha|boba|latte|matcha|milo|thai tea|lemon tea|\bes |^es |smoothie|coca|cola|sprite|fanta|soda|pepsi|teh|tea|kopi|coffee|susu|milk|air|aqua|water|jus|juice|yakult|pocari|minuman|drink|le minerale|ultra/,"minum"],[/sabun|deterjen|detergent|rinso|so ?klin|attack|daia|downy|superpell|vixal|baygon|hit |kamper|molto|pewangi|sunlight|pel|bayclin|wipol|tisu|tissue|pembersih|sapu/,"bersih"],[/sampo|shampo|shampoo|conditioner|odol|pasta gigi|sikat gigi|lotion|skincare|sunscreen|serum|deodoran|pembalut|softex|charm|laurier|kotex|popok|diaper|mamy ?poko|sweety|merries|cotton bud|parfum|bedak|facial/,"rawat"],[/mie|indomie|beras|minyak|telur|gula|garam|roti|keju|coklat|ayam|daging|ikan|sayur|buah|snack|chitato|keripik|biskuit|kecap|saos|sambal|tepung|mentega|nugget|sosis|es krim/,"makan"]];
-function prGuessCat(n){const t=n.toLowerCase();const ex=priceLog().find(p=>p.name.toLowerCase()===t);if(ex&&ex.cat)return ex.cat;for(const [r,c] of CATG)if(r.test(t))return c;return "lain"}
+const CATG=[[/kompor|gunting|korek|lighter|tip ?-?ex|kertas|pulpen|baterai|battery|lampu|kabel|charger|payung|gelas|piring|panci|wajan/,"lain"],[/f&n|fruitade|sirup|syrup|marjan|\bpet \d/,"minum"],[/cabbage|sawi|pakcoy|bawang|\bcabe|cabai|tomat|wortel|kentang|paprika|\bpare\b|semangka|apel|jeruk|pisang|mangga|anggur|melon|pepaya|beras|santan|kacang|kecap|soy sauce|saus|sauce|ketchup|kaya|nugget|naget|chicken|ayam|bolu|bakery|mie|indomie|pop mie|minyak|sweet chili/,"makan"],[/ocha|boba|latte|matcha|milo|thai tea|lemon tea|\bes |^es |smoothie|coca|cola|sprite|fanta|soda|pepsi|\bteh\b|\btea\b|kopi|coffee|susu|\bmilk\b(?! cabbage)|\bair\b|aqua|water|jus|juice|yakult|pocari|minuman|drink|le minerale|ultra/,"minum"],[/sampo|shampo|shampoo|conditioner|odol|pasta gigi|sikat gigi|lotion|skincare|sunscreen|serum|deodoran|pembalut|softex|charm|laurier|kotex|pokana|popok|diaper|pampers|mamy ?poko|sweety|merries|cotton bud|colgate|pepsodent|sabun mandi|body wash|lifebuoy|dettol|sikat mandi|parfum|bedak|facial/,"rawat"],[/sabun|deterjen|detergent|rinso|so ?klin|attack|daia|downy|superpell|vixal|baygon|hit |kamper|molto|pewangi|sunlight|\bpel\b|bayclin|wipol|tisu|tissue|pembersih|sapu/,"bersih"],[/mie|indomie|beras|minyak|telur|gula|garam|roti|keju|coklat|ayam|daging|ikan|sayur|buah|snack|chitato|keripik|biskuit|kecap|saos|sambal|tepung|mentega|nugget|sosis|es krim/,"makan"]];
+function prGuessCat(n){const t=n.toLowerCase();const k=prKwCat(t);const ex=priceLog().find(p=>p.name.toLowerCase()===t);if(ex&&ex.man&&ex.cat)return ex.cat;if(k)return k;if(ex&&ex.cat)return ex.cat;return "lain"}
 function prAmt(t){const m=[...t.matchAll(/(\d+(?:[.,]\d+)*)\s*(k|rb|ribu|jt|juta)?(?![a-z])/gi)];if(!m.length)return null;const x=m[m.length-1];let v=x[1],u=(x[2]||"").toLowerCase();let n;if(u){n=parseFloat(v.replace(/\./g,"").replace(",","."))*(u==="jt"||u==="juta"?1e6:1e3)}else n=+v.replace(/[.,]/g,"");return n>0?{v:Math.round(n),i:x.index,len:x[0].length}:null}
 function prParse(raw){let t=String(raw||"").trim();if(!t)return {err:"Type something like: indomaret coca cola 8k"};
   let store="";const known=[...new Set(priceLog().map(p=>p.store).filter(Boolean))].sort((a,b)=>b.length-a.length);
@@ -3326,7 +3331,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
-const APP_VER=225,APP_DATE="10 Dec 2026";
+const APP_VER=226,APP_DATE="10 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
