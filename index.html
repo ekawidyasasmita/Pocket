@@ -938,6 +938,11 @@ body.hmask .flamt{filter:blur(7px)}
 .tremo{margin-right:8px}
 body.noscroll{overflow:hidden}
 .pramt #trprice{font-size:34px!important;font-weight:800!important;min-height:0!important;height:auto!important;border:0!important;background:none!important;padding:0!important}
+.trtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.trtile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px 12px;border-radius:18px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;min-width:0}
+.trtile .tri{font-size:30px;line-height:1.1}.trtile b{font-size:13.5px;line-height:1.2;text-align:center;max-width:100%}.trtile small{font-size:11.5px;color:var(--mute)}
+.trtile[aria-pressed=true]{border-color:var(--acc,#3d6fe0);background:color-mix(in srgb,var(--acc,#3d6fe0) 18%,var(--soft))}
+.trlisth{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;scroll-margin-top:12px}.trlisth b{font-size:17px}
 </style>
 </head><body>
 
@@ -2682,19 +2687,23 @@ function shopRender(){
   const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Clear list"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
 }
 const TRC=[["all","All"],["minum","Drinks"],["makan","Food"],["bersih","Cleaning"],["rawat","Personal care"],["lain","Other"]];
-function trCatGet(){try{return localStorage.getItem("pk_trcat")||"all"}catch(e){return"all"}}
-function trCatSet(c){try{localStorage.setItem("pk_trcat",c)}catch(e){}renderTrack()}
+function trCatGet(){try{return localStorage.getItem("pk_trcat2")||""}catch(e){return""}}
+function trCatSet(c){try{localStorage.setItem("pk_trcat2",c)}catch(e){}renderTrack();if(c){const h=document.getElementById("trlisth");if(h)h.scrollIntoView({block:"start",behavior:"smooth"})}}
 function renderTrack(){
   const el=$("trsec");if(!el)return;
   const cur=trCatGet(),fcSel=el.dataset.fc||"",PL=priceLog(),names={};
   PL.forEach(p=>{const g=names[p.name]=names[p.name]||{last:"",cat:p.cat||"lain",stores:{}};if(String(p.at)>=g.last){g.last=String(p.at);g.cat=p.cat||"lain"}const sk=p.store||"—",c=g.stores[sk];if(!c||String(p.at)>=String(c.at))g.stores[sk]={price:p.price,at:p.at}});
-  const keys=Object.keys(names).filter(k=>cur==="all"||names[k].cat===cur).sort((x,y)=>names[y].last.localeCompare(names[x].last));
+  const keys=Object.keys(names).filter(k=>cur==="all"||(cur&&names[k].cat===cur)).sort((x,y)=>names[y].last.localeCompare(names[x].last));
   const tabs=TRC.map(([k,n])=>`<button type="button" class="trtab" data-c="${k}" aria-pressed="${k===cur}">${n}</button>`).join("");
   const chips=TRC.slice(1).map(([k,n])=>`<button type="button" class="trtab" data-fc="${k}" aria-pressed="${k===fcSel}">${n}</button>`).join("");
   const body=keys.length?keys.map(k=>{const g=names[k],arr=Object.entries(g.stores).sort((x,y)=>x[1].price-y[1].price),min=arr[0][1].price;
     return `<div class="trcard"><div class="trhead"><b><span class="tremo">${itemEmo(k,g.cat)}</span>${esc(k)}</b><span style="display:flex;gap:6px"><button type="button" class="trlog fav" data-n="${esc(k)}" data-cat="${esc(g.cat)}" aria-label="Log a price for ${esc(k)}">+ Price</button><button type="button" class="trdel fav" data-n="${esc(k)}" aria-label="Clear prices for ${esc(k)}">Clear</button></span></div>${arr.map(([st,v])=>`<div class="trline${arr.length>1&&v.price===min?" best":""}"><span>${esc(st)}<small class="muted"> · ${esc(nlWhen(String(v.at)).trim())}</small></span><b>${rp(v.price)}</b></div>`).join("")}</div>`}).join(""):`<p class="muted" style="margin:6px 0 12px">No prices in this category yet.</p>`;
-  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><div class="trtabs" role="group" aria-label="Category">${tabs}</div>${body}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
-  el.querySelectorAll(".trtab[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c));
+  const cc={all:Object.keys(names).length};Object.values(names).forEach(g=>{cc[g.cat]=(cc[g.cat]||0)+1});
+  const TI={all:"🛒",...CEMO},tiles=[["all","All"],...TRC.slice(1)].map(([k,n])=>`<button type="button" class="trtile" data-c="${k}" aria-pressed="${k===cur}"><span class="tri">${TI[k]||"🛍️"}</span><b>${esc(n)}</b><small>${cc[k]||0} item${(cc[k]||0)===1?"":"s"}</small></button>`).join("");
+  const nm=cur?(cur==="all"?"All":(TRC.find(x=>x[0]===cur)||["","Other"])[1]):"";
+  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><p class="sechelp">Tap a category to see every price you logged.</p><div class="trtiles" role="group" aria-label="Category">${tiles}</div>${cur?`<div class="trlisth" id="trlisth"><b>${TI[cur]||""} ${esc(nm)}</b><button type="button" class="fav" id="trclose">Close</button></div>${body}`:""}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
+  {const x=$("trclose");if(x)x.onclick=()=>trCatSet("")}
+  el.querySelectorAll(".trtile[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c===cur?"":b.dataset.c));
   $("tropen").onclick=()=>prOpen();
   el.querySelectorAll(".trlog").forEach(bt=>bt.onclick=()=>prOpen(bt.dataset.n,bt.dataset.cat));
   el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
