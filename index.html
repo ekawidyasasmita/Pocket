@@ -2328,7 +2328,7 @@ function enrich(d){return {...d,catName:(CAT[d.cat]||{}).n||d.cat,wName:d.cat===
 function enqueue(op){if(op.t==="prof")Q=Q.filter(x=>x.t!=="prof");Q.push(op);saveQ();cacheAll();flush()}
 async function flush(){if(flushing||!Q.length||!CFG)return;flushing=true;const batch=Q.slice();try{await srv({a:"ops",ops:batch});Q=Q.slice(batch.length);saveQ();$("status").textContent=""}catch(e){$("status").textContent=e.code==="bad_key"?"Server key changed. Reconnect in ⋮ → Pocket server.":"Offline. Your changes will sync when you're back online.";setTimeout(flush,8000)}finally{flushing=false;if(Q.length&&!$("status").textContent)flush()}}
 window.addEventListener("online",flush);
-function applyProf(d){d=d||{};budget=+d.budget||0;learn=d.learn&&typeof d.learn==="object"?{...d.learn}:{};cb=d.cb&&typeof d.cb==="object"?{...d.cb}:{};recur=Array.isArray(d.recur)?d.recur.slice():[];wallets=Array.isArray(d.wallets)&&d.wallets.length?d.wallets.map(w=>({...w})):DEFW.slice();debts=Array.isArray(d.debts)?d.debts.map(x=>({...x})):[];goals=Array.isArray(d.goals)?d.goals.map(x=>({...x})):[];dw=typeof d.dw==="string"?d.dw:"bank";pinh=typeof d.pinh==="string"?d.pinh:"";pins=typeof d.pins==="string"?d.pins:"";svm=1;const c=Math.min(28,Math.max(1,+d.cut||7));if(c!==cut){cut=c;goNow()}}
+function applyProf(d){d=d||{};budget=+d.budget||0;learn=d.learn&&typeof d.learn==="object"?{...d.learn}:{};cb=d.cb&&typeof d.cb==="object"?{...d.cb}:{};recur=Array.isArray(d.recur)?d.recur.slice():[];wallets=Array.isArray(d.wallets)&&d.wallets.length?d.wallets.map(w=>({...w})):DEFW.slice();debts=Array.isArray(d.debts)?d.debts.map(x=>({...x})):[];goals=Array.isArray(d.goals)?d.goals.map(x=>({...x})):[];dw=typeof d.dw==="string"?d.dw:"bank";pinh=typeof d.pinh==="string"?d.pinh:"";pins=typeof d.pins==="string"?d.pins:"";svm=1;const c=Math.min(28,Math.max(1,+d.cut||7));if(c!==cut){cut=c;goNow()}setTimeout(()=>{try{shopPull()}catch(e){}},0)}
 function applyOpsLocal(ops){for(const op of ops){if(op.t==="set"){const {catName,wName:_w,...d}=op.d;items=items.filter(i=>i.id!==op.id).concat({id:op.id,...d})}else if(op.t==="del")items=items.filter(i=>i.id!==op.id);else if(op.t==="prof")applyProf(op.d)}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const srvApi={add:async o=>{const id=newId();o={...o,by:o.by||myName()};items.push({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},set:async(id,o)=>{items=items.filter(i=>i.id!==id).concat({id,...o});render();enqueue({t:"set",id,d:enrich(o)})},del:async id=>{items=items.filter(i=>i.id!==id);render();enqueue({t:"del",id})},prof:async o=>{applyProf({...profObj(),...o});render();renderPlan();enqueue({t:"prof",d:profObj()})}};
@@ -2448,7 +2448,7 @@ async function boot(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   try{const c=JSON.parse(localStorage.getItem("pk_cache_"+BH)||"null");if(c){items=cleanItems(c.items);applyProf(c.prof);itemsReady=profReady=true;goNow();render();renderPlan()}}catch(e){}
   if(!itemsReady)$("status").textContent="Loading…";
-  try{const j=await srv({a:"load"});items=cleanItems(j.items);applyProf(j.prof);hasAI=!!j.ai;
+  try{const j=await srv({a:"load"});items=cleanItems(j.items);shopSrvOk=true;applyProf(j.prof);hasAI=!!j.ai;
     {let loc=null;try{loc=JSON.parse(localStorage.getItem(LKEY)||"null")}catch(e){}
      if(loc&&CFG.book==="main"&&!localStorage.getItem("pk_migrated")){const li=Array.isArray(loc.items)?loc.items:[];const have=new Set(items.map(i=>i.id));
        for(const i of li)if(!have.has(i.id)){const {id,...d}=i;Q.push({t:"set",id,d:enrich(d)})}
@@ -2755,13 +2755,33 @@ async function launchAction(){const a=new URLSearchParams(location.search).get("
 boot().catch(()=>{}).finally(launchAction);
 
 /* ---- Shopping list (local to this phone) ---- */
-function shopLoad(){try{return JSON.parse(localStorage.getItem("pk_shop")||"[]")}catch(e){return[]}}
-function shopSave(l){try{localStorage.setItem("pk_shop",JSON.stringify(l))}catch(e){}}
+function shopLoad(){try{return JSON.parse(localStorage.getItem(SK("pk_shop"))||"[]")}catch(e){return[]}}
+const SK=k=>DEMO?"pkd_"+k:k;
+let shSyncT=null,shopSrvOk=false;
+function shopTouch(){try{localStorage.setItem(SK("pk_shop_t"),String(Date.now()))}catch(e){}clearTimeout(shSyncT);shSyncT=setTimeout(shopPush,1500)}
+function shopCanSync(){return !DEMO&&api&&(mode==="local"||(mode==="srv"&&shopSrvOk))}
+function shopPack(np,nn){const P=priceLog(),lat={};P.forEach(x=>{const k=String(x.name).toLowerCase()+"|"+(x.store||"");if(!lat[k]||String(x.at)>=String(lat[k].at))lat[k]=x});
+  const pr=Object.values(lat).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,np).map(x=>[x.name,x.cat||"lain",x.store||"",+x.price||0,x.at]);
+  let t=0;try{t=+localStorage.getItem(SK("pk_shop_t"))||0}catch(e){}
+  return {t:t||Date.now(),l:shopLoad().map(i=>[i.name,i.status==="bought"?1:0,i.id]),n:noteLog().slice(0,nn).map(e=>[e.name,e.ev,e.at]),p:pr}}
+function shopPush(){if(!shopCanSync())return;let o=shopPack(400,150);for(const [a,b] of [[250,100],[150,60],[80,30]]){if(JSON.stringify({...profObj(),learn:{...learn,"~shop":o}}).length<45000)break;o=shopPack(a,b)}
+  if(learn["~shop"]&&+learn["~shop"].t===+o.t&&JSON.stringify(learn["~shop"])===JSON.stringify(o))return;
+  api.prof({learn:{...learn,"~shop":o}}).catch(()=>{})}
+function shopPull(){if(DEMO)return;const o=learn["~shop"];let lt=0;try{lt=+localStorage.getItem(SK("pk_shop_t"))||0}catch(e){}
+  if(!o||typeof o!=="object"){if(lt&&shopCanSync())shopPush();return}
+  if(+o.t>lt){try{
+    if(Array.isArray(o.l))localStorage.setItem(SK("pk_shop"),JSON.stringify(o.l.map(([name,b,id])=>({id:String(id||Date.now().toString(36)+Math.random().toString(36).slice(2,5)),name:String(name),status:b?"bought":"todo"}))));
+    if(Array.isArray(o.n))localStorage.setItem(SK("pk_notelog"),JSON.stringify(o.n.map(([name,ev,at])=>({name:String(name),ev,at}))));
+    if(Array.isArray(o.p)){const cur=priceLog(),seen=new Set(cur.map(x=>[String(x.name).toLowerCase(),x.store||"",+x.price,x.at].join("|")));const add=o.p.map(([name,cat,store,price,at])=>({name:String(name),cat,store,price:+price,at})).filter(x=>!seen.has([x.name.toLowerCase(),x.store||"",x.price,x.at].join("|")));const all=cur.concat(add).sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-800);localStorage.setItem(SK("pk_prices"),JSON.stringify(all));const m={};all.forEach(x=>{m[x.name]=x.price});localStorage.setItem(SK("pk_shoplast"),JSON.stringify(m))}
+    localStorage.setItem(SK("pk_shop_t"),String(+o.t))}catch(e){}
+    try{if(shopActive())shopRender()}catch(e){}}
+  else if(lt>+o.t&&shopCanSync()){clearTimeout(shSyncT);shSyncT=setTimeout(shopPush,1500)}}
+function shopSave(l){try{localStorage.setItem(SK("pk_shop"),JSON.stringify(l))}catch(e){}shopTouch()}
 function shopOpen(){document.body.classList.remove("fabaway");setView("shop");shopRender()}
-function shopLastMap(){try{return JSON.parse(localStorage.getItem("pk_shoplast")||"{}")}catch(e){return{}}}
-function shopLastSave(m){try{localStorage.setItem("pk_shoplast",JSON.stringify(m))}catch(e){}}
-function priceLog(){try{return JSON.parse(localStorage.getItem("pk_prices")||"[]")}catch(e){return[]}}
-function priceLogSave(l){try{localStorage.setItem("pk_prices",JSON.stringify(l))}catch(e){}}
+function shopLastMap(){try{return JSON.parse(localStorage.getItem(SK("pk_shoplast"))||"{}")}catch(e){return{}}}
+function shopLastSave(m){try{localStorage.setItem(SK("pk_shoplast"),JSON.stringify(m))}catch(e){}shopTouch()}
+function priceLog(){try{return JSON.parse(localStorage.getItem(SK("pk_prices"))||"[]")}catch(e){return[]}}
+function priceLogSave(l){try{localStorage.setItem(SK("pk_prices"),JSON.stringify(l))}catch(e){}shopTouch()}
 function shopMode(){try{return localStorage.getItem("pk_shopmode")==="track"?"track":"list"}catch(e){return"list"}}
 function shopSetMode(m){try{localStorage.setItem("pk_shopmode",m)}catch(e){}shopRender()}
 function shopRender(){
@@ -2783,8 +2803,8 @@ function shopRender(){
   const clr=$("stkclr");if(clr)clr.onclick=()=>{if(clr.dataset.armed!=="1"){clr.dataset.armed="1";clr.textContent="Tap again to clear";setTimeout(()=>{if(clr.isConnected){clr.dataset.armed="";clr.textContent="Clear list"}},3000);return}shopLoad().forEach(x=>noteLogAdd(x.name,"removed"));shopSave([]);showToast("List cleared");shopRender()};
 }
 const TRC=[["all","All"],["minum","Drinks"],["makan","Groceries"],["resto","Eating out"],["bersih","Cleaning"],["rawat","Personal care"],["ride","Rides"],["lain","Other"]];
-function trCatGet(){try{return localStorage.getItem("pk_trcat2")||""}catch(e){return""}}
-function trCatSet(c){try{localStorage.setItem("pk_trcat2",c)}catch(e){}renderTrack();if(c){const h=document.getElementById("trlisth");if(h)h.scrollIntoView({block:"start",behavior:"smooth"})}}
+function trCatGet(){try{return localStorage.getItem(SK("pk_trcat2"))||""}catch(e){return""}}
+function trCatSet(c){try{localStorage.setItem(SK("pk_trcat2"),c)}catch(e){}renderTrack();if(c){const h=document.getElementById("trlisth");if(h)h.scrollIntoView({block:"start",behavior:"smooth"})}}
 function renderTrack(){
   const el=$("trsec");if(!el)return;
   const cur=trCatGet(),fcSel=el.dataset.fc||"",PL=priceLog(),names={};
@@ -2853,8 +2873,8 @@ function prClose(){$("prsh").hidden=true;document.body.classList.remove("noscrol
 function shopHas(L,n){return L.some(i=>i.name.toLowerCase()===n.toLowerCase())}
 function shopAddItem(n){n=(n||"").trim().slice(0,40);if(!n)return false;const L=shopLoad();if(shopHas(L,n))return false;L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,status:"todo"});shopSave(L);noteLogAdd(n,"added");return true}
 function nowStamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return today()+" "+p(d.getHours())+":"+p(d.getMinutes())}
-function noteLog(){try{return JSON.parse(localStorage.getItem("pk_notelog")||"[]")}catch(e){return[]}}
-function noteLogAdd(name,ev){try{const N=noteLog();N.unshift({name,ev,at:nowStamp()});localStorage.setItem("pk_notelog",JSON.stringify(N.slice(0,400)))}catch(e){}}
+function noteLog(){try{return JSON.parse(localStorage.getItem(SK("pk_notelog"))||"[]")}catch(e){return[]}}
+function noteLogAdd(name,ev){try{const N=noteLog();N.unshift({name,ev,at:nowStamp()});localStorage.setItem(SK("pk_notelog"),JSON.stringify(N.slice(0,400)))}catch(e){}shopTouch()}
 const NEV={added:"Added",bought:"Ticked",unbought:"Unticked",removed:"Removed"};
 function nlWhen(a){a=String(a||"");const d=a.slice(0,10),tm=a.slice(11,16);if(d===today())return tm||"today";if(d===shiftDay(-1))return "yesterday "+tm;const x=new Date(d+"T00:00:00");return isNaN(x)?a:x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]+" "+tm}
 function runLow(L,NL){const by={};NL.forEach(e=>{if(e.ev!=="bought")return;const k=String(e.name).toLowerCase();(by[k]=by[k]||{name:e.name,ds:[]}).ds.push(String(e.at).slice(0,10))});
