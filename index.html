@@ -1024,6 +1024,10 @@ body{font-variant-numeric:tabular-nums}
 :root:not([data-skin]) .tabbar button{border-radius:22px}
 :root:not([data-skin]) .tabbar button[aria-current=page]{background:color-mix(in srgb,var(--tabon) 16%,transparent)}
 .srow{flex-wrap:wrap;row-gap:10px}.srow>span:first-child{flex:1 0 auto;max-width:100%}.srow>span:first-child+*{margin-left:auto;max-width:100%}
+body.hascard #ringwrap{--hfx:rgba(255,255,255,.22);--hfx2:rgba(255,255,255,.34);--hink:#fff;--ink:#fff;--mute:rgba(255,255,255,.82);--hmute:rgba(255,255,255,.82);background:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.42)),var(--cardimg) center/cover no-repeat!important;color:#fff}
+html:root:root:root body.hasbg.hasbg{background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 72%,transparent)),var(--bgimg)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+body.hascard #ringwrap .linkb{color:#fff!important}
+body.hascard #ringwrap::before,body.hascard #ringwrap::after{display:none!important}
 </style>
 </head><body>
 
@@ -1234,7 +1238,8 @@ body{font-variant-numeric:tabular-nums}
       <div class="srow"><span>Theme</span><span class="seg" id="segtheme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
       <div class="srow"><span>Font</span><select id="fontsel" data-noi18n aria-label="Font"><option value="default">Default</option><option value="comic">Comic</option><option value="times">Times New Roman</option><option value="poppins">Poppins</option><option value="quicksand">Quicksand</option><option value="hand">Handwriting</option><option value="lora">Lora (serif)</option><option value="mono">Typewriter</option></select></div>
       <div class="srow"><span>Style</span><span class="seg" id="segskin" data-noi18n><button type="button" data-s="classic">Classic</button><button type="button" data-s="cozy">Cozy</button><button type="button" data-s="candy">Candy</button><button type="button" data-s="cream">Cream</button></span></div>
-      <div class="srow"><span>Background photo<small>Shown behind the app and the balance card</small></span><span style="display:flex;gap:8px"><button type="button" class="linkb" id="bgpick" style="margin:0">Choose</button><button type="button" class="linkb" id="bgclr" style="margin:0">Remove</button><input type="file" id="bgfile" accept="image/*" hidden></span></div>
+      <div class="srow"><span>App background<small>Photo behind the whole app</small></span><span style="display:flex;gap:8px"><button type="button" class="linkb" id="bgpick" style="margin:0">Choose</button><button type="button" class="linkb" id="bgclr" style="margin:0">Remove</button><input type="file" id="bgfile" accept="image/*" hidden></span></div>
+      <div class="srow"><span>Card photo<small>Photo on the Home balance card</small></span><span style="display:flex;gap:8px"><button type="button" class="linkb" id="cbgpick" style="margin:0">Choose</button><button type="button" class="linkb" id="cbgclr" style="margin:0">Remove</button><input type="file" id="cbgfile" accept="image/*" hidden></span></div>
       <div class="srow"><span>Home shows</span><span class="seg" id="seghome"><button type="button" data-h="spend">Spending</button><button type="button" data-h="left">Left from salary</button></span></div>
     </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
@@ -3019,15 +3024,19 @@ function shopActive(){const v=document.querySelector('.view[data-v="shop"]');ret
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
 (function bgSetup(){
-  const apply=d=>{document.body.classList.toggle("hasbg",!!d);if(d)document.documentElement.style.setProperty("--bgimg",`url("${d}")`);else document.documentElement.style.removeProperty("--bgimg")};
-  let cur=null;try{cur=localStorage.getItem("pk_bg")}catch(e){}
-  apply(cur);
-  $("bgpick").onclick=()=>$("bgfile").click();
-  $("bgclr").onclick=()=>{try{localStorage.removeItem("pk_bg")}catch(e){}apply(null);showToast("Background removed")};
-  $("bgfile").onchange=()=>{const f=$("bgfile").files[0];$("bgfile").value="";if(!f)return;const u=URL.createObjectURL(f),img=new Image();
-    img.onload=()=>{const m=Math.min(1,1280/Math.max(img.width,img.height)),w=Math.round(img.width*m),h=Math.round(img.height*m),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.8);
-      try{localStorage.setItem("pk_bg",d);apply(d);showToast("Background set")}catch(e){showToast("Photo too big to save on this phone")}};
-    img.onerror=()=>{URL.revokeObjectURL(u);showToast("Couldn't read that photo")};img.src=u};
+  const one=(k,key,cls,v,msg)=>{
+    const apply=d=>{document.body.classList.toggle(cls,!!d);if(d)document.documentElement.style.setProperty(v,`url("${d}")`);else document.documentElement.style.removeProperty(v)};
+    let cur=null;try{cur=localStorage.getItem(key)}catch(e){}
+    apply(cur);
+    $(k+"pick").onclick=()=>$(k+"file").click();
+    $(k+"clr").onclick=()=>{try{localStorage.removeItem(key)}catch(e){}apply(null);showToast(msg+" removed")};
+    $(k+"file").onchange=()=>{const f=$(k+"file").files[0];$(k+"file").value="";if(!f)return;const u=URL.createObjectURL(f),img=new Image();
+      img.onload=()=>{const m=Math.min(1,1280/Math.max(img.width,img.height)),w=Math.round(img.width*m),h=Math.round(img.height*m),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.8);
+        try{localStorage.setItem(key,d);apply(d);showToast(msg+" set")}catch(e){showToast("Photo too big to save on this phone")}};
+      img.onerror=()=>{URL.revokeObjectURL(u);showToast("Couldn't read that photo")};img.src=u};
+  };
+  one("bg","pk_bg","hasbg","--bgimg","Background");
+  one("cbg","pk_bgcard","hascard","--cardimg","Card photo");
 })();
 (function houseSetup(){
   const KEY="pk_house";let H=[];try{H=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(H))H=[]}catch(e){H=[]}
