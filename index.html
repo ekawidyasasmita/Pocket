@@ -943,6 +943,14 @@ body.noscroll{overflow:hidden}
 .trtile .tri{font-size:30px;line-height:1.1}.trtile b{font-size:13.5px;line-height:1.2;text-align:center;max-width:100%}.trtile small{font-size:11.5px;color:var(--mute)}
 .trtile[aria-pressed=true]{border-color:var(--acc,#3d6fe0);background:color-mix(in srgb,var(--acc,#3d6fe0) 18%,var(--soft))}
 .trlisth{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;scroll-margin-top:12px}.trlisth b{font-size:17px}
+.prq{display:grid;grid-template-columns:minmax(0,1fr) 46px auto;gap:8px;margin:6px 0 4px}
+.prq input{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 14px;font-size:16px;min-width:0}
+.prcam{border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:20px;min-height:48px}
+.prq .go{min-height:48px;padding:0 16px;border-radius:14px}
+.prqp{font-size:13.5px;line-height:1.5;margin:4px 4px 10px;min-height:0}.prqp:empty{display:none}
+.rcr{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+.rcr input{width:20px;height:20px;accent-color:var(--acc,#3d6fe0)}.rce{font-size:22px}.rcn{font-size:15px;line-height:1.3}.rcr b{white-space:nowrap}
+#rcl{margin-bottom:10px}
 </style>
 </head><body>
 
@@ -1330,6 +1338,16 @@ body.noscroll{overflow:hidden}
   <button type="button" class="sbtn" id="billadd" style="width:100%;min-height:46px;margin-top:6px">+ Add a bill</button>
   <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Bills are saved as spending on their due day. Tap Pay if you pay earlier.</p>
 </div>
+<input type="file" id="prfile" accept="image/*" hidden>
+<div id="rcsh" class="shopch prwrap" hidden role="dialog" aria-label="Prices from receipt"><div class="prsheet">
+  <div class="prgrab" aria-hidden="true"></div>
+  <div class="prhd"><b>Prices from receipt</b><button type="button" class="prx" id="rcx" aria-label="Close">✕</button></div>
+  <div class="prpair"><label><span class="prlbl">Store</span><input id="rcstore" class="prin" maxlength="30" autocomplete="off"></label><label><span class="prlbl">Date</span><input id="rcdate" class="prin" type="date"></label></div>
+  <div class="prlbl">Untick anything you don't want to track</div>
+  <div id="rcl"></div>
+  <button type="button" id="rcsave" class="prsave">Save prices</button>
+  <p class="muted" style="font-size:12px;margin:10px 2px 0;text-align:center">Only goes to Prices by store. Not counted as spending.</p>
+</div></div>
 <div id="prsh" class="shopch prwrap" hidden role="dialog" aria-label="Log a price"><div class="prsheet">
   <div class="prgrab" aria-hidden="true"></div>
   <div class="prhd"><b>Log a price</b><button type="button" class="prx" id="prx" aria-label="Close">✕</button></div>
@@ -1344,7 +1362,7 @@ body.noscroll{overflow:hidden}
   <button type="button" id="tradd" class="prsave">Save price</button>
   <p class="muted" style="font-size:12px;margin:10px 2px 0;text-align:center">Only for comparing prices. Never counted as spending.</p>
 </div></div>
-<div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Add to Shopping</b><button type="button" class="fav" id="shopch1">Shopping note</button><small class="muted">Goes on your shopping list</small><button type="button" class="fav" id="shopch2">Price tracking</button><small class="muted">Log a price per store</small><button type="button" class="fav" id="shopch0">Cancel</button></div></div>
+<div id="shopch" class="shopch" hidden role="dialog" aria-label="Add to shopping"><div class="shopchc"><b>Add to Shopping</b><button type="button" class="fav" id="shopch1">Shopping note</button><small class="muted">Goes on your shopping list</small><button type="button" class="fav" id="shopch2">Price tracking</button><small class="muted">Log a price per store</small><button type="button" class="fav" id="shopch3">📷 Scan a receipt</button><small class="muted">Save every price on a shop receipt</small><button type="button" class="fav" id="shopch0">Cancel</button></div></div>
 <div class="view" data-v="shop" hidden style="padding:16px max(5vw,16px) 40px">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:24px">Shopping</h2><button type="button" id="shopx" class="fav">Home</button></div>
   
@@ -1895,7 +1913,12 @@ $("pkf").addEventListener("submit",async e=>{e.preventDefault();const n=$("pkn")
 $("shopch").onclick=e=>{if(e.target.id==="shopch")shopChoose(false)};
 $("shopch1").onclick=()=>{shopChoose(false);const i=$("shopnew");i.scrollIntoView({block:"center"});i.focus()};
 $("shopch2").onclick=()=>{shopChoose(false);prOpen()};
-$("prx").onclick=prClose;$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
+$("prx").onclick=prClose;
+$("shopch3").onclick=()=>{shopChoose(false);$("prfile").click()};
+$("prfile").onchange=()=>prScan($("prfile").files[0]);
+$("rcx").onclick=rcClose;$("rcsh").onclick=e=>{if(e.target.id==="rcsh")rcClose()};
+$("rcstore").oninput=()=>{if(rcData)rcData.store=$("rcstore").value};$("rcdate").onchange=()=>{if(rcData)rcData.date=$("rcdate").value};
+$("rcsave").onclick=()=>{const R=rcData;if(!R)return;const sel=R.items.filter(x=>x.on);if(!sel.length)return;const st=($("rcstore").value||"").trim().slice(0,30),d=$("rcdate").value||today(),P=priceLog(),m=shopLastMap();sel.forEach(x=>{P.push({name:x.name,cat:x.cat,store:st,price:x.price,at:d});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);rcClose();showToast(sel.length+" prices saved"+(st?" · "+st:""));renderTrack()};$("prsh").onclick=e=>{if(e.target.id==="prsh")prClose()};
 $("trprice").oninput=()=>{const v=digits($("trprice").value);$("trprice").value=v?v.toLocaleString("id-ID"):""};
 $("pr000").onclick=()=>{const v=digits($("trprice").value)||0;$("trprice").value=(v?v*1000:0)?(v*1000).toLocaleString("id-ID"):"";$("trprice").focus()};
 $("tradd").onclick=()=>{const n=($("trname").value||"").trim().slice(0,40),st=($("trstore").value||"").trim().slice(0,30),pr=digits($("trprice").value),d=$("trdate").value||today();
@@ -2701,13 +2724,45 @@ function renderTrack(){
   const cc={all:Object.keys(names).length};Object.values(names).forEach(g=>{cc[g.cat]=(cc[g.cat]||0)+1});
   const TI={all:"🛒",...CEMO},tiles=[["all","All"],...TRC.slice(1)].map(([k,n])=>`<button type="button" class="trtile" data-c="${k}" aria-pressed="${k===cur}"><span class="tri">${TI[k]||"🛍️"}</span><b>${esc(n)}</b><small>${cc[k]||0} item${(cc[k]||0)===1?"":"s"}</small></button>`).join("");
   const nm=cur?(cur==="all"?"All":(TRC.find(x=>x[0]===cur)||["","Other"])[1]):"";
-  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><p class="sechelp">Tap a category to see every price you logged.</p><div class="trtiles" role="group" aria-label="Category">${tiles}</div>${cur?`<div class="trlisth" id="trlisth"><b>${TI[cur]||""} ${esc(nm)}</b><button type="button" class="fav" id="trclose">Close</button></div>${body}`:""}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
+  el.innerHTML=`<h3 class="trtitle">Prices by store</h3><form class="prq" id="prqf" novalidate><input id="prq" placeholder="indomaret coca cola 8k" autocomplete="off" aria-label="Type a price"><button type="button" class="prcam" id="prcam" aria-label="Scan a receipt">📷</button><button class="go" id="prqgo">Save</button></form><p class="prqp" id="prqp"></p><p class="sechelp">Tap a category to see every price you logged.</p><div class="trtiles" role="group" aria-label="Category">${tiles}</div>${cur?`<div class="trlisth" id="trlisth"><b>${TI[cur]||""} ${esc(nm)}</b><button type="button" class="fav" id="trclose">Close</button></div>${body}`:""}<button type="button" class="prbig" id="tropen">+ Log a price</button>`;
   {const x=$("trclose");if(x)x.onclick=()=>trCatSet("")}
   el.querySelectorAll(".trtile[data-c]").forEach(b=>b.onclick=()=>trCatSet(b.dataset.c===cur?"":b.dataset.c));
   $("tropen").onclick=()=>prOpen();
+  {const q=$("prq"),pv=$("prqp");q.oninput=()=>{const r=prParse(q.value);pv.innerHTML=!q.value.trim()?"":r.err?`<span class="muted">${esc(r.err)}</span>`:r.list.map(x=>`${itemEmo(x.name,x.cat)} <b>${esc(x.name)}</b> · ${rp(x.price)}`).join("<br>")+(r.store?` <span class="muted">· ${esc(r.store)}</span>`:` <span class="muted">· no store</span>`)};
+   $("prqf").onsubmit=e=>{e.preventDefault();const r=prParse(q.value);if(r.err){showToast(r.err);return}const P=priceLog(),m=shopLastMap();r.list.forEach(x=>{P.push({name:x.name,cat:x.cat,store:r.store,price:x.price,at:today()});m[x.name]=x.price});priceLogSave(P.slice(-800));shopLastSave(m);showToast(r.list.length>1?r.list.length+" prices saved":"Price saved · "+r.list[0].name+" "+rp(r.list[0].price));renderTrack()};
+   $("prcam").onclick=()=>$("prfile").click()}
   el.querySelectorAll(".trlog").forEach(bt=>bt.onclick=()=>prOpen(bt.dataset.n,bt.dataset.cat));
   el.querySelectorAll(".trdel").forEach(bt=>bt.onclick=()=>{const n=bt.dataset.n;priceLogSave(priceLog().filter(p=>p.name!==n));renderTrack()});
 }
+const STORE_RE=/\b(indomaret|alfamart|alfamidi|alfa express|superindo|super indo|hypermart|lottemart|lotte mart|transmart|giant|carrefour|hero|foodmart|food mart|ranch market|farmers market|family ?mart|lawson|circle ?k|7-?eleven|grand mall|hypermart|top 100|mega mall|nagoya hill|bcs mall|kepri mall|guardian|watsons|matahari|ace hardware|informa|toko [a-z0-9]+|pasar [a-z0-9]+|warung [a-z0-9]+)\b/i;
+const CATG=[[/coca|cola|sprite|fanta|soda|pepsi|teh|tea|kopi|coffee|susu|milk|air|aqua|water|jus|juice|yakult|pocari|minuman|drink|le minerale|ultra/,"minum"],[/sabun|deterjen|rinso|so klin|molto|pewangi|sunlight|pel|bayclin|wipol|tisu|tissue|pembersih|sapu/,"bersih"],[/sampo|shampo|shampoo|conditioner|odol|pasta gigi|sikat gigi|lotion|skincare|sunscreen|serum|deodoran|pembalut|popok|diaper|parfum|bedak|facial/,"rawat"],[/mie|indomie|beras|minyak|telur|gula|garam|roti|keju|coklat|ayam|daging|ikan|sayur|buah|snack|chitato|keripik|biskuit|kecap|saos|sambal|tepung|mentega|nugget|sosis|es krim/,"makan"]];
+function prGuessCat(n){const t=n.toLowerCase();const ex=priceLog().find(p=>p.name.toLowerCase()===t);if(ex&&ex.cat)return ex.cat;for(const [r,c] of CATG)if(r.test(t))return c;return "lain"}
+function prAmt(t){const m=[...t.matchAll(/(\d+(?:[.,]\d+)*)\s*(k|rb|ribu|jt|juta)?(?![a-z])/gi)];if(!m.length)return null;const x=m[m.length-1];let v=x[1],u=(x[2]||"").toLowerCase();let n;if(u){n=parseFloat(v.replace(/\./g,"").replace(",","."))*(u==="jt"||u==="juta"?1e6:1e3)}else n=+v.replace(/[.,]/g,"");return n>0?{v:Math.round(n),i:x.index,len:x[0].length}:null}
+function prParse(raw){let t=String(raw||"").trim();if(!t)return {err:"Type something like: indomaret coca cola 8k"};
+  let store="";const known=[...new Set(priceLog().map(p=>p.store).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  const low=t.toLowerCase();let hit=known.find(k=>new RegExp("(^|\\s)"+k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\s|$|,)").test(low));
+  if(hit){store=hit;const i=low.indexOf(hit.toLowerCase());t=(t.slice(0,i)+" "+t.slice(i+hit.length)).trim()}
+  else{const m=t.match(STORE_RE);if(m){store=m[0].replace(/\b\w/g,c=>c.toUpperCase());t=(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).trim()}}
+  t=t.replace(/(^|\s)(di|at|@)(\s|$)/gi," ").replace(/\s+/g," ").trim();
+  const parts=t.split(/\s*[,;\n]\s*|\s+(?:dan|and|&)\s+/i).filter(Boolean),list=[];
+  for(const part of parts){const a=prAmt(part);if(!a)return {err:"Add the price, e.g. 8k"};let n=(part.slice(0,a.i)+" "+part.slice(a.i+a.len)).replace(/\s+/g," ").trim();if(!n)return {err:"Add the item name"};
+    const ex=Object.keys(shopLastMap()).concat(priceLog().map(p=>p.name)).find(k=>k.toLowerCase()===n.toLowerCase());n=ex||n.replace(/\b\w/g,c=>c.toUpperCase()).slice(0,40);list.push({name:n,price:a.v,cat:prGuessCat(n)})}
+  return list.length?{store,list}:{err:"Type something like: indomaret coca cola 8k"}}
+let rcData=null;
+async function prScan(file){if(!file)return;const b=$("prcam");if(b)b.disabled=true;showToast("Reading your receipt…");clearTimeout(toastT);
+  const prompt=`The image is a shop receipt, most likely from Indonesia. Reply with only a JSON object: {"is_receipt": true or false, "store": short store name (max 30 characters, e.g. "Alfamart"), "date": "YYYY-MM-DD" or null, "items": [{"name": product name as a shopper would say it (expand abbreviations, max 40 characters, e.g. "Coca Cola 390ml"), "unit_price": price for ONE unit in whole rupiah after any item discount, "qty": number of units, "category": one of "minum" (drinks), "makan" (food and groceries), "bersih" (cleaning and household), "rawat" (personal care and health), "lain" (other)}]}. Indonesian receipts write thousands with dots (15.900 is fifteen thousand nine hundred). Skip totals, tax, change, payment and membership lines.`;
+  try{const img=await shrink(file);const {text}=await aiCall(prompt,{json:true,image:img.data,mime:img.mime});let r=null;try{r=JSON.parse(text.replace(/^```(json)?|```$/g,"").trim())}catch(x){}
+    const its=(r&&Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||"").trim().slice(0,40),price:Math.round(+(x&&x.unit_price)||0),cat:["minum","makan","bersih","rawat","lain"].includes(x&&x.category)?x.category:"lain",on:true})).filter(x=>x.name&&x.price>0);
+    if(!r||r.is_receipt===false||!its.length){showToast("Couldn't read items on that photo. Try a sharper one.");return}
+    let d=today();if(typeof r.date==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date<=today()&&r.date>=shiftDay(-366))d=r.date;
+    rcData={store:String(r.store||"").slice(0,30),date:d,items:its};rcRender();showToast(its.length+" item"+(its.length===1?"":"s")+" found. Check, then save.");$("rcsh").hidden=false;document.body.classList.add("noscroll")}
+  catch(e){const c=e&&e.code;if(c!=="cancelled")showToast(aiErr(c))}
+  finally{if(b)b.disabled=false;$("prfile").value=""}}
+function rcRender(){const R=rcData;if(!R)return;$("rcstore").value=R.store;$("rcdate").value=R.date;
+  $("rcl").innerHTML=R.items.map((x,i)=>`<label class="rcr"><input type="checkbox" data-i="${i}"${x.on?" checked":""}><span class="rce">${itemEmo(x.name,x.cat)}</span><span class="rcn">${esc(x.name)}</span><b>${rp(x.price)}</b></label>`).join("");
+  const n=R.items.filter(x=>x.on).length;$("rcsave").textContent="Save "+n+" price"+(n===1?"":"s");$("rcsave").disabled=!n;
+  $("rcl").querySelectorAll("input[data-i]").forEach(c=>c.onchange=()=>{R.items[+c.dataset.i].on=c.checked;rcRender()})}
+function rcClose(){$("rcsh").hidden=true;document.body.classList.remove("noscroll");rcData=null}
 const EMO=[[/coca|cola|sprite|fanta|soda|pepsi|teh botol|pocari/,"🥤"],[/kopi|coffee|nescafe|kapal api/,"☕"],[/\bteh\b|tea|greentea|matcha/,"🍵"],[/susu|milk|ultra|yakult/,"🥛"],[/\bair\b|aqua|water|le minerale/,"💧"],[/minyak|oil/,"🫗"],[/beras|rice|nasi/,"🍚"],[/telur|egg/,"🥚"],[/gula|sugar/,"🍬"],[/garam|salt|merica|bumbu|kecap|saos|sambal/,"🧂"],[/roti|bread|sari roti/,"🍞"],[/mie|indomie|noodle|mi instan/,"🍜"],[/sabun|soap|lifebuoy|dettol/,"🧼"],[/sampo|shampo|shampoo|conditioner|lotion|skincare|sunscreen|serum/,"🧴"],[/odol|pasta gigi|toothpaste|pepsodent|sikat/,"🪥"],[/tisu|tissue|tisue/,"🧻"],[/deterjen|rinso|so klin|molto|pewangi|sunlight|pel|bayclin|wipol/,"🫧"],[/pisang|banana/,"🍌"],[/keju|cheese/,"🧀"],[/coklat|cokelat|chocolate/,"🍫"],[/ayam|chicken/,"🍗"],[/daging|beef|sapi/,"🥩"],[/ikan|fish/,"🐟"],[/sayur|bayam|kangkung|sawi|wortel/,"🥬"],[/apel|apple|buah|jeruk|mangga|anggur/,"🍎"],[/snack|chitato|keripik|kripik|qtela|taro/,"🍿"],[/biskuit|biscuit|oreo|roma|cookies/,"🍪"],[/popok|diaper|pampers|mamypoko/,"👶"],[/es krim|ice cream/,"🍦"],[/bensin|pertalite|pertamax/,"⛽"],[/gas|elpiji|lpg/,"🔥"],[/obat|vitamin|panadol|paracetamol/,"💊"]];
 const CEMO={minum:"🥤",makan:"🍱",bersih:"🧼",rawat:"🧴",lain:"🛍️"};
 function itemEmo(n,c){n=String(n||"").toLowerCase();for(const [r,e] of EMO)if(r.test(n))return e;return CEMO[c]||"🛍️"}
