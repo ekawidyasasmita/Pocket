@@ -2308,10 +2308,10 @@ $("xport").onclick=async()=>{
 // receipt scan
 function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
 async function stitch(files){files=[...files].filter(Boolean).slice(0,6);if(files.length<2)return files[0]||null;
-  const ims=await Promise.all(files.map(loadImg)),W=Math.min(1100,Math.max(...ims.map(i=>i.width))),gap=24;
-  let hs=ims.map(i=>Math.round(i.height*W/i.width)),H=hs.reduce((a,b)=>a+b,0)+gap*(ims.length-1);const k=Math.min(1,6000/H),w=Math.round(W*k);hs=hs.map(h=>Math.round(h*k));H=hs.reduce((a,b)=>a+b,0)+Math.round(gap*k)*(ims.length-1);
+  const ims=await Promise.all(files.map(loadImg)),W=Math.min(800,Math.max(...ims.map(i=>i.width))),gap=24;
+  let hs=ims.map(i=>Math.round(i.height*W/i.width)),H=hs.reduce((a,b)=>a+b,0)+gap*(ims.length-1);const k=Math.min(1,3000/H),w=Math.round(W*k);hs=hs.map(h=>Math.round(h*k));H=hs.reduce((a,b)=>a+b,0)+Math.round(gap*k)*(ims.length-1);
   const c=document.createElement("canvas");c.width=w;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,H);let y=0;ims.forEach((im,i)=>{g.drawImage(im,0,y,w,hs[i]);y+=hs[i]+Math.round(gap*k)});
-  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));b._max=Math.max(1600,H,w);b._n=ims.length;return b}
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));b._max=Math.max(1600,H,w);b._n=ims.length;return b}
 async function filesIn(inp,fn){const fs=[...(inp.files||[])];inp.value="";if(!fs.length)return;if(fs.length>6)showToast("Using the first 6 photos.");try{const f=await stitch(fs);if(f)fn(f)}catch(e){showToast("Couldn't read those photos.")}}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=file._max||1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=()=>{URL.revokeObjectURL(u);rej(Object.assign(new Error("img"),{code:"image"}))};im.src=u})}
 async function scanReceipt(file){
