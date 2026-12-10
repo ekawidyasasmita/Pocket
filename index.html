@@ -1008,6 +1008,9 @@ body{font-variant-numeric:tabular-nums}
 :root:is([data-skin=cozy],[data-skin=candy]) .tabbar button:nth-child(5){background:color-mix(in srgb,var(--sk2) 50%,var(--sk4))}
 @media(max-width:420px){:root:is([data-skin=cozy],[data-skin=candy]) .tabbar button{gap:5px;padding:0 6px}:root:is([data-skin=cozy],[data-skin=candy]) .tabbar button[aria-current=page]{flex:2.7 1 0;font-size:13.5px!important;letter-spacing:-.01em}:root:is([data-skin=cozy],[data-skin=candy]) .tabbar button svg{flex:0 0 auto}}
 @media(max-width:420px){:root[data-skin] .tabbar button[aria-current=page]{font-size:12.5px!important;gap:4px!important}}
+.tabbar,:root[data-skin] .tabbar{background:color-mix(in srgb,var(--panel) 38%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+:root:not([data-skin]) .tabbar{border-top-color:color-mix(in srgb,var(--line) 60%,transparent)}
+:root[data-skin] .tabbar{border-color:color-mix(in srgb,var(--skline,var(--line)) 55%,transparent)!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important}
 </style>
 </head><body>
 
