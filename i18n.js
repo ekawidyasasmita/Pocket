@@ -8,13 +8,13 @@ if(THEME==="light"||THEME==="dark")R.setAttribute("data-theme",THEME);
 window.PK_LANG=LANG;window.PK_THEME=THEME;
 window.pkSetLang=function(l){try{localStorage.setItem("pk_lang",l)}catch(e){}location.reload()};
 var SKIN="classic";try{SKIN=localStorage.getItem("pk_skin")||"classic"}catch(e){}
-var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fbf4e6","#1d1813"]};
+var BARS={classic:["#ffffff","#0e1d3f"],cozy:["#f8eedc","#16110d"],candy:["#f6f0ff","#120e1b"],cream:["#fbf4e6","#1d1813"],matcha:["#eef5e6","#101710"],ocean:["#e8f4f8","#0b1519"],sakura:["#fdf0f3","#1a1013"],lavender:["#f0effa","#0f0d1d"]};var PALS={matcha:1,ocean:1,sakura:1,lavender:1};
 function skinFonts(){if(SKIN==="classic"||document.getElementById("skinfont"))return;var l=document.createElement("link");l.id="skinfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap";document.head.appendChild(l)}
 var FONT="default";try{FONT=localStorage.getItem("pk_font")||"default"}catch(e){}
 var FONTS={comic:"Comic+Neue:wght@400;700",times:"Tinos:wght@400;700",poppins:"Poppins:wght@400;600;700",quicksand:"Quicksand:wght@400;600;700",hand:"Patrick+Hand",lora:"Lora:wght@400;600;700",mono:"Courier+Prime:wght@400;700"};
 function applyFont(f){FONT=FONTS[f]?f:"default";window.PK_FONT=FONT;if(FONT==="default"){R.removeAttribute("data-font");return}R.setAttribute("data-font",FONT);var id="pkfont_"+FONT;if(!document.getElementById(id)){var l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+FONTS[FONT]+"&display=swap";document.head.appendChild(l)}}
 window.pkSetFont=function(f){try{localStorage.setItem("pk_font",f)}catch(e){}applyFont(f)};
-function applySkin(s){SKIN=BARS[s]?s:"classic";window.PK_SKIN=SKIN;if(SKIN==="classic")R.removeAttribute("data-skin");else R.setAttribute("data-skin",SKIN==="cream"?"cozy":SKIN);if(SKIN==="cream")R.setAttribute("data-cream","");else R.removeAttribute("data-cream");skinFonts()}
+function applySkin(s){SKIN=BARS[s]?s:"classic";window.PK_SKIN=SKIN;if(SKIN==="classic")R.removeAttribute("data-skin");else R.setAttribute("data-skin",SKIN==="cream"||PALS[SKIN]?"cozy":SKIN);if(PALS[SKIN])R.setAttribute("data-pal",SKIN);else R.removeAttribute("data-pal");if(SKIN==="cream")R.setAttribute("data-cream","");else R.removeAttribute("data-cream");skinFonts()}
 applySkin(SKIN);applyFont(FONT);
 var MQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function barColor(){var t=window.PK_THEME,dark=t==="dark"||(t!=="light"&&MQ&&MQ.matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",(BARS[SKIN]||BARS.classic)[dark?1:0])}
