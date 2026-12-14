@@ -1929,6 +1929,7 @@ function parseGift(raw){const t=" "+raw.trim().toLowerCase()+" ";let who=null,m;
   if((m=t.match(new RegExp("\\b(?:dapat|dapet|dpt|dikasih|dikasi|dikirim|ditransfer|terima|nerima|got|get|received|receive)\\b.*?\\b(?:dari|dr|from|by)\\s+(?:my\\s+)?([a-z][\\w.-]*(?:\\s+tua)?)"))))who=m[1];
   else if((m=t.match(new RegExp("^\\s*(?:uang(?:\\s+jajan)?|duit|angpao|angpau|thr|hadiah|kado|gift|money)?\\s*(?:dari|dr|from)\\s+(?:my\\s+)?("+FAM+")\\b"))))who=m[1];
   else if((m=t.match(new RegExp("^\\s*(?:my\\s+)?("+FAM+")\\s+(?:kasih|ngasih|kasi|ngasi|transfer|tf|kirim|ngirim|gave|sent|send)\\b(?!\\s+(?:ke|to)\\b)"))))who=m[1];
+  else if((m=t.match(new RegExp("\\b(?:my\\s+)?("+FAM+")\\s+(?:paid|pays?|gave|gives?|give|sent|sends?|send|transferred|transfers?|transfer)\\s+me\\b"))))who=m[1];
   else if((m=t.match(new RegExp("\\b(?:dari|dr|from)\\s+(?:my\\s+)?("+FAM+")\\b"))))who=m[1];
   else if((m=t.match(new RegExp("^\\s*(?:my\\s+)?("+FAM+")\\s+(?:(?:kasih|ngasih|transfer|tf|kirim|ngirim|sent|send)\\s+)?(?:ke|to|masuk(?:\\s+ke)?|->|→)\\s+(.+)$")))&&wallets.some(w=>wRe(w).test(" "+m[2]+" ")))who=m[1];
   if(!who&&(m=t.match(/^\s*(?:birthday\s+|ultah\s+)?(?:gift|kado|hadiah|angpao|angpau|thr|money|uang|transfer|tf)\s+(?:ultah\s+|birthday\s+)?(?:dari|dr|from)\s+([a-z][\w.-]*)/)))who=m[1];
@@ -1941,7 +1942,7 @@ function parseSpentIt(raw){const m=raw.trim().match(/^(spent|spend|used|dipakai|
   const a=parseLine(m[2]||"");if(a.err)return {err:1,raw};const nt=a.note&&a.note.toLowerCase()!==wName(a.w).toLowerCase()?a.note:"Spent";return {...a,note:nt,raw}}
 
 // someone in the family paid for you: "271 mama bayar gojek" -> money in from Mama + the Gojek expense (wallet nets to zero)
-function paidByFam(text){return splitIn(text).map(seg=>{const t=seg.trim();let m=t.match(new RegExp("^(.*?)\\b("+FAM+")\\s+(?:yang\\s+)?(?:bayar|bayr|byr|bayarin|byrin|bayari|traktir|traktirin|nraktir|neraktir|paid(?:\\s+for)?|pays?(?:\\s+for)?|treated(?:\\s+me)?)\\b(?:\\s+(?:aku|saya|me|for me|buat aku|untuk aku))?\\s*(.*)$","i"));
+function paidByFam(text){return splitIn(text).map(seg=>{const t=seg.trim();if(/\b(?:paid|pays?|gave|gives?|give|sent|sends?|transferred|transfers?)\s+me\b(?!\s+for\b)/i.test(t)&&!/\bfor\s+me\b/i.test(t))return seg;let m=t.match(new RegExp("^(.*?)\\b("+FAM+")\\s+(?:yang\\s+)?(?:bayar|bayr|byr|bayarin|byrin|bayari|traktir|traktirin|nraktir|neraktir|paid(?:\\s+for)?|pays?(?:\\s+for)?|treated(?:\\s+me)?)\\b(?:\\s+(?:aku|saya|me|for me|buat aku|untuk aku))?\\s*(.*)$","i"));
   if(!m)m=(x=>x?[x[0],x[1]+" "+(x[3]||""),x[2],""]:null)(t.match(new RegExp("^(.*?)\\b(?:dibayar(?:in)?|dibayari|dibyrin|ditraktir|paid by|treated by)\\s+(?:sama\\s+|oleh\\s+|by\\s+|sm\\s+)?("+FAM+")\\b\\s*(.*)$","i")));
   if(!m)return seg;const who=m[2],rest=(m[1]+" "+m[3]).replace(/\s+/g," ").trim();const am=rest.match(/(?:rp\.?\s*)?\d[\d.,]*\s*(?:k|rb|ribu|jt|juta)?\b/i);if(!am){const e=findEntry(rest);if(!e||isInc(e))return seg;const en=String(e.note||(CAT[e.cat]||CAT.lain).n).replace(/[;,()\[\]·]/g," ").replace(/\s+/g," ").trim();return `dari ${who} ${Math.abs(+e.amt)} ${wName(wOf(e)).toLowerCase()} · for ${en}`}
   const wl=wallets.find(w=>wRe(w).test(" "+rest.toLowerCase()+" "));const ww=wl?" "+wl.name.toLowerCase():"";
@@ -3336,7 +3337,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
-const APP_VER=228,APP_DATE="14 Dec 2026";
+const APP_VER=229,APP_DATE="14 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
