@@ -1935,14 +1935,15 @@ function parseGift(raw){const t=" "+raw.trim().toLowerCase()+" ";let who=null,m;
   if(!who&&(m=t.match(/^\s*(?:birthday\s+|ultah\s+)?(?:gift|kado|hadiah|angpao|angpau|thr|money|uang|transfer|tf)\s+(?:ultah\s+|birthday\s+)?(?:dari|dr|from)\s+([a-z][\w.-]*)/)))who=m[1];
   if(!who||PAY_STOP.test(who))return null;
   const a=parseLine(raw);if(a.err)return {err:1,raw};
-  const nm=who.replace(/\b\w/g,c=>c.toUpperCase()),ff=raw.match(/·\s*for\s+(.+)$/i);
+  const nm=who.replace(/\b\w/g,c=>c.toUpperCase());let ff=raw.match(/·\s*for\s+(.+)$/i);
+  if(!ff){let lf=" "+raw.toLowerCase()+" ";wallets.forEach(w=>{lf=lf.replace(new RegExp(wRe(w).source,"gi")," ")});lf=lf.replace(new RegExp("\\b(?:my\\s+)?"+who.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi")," ").replace(/(?:rp\.?\s*)?\d[\d.,]*\s*(?:k|rb|ribu|jt|juta)?\b/gi," ").replace(/\b(dapat|dapet|dpt|dikasih|dikasi|dikirim|ditransfer|terima|nerima|got|get|received|receive|dari|dr|from|by|kasih|ngasih|kasi|ngasi|transfer|tf|kirim|ngirim|bayar|bayr|byr|balikin|ngembaliin|gave|give|gives|sent|send|sends|paid|pays|pay|transferred|me|aku|saya|ke|to|my|cash|tunai|hari ini|today|tadi)\b/gi," ").replace(/\s+/g," ").trim();if(/[a-z]{2,}/i.test(lf))ff=[0,lf]}
   return {...a,cat:"income",note:("From "+nm+(ff?" · "+ff[1].trim():"")).slice(0,80),raw}}
 const spentSplit=t=>t.replace(/\s+(?:and|&|lalu|terus|trus|trs|dan|then)\s+(spent|spend|used|dipakai|dipake|kepake|kepakai|habis|dibelanjakan|dibelanjain|dibeliin|dijajanin|buat jajan|beli)\b/gi,"; $1");
 function parseSpentIt(raw){const m=raw.trim().match(/^(spent|spend|used|dipakai|dipake|kepake|kepakai|habis|dibelanjakan|dibelanjain|dibeliin|dijajanin|buat jajan)\b(?:\s+(?:it|on|for|buat|untuk|utk|semua|all))*\s*(.*)$/i);if(!m)return null;
   const a=parseLine(m[2]||"");if(a.err)return {err:1,raw};const nt=a.note&&a.note.toLowerCase()!==wName(a.w).toLowerCase()?a.note:"Spent";return {...a,note:nt,raw}}
 
 // someone in the family paid for you: "271 mama bayar gojek" -> money in from Mama + the Gojek expense (wallet nets to zero)
-function paidByFam(text){return splitIn(text).map(seg=>{let t=seg.trim();{const b=t.match(new RegExp("^(.*?)\\b("+FAM+")\\s+(?:bayar|bayr|byr)\\s+(.+)$","i"));if(b){const rest=(b[1]+" "+b[3]).replace(/(?:rp\.?\s*)?\d[\d.,]*\s*(?:k|rb|ribu|jt|juta)?\b/gi," ").replace(/\b(cash|tunai|ke|aku|saya|me)\b/gi," ");const ws=wallets.reduce((x,w)=>x.replace(wRe(w)," "),(" "+rest+" ").toLowerCase());if(/[a-z]{2,}/i.test(ws))t=(b[1]+" "+b[3]).trim()+" dibayarin "+b[2]}}if(/\b(?:paid|pays?|gave|gives?|give|sent|sends?|transferred|transfers?)\s+me\b(?!\s+for\b)/i.test(t)&&!/\bfor\s+me\b/i.test(t))return seg;let m=t.match(new RegExp("^(.*?)\\b("+FAM+")\\s+(?:yang\\s+)?(?:bayarin|byrin|bayari|traktir|traktirin|nraktir|neraktir|paid(?:\\s+for)?|pays?(?:\\s+for)?|treated(?:\\s+me)?)\\b(?:\\s+(?:aku|saya|me|for me|buat aku|untuk aku))?\\s*(.*)$","i"));
+function paidByFam(text){return splitIn(text).map(seg=>{const t=seg.trim();if(/\b(?:paid|pays?|gave|gives?|give|sent|sends?|transferred|transfers?)\s+me\b(?!\s+for\b)/i.test(t)&&!/\bfor\s+me\b/i.test(t))return seg;let m=t.match(new RegExp("^(.*?)\\b("+FAM+")\\s+(?:yang\\s+)?(?:bayarin|byrin|bayari|traktir|traktirin|nraktir|neraktir|paid(?:\\s+for)?|pays?(?:\\s+for)?|treated(?:\\s+me)?)\\b(?:\\s+(?:aku|saya|me|for me|buat aku|untuk aku))?\\s*(.*)$","i"));
   if(!m)m=(x=>x?[x[0],x[1]+" "+(x[3]||""),x[2],""]:null)(t.match(new RegExp("^(.*?)\\b(?:dibayar(?:in)?|dibayari|dibyrin|ditraktir|paid by|treated by)\\s+(?:sama\\s+|oleh\\s+|by\\s+|sm\\s+)?("+FAM+")\\b\\s*(.*)$","i")));
   if(!m)return seg;const who=m[2],rest=(m[1]+" "+m[3]).replace(/\s+/g," ").trim();const am=rest.match(/(?:rp\.?\s*)?\d[\d.,]*\s*(?:k|rb|ribu|jt|juta)?\b/i);if(!am){const e=findEntry(rest);if(!e||isInc(e))return seg;const en=String(e.note||(CAT[e.cat]||CAT.lain).n).replace(/[;,()\[\]·]/g," ").replace(/\s+/g," ").trim();return `dari ${who} ${Math.abs(+e.amt)} ${wName(wOf(e)).toLowerCase()} · for ${en}`}
   const wl=wallets.find(w=>wRe(w).test(" "+rest.toLowerCase()+" "));const ww=wl?" "+wl.name.toLowerCase():"";
@@ -3337,7 +3338,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked":"Unticked");shopRender()}
-const APP_VER=230,APP_DATE="14 Dec 2026";
+const APP_VER=231,APP_DATE="14 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
