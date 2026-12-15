@@ -551,6 +551,7 @@ html,body{overscroll-behavior-y:contain}
 @media(max-width:700px){.txw .acts{display:none}.txw>.tx{grid-template-columns:42px minmax(0,1fr) auto}}
 .hnotes{display:grid;gap:8px;margin:0 0 16px}.hnotes:empty{display:none}
 .rsx{flex:1;min-width:0}.rsa{font-style:normal;font-weight:700}#hnotes .hnote .rsm{filter:none!important;pointer-events:auto}.rsb{display:flex;gap:6px;flex-shrink:0;align-self:center}.rsb button{border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:5px 12px;background:rgba(127,127,127,.25);color:var(--hink)}.rsb .rsn{background:transparent;color:var(--hink);opacity:.7;padding:5px 8px}
+body.xoff :is(#chsec,#evsec,#pkpanel,#wishpanel,#dsec,#flowpanel,#moretr,section[data-tr],section[aria-label="Spending per day"],#lbf,.pendc:has(#fclb),.field:has(#fev),[data-open="house"],[role="menuitem"][data-sec="house"]):not(.xkeep){display:none!important}
 .hnote{display:flex;gap:10px;align-items:flex-start;background:var(--hfx);border:1px solid var(--hfx);border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.45;color:var(--hink)}
 .hnote i{font-style:normal;font-size:16px;line-height:1.3}.hnote.warn{background:rgba(255,138,91,.14);border-color:rgba(255,138,91,.25)}
 .rsave{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px;white-space:nowrap}
@@ -1411,6 +1412,9 @@ html:root[data-skin=cozy][data-cream] .tabbar button[aria-current=page]{backgrou
       <div class="srow"><span>Card photo<small>Photo on the Home balance card</small></span><span style="display:flex;gap:8px"><button type="button" class="linkb" id="cbgpick" style="margin:0">Choose</button><button type="button" class="linkb" id="cbgclr" style="margin:0">Remove</button><input type="file" id="cbgfile" accept="image/*" hidden></span></div>
       <div class="srow"><span>Home shows</span><span class="seg" id="seghome"><button type="button" data-h="spend">Spending</button><button type="button" data-h="left">Left from salary</button></span></div>
     </div></div>
+    <div class="sgrp"><h4>Features</h4><div class="card">
+      <div class="srow"><span>Extra features<small>Challenges, events, wishlist, pockets, debts, house jobs, claimable, needs/wants and extra charts. Anything with data still shows.</small></span><span class="seg" id="segx"><button type="button" data-x="0">Off</button><button type="button" data-x="1">On</button></span></div>
+    </div></div>
     <div class="sgrp"><h4>Wallets</h4><div class="card">
       <button type="button" class="srow" data-open="wallets"><span>Wallet setup</span><span class="v" id="sv_w"></span></button>
       <button type="button" class="srow" data-open="default"><span>Default wallet</span><span class="v" id="sv_def"></span></button>
@@ -1731,8 +1735,14 @@ function drawRing(byCat,spent,budget){
 function fitBig(){const el=$("big"),ph=matchMedia("(max-width:700px)").matches,pw=el.parentElement?el.parentElement.clientWidth:0,w=pw>60?pw-4:ph?$("ringwrap").clientWidth-150:$("ringwrap").clientWidth*.66,len=el.textContent.length;el.style.fontSize=Math.max(22,Math.min(ph?34:44,w/(len*.6)))+"px"}
 new ResizeObserver(fitBig).observe($("ringwrap"));
 
+function xOn(){try{return localStorage.getItem("pk_xtra")==="1"}catch(e){return false}}
+function xApply(){const on=xOn();document.body.classList.toggle("xoff",!on);document.querySelectorAll("#segx button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.x==="1")===on)));
+  const k=(sel,has)=>{const el=document.querySelector(sel);if(el)el.classList.toggle("xkeep",!!has)};let hj=0;try{hj=JSON.parse(localStorage.getItem("pk_house")||"[]").length}catch(e){}
+  try{k("#dsec",debts.length);k("#wishpanel",wishGet().length);k("#pkpanel",pkGet().length);k("#chsec",chGet().length);k("#evsec",items.some(i=>i.ev&&!i.skipped));k('[data-open="house"]',hj);k('[role="menuitem"][data-sec="house"]',hj)}catch(e){}}
+document.querySelectorAll("#segx button").forEach(b=>b.onclick=()=>{try{localStorage.setItem("pk_xtra",b.dataset.x)}catch(e){}xApply();showToast(b.dataset.x==="1"?"Extra features on":"Extra features hidden")});
+xApply();
 function render(){
-  setTimeout(renderExtras,0);
+  setTimeout(renderExtras,0);setTimeout(xApply,0);
   const P=period(vy,vm),dim=P.len,tt=today(),isNow=tt>=P.s&&tt<P.e,PL=plabel(P);
   const tDay=isNow?Math.round((new Date(+tt.slice(0,4),+tt.slice(5,7)-1,+tt.slice(8,10))-P.sd)/864e5)+1:dim;
   const dayAt=d=>new Date(P.sd.getFullYear(),P.sd.getMonth(),P.sd.getDate()+d);
@@ -3415,7 +3425,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked · moved to the bottom":"Unticked",ck.checked?()=>{const L2=shopLoad(),y=L2.find(i=>i.id===id);if(y){y.status="todo";y.at="";shopSave(L2);noteLogAdd(y.name,"unbought");shopRender()}}:null);shopRender()}
-const APP_VER=238,APP_DATE="15 Dec 2026";
+const APP_VER=239,APP_DATE="15 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
