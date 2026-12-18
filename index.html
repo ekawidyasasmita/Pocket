@@ -1739,7 +1739,11 @@ const ICO={makan:"🍜",belanja:"🛒",transport:"🛵",tagihan:"💡",kesehatan
 const CAT=Object.fromEntries([...ALL,MOVE].map(c=>[c.k,c]));
 const isInc=i=>i.cat==="income",isMove=i=>i.cat==="move",isEx=i=>!isInc(i)&&!isMove(i);
 const LBL={makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"};
-const lbOf=i=>i.lb||LBL[i.cat]||"want";
+// treats count as wants even though they are food: coffee shops, dessert, boba, snacks
+const TREAT=/\b(fore|j\.?co|starbucks|sbux|kopi kenangan|janji jiwa|tomoro|point coffee|flash coffee|kopi|coffee|caf[eé]|latte|cappuccino|americano|frappe|matcha|boba|bubble tea|chatime|mixue|haus|xing ?fu|teagen|teapresso|tealive|gong ?cha|es teh indonesia|dessert|desert|cake|cheesecake|brownies?|kue|donat(?![a-z])|donuts?|dunkin|breadtalk|roti ?o|ice cream|es krim|gelato|mcflurry|waffle|pancake|martabak manis|pisang (?:goreng|kembung|nugget)|snacks?|jajan|cemilan|camilan|coklat|chocolate|bakery|pastry|croissant|pudd?ing)\b/i;
+const FEE_LINE=/^[+−-]|delivery|platform|fee|ongkir|tax|pajak|service|off\b|diskon|discount/i;
+function isTreat(i){if(i.cat!=="makan")return false;if(TREAT.test(String(i.note||"")))return true;const L=String(i.det||"").split("\n").map(x=>x.trim()).filter(x=>x&&!FEE_LINE.test(x));return L.length>0&&L.every(x=>TREAT.test(x))}
+const lbOf=i=>i.lb||(isTreat(i)?"want":LBL[i.cat])||"want";
 function lblSplit(a,b){const t={need:0,want:0,save:0};for(const i of items){if(i.skipped||typeof i.date!=="string")continue;if(i.date<a||i.date>b)continue;const v=+i.amt||0;if(isMove(i)){const w=wallets.find(x=>x.id===i.to);if(w&&w.sv)t.save+=v;continue}if(isEx(i))t[lbOf(i)]+=v}return t}
 const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAY=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -1781,8 +1785,8 @@ $("srcs").innerHTML=SRCS.map((n,i)=>`<label><input type="radio" name="srcp" valu
 const LBOPT=[["","Auto"],["need","Needs"],["want","Wants"]];
 const LBC={need:"#e0785a",want:"#e9b44c"},LBN={need:"Needs",want:"Wants"};
 $("lbs").innerHTML=LBOPT.map(([v,n],i)=>`<label><input type="radio" name="lbp" value="${v}"${i?"":" checked"}><i style="background:${LBC[v]||"var(--save,#4fa37a)"}"></i><span class="lbtxt">${n}</span></label>`).join("");
-const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move";const ak=({makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"})[cv],ot=document.querySelector('input[name=lbp][value=""]');if(ot){const t=ot.closest("label").querySelector(".lbtxt");if(t)t.textContent=ak?"Auto · "+LBN[ak]:"Auto"}};
-document.querySelectorAll("input[name=cat]").forEach(r=>r.addEventListener("change",syncSrc));
+const syncSrc=()=>{const cv=document.querySelector("input[name=cat]:checked")?.value;$("srcf").hidden=cv!=="income";$("lbf").hidden=cv==="income"||cv==="move";let ak=({makan:"need",belanja:"need",transport:"need",tagihan:"need",kesehatan:"need",hiburan:"want",keluarga:"want",lain:"want"})[cv];if(cv==="makan"&&TREAT.test(($("note")||{}).value||""))ak="want";const ot=document.querySelector('input[name=lbp][value=""]');if(ot){const t=ot.closest("label").querySelector(".lbtxt");if(t)t.textContent=ak?"Auto · "+LBN[ak]:"Auto"}};
+document.querySelectorAll("input[name=cat]").forEach(r=>r.addEventListener("change",syncSrc));$("note").addEventListener("input",syncSrc);
 document.querySelectorAll("input[name=srcp]").forEach(r=>r.addEventListener("change",()=>{if(r.value!=="Other"){$("note").value=r.value}else{$("note").focus()}}));
 syncSrc();
 $("date").value=today();
@@ -3590,7 +3594,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked · moved to the bottom":"Unticked",ck.checked?()=>{const L2=shopLoad(),y=L2.find(i=>i.id===id);if(y){y.status="todo";y.at="";shopSave(L2);noteLogAdd(y.name,"unbought");shopRender()}}:null);shopRender()}
-const APP_VER=255,APP_DATE="15 Dec 2026";
+const APP_VER=256,APP_DATE="15 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
