@@ -2122,6 +2122,7 @@ function parseGift(raw){const t=" "+raw.trim().toLowerCase()+" ";let who=null,m;
   else if((m=t.match(new RegExp("^\\s*(?:my\\s+)?("+FAM+")\\s+(?:(?:kasih|ngasih|transfer|tf|kirim|ngirim|sent|send)\\s+)?(?:ke|to|masuk(?:\\s+ke)?|->|→)\\s+(.+)$")))&&wallets.some(w=>wRe(w).test(" "+m[2]+" ")))who=m[1];
   if(!who&&(m=t.match(/^\s*(?:birthday\s+|ultah\s+)?(?:gift|kado|hadiah|angpao|angpau|thr|money|uang|transfer|tf)\s+(?:ultah\s+|birthday\s+)?(?:dari|dr|from)\s+([a-z][\w.-]*)/)))who=m[1];
   if(!who){const g=t.match(/^\s*(?:my\s+)?([a-z][\w.-]*)\s+(?:(?:sudah|udah|udh|dah|already)\s+)?(?:balikin|ngembaliin|kembaliin|kasih|ngasih|transfer|tf|kirim|ngirim)\b(?!\s+(?:ke|to|buat|untuk|utk)\b)/)||t.match(/^\s*(?:my\s+)?([a-z][\w.-]*)\s+(?:paid|pays?|sent|sends?|gave|gives?|transferred)\s+me\b(?!\s+for\b)/);if(g&&!CAT_WORD.test(g[1]))who=g[1]}
+  if(!who&&/^\s*(?:dapat|dapet|dpt|terima|nerima|got|get|received|receive|dikasih|dikasi|dikirim|ditransfer)\b/.test(t)){let lf=t;wallets.forEach(w=>{lf=lf.replace(new RegExp(wRe(w).source,"gi")," ")});lf=lf.replace(/(?:rp\.?\s*)?\d[\d.,]*\s*(?:k|rb|ribu|jt|juta)?\b/gi," ").replace(/\b(?:dapat|dapet|dpt|terima|nerima|got|get|received|receive|dikasih|dikasi|dikirim|ditransfer|cash|tunai|uang|duit|money|transfer|tf|in|masuk|di|ke|to|hari ini|today|tadi)\b/gi," ");if(!/[a-z]{2,}/i.test(lf)){const a=parseLine(raw);if(a.err)return {err:1,raw};return {...a,cat:"income",note:"",raw}}}
   if(!who||PAY_STOP.test(who))return null;
   const a=parseLine(raw);if(a.err)return {err:1,raw};
   const nm=who.replace(/\b\w/g,c=>c.toUpperCase());let ff=raw.match(/·\s*for\s+(.+)$/i);
@@ -3707,7 +3708,7 @@ function renderPockets(){const el=$("pkl");if(!el)return;const P=pkGet(),sp=wall
 function shopActive(){const v=document.querySelector('.view[data-v="shop"]');return!!v&&!v.hidden}
 function shopChoose(o){$("shopch").hidden=!o}
 function shopTick(ck){const row=ck.closest(".stkr"),id=row&&row.dataset.id,L=shopLoad(),x=L.find(i=>i.id===id);if(!x)return;x.status=ck.checked?"bought":"todo";x.at=ck.checked?today():"";shopSave(L);noteLogAdd(x.name,ck.checked?"bought":"unbought");showToast(ck.checked?"Ticked · moved to the bottom":"Unticked",ck.checked?()=>{const L2=shopLoad(),y=L2.find(i=>i.id===id);if(y){y.status="todo";y.at="";shopSave(L2);noteLogAdd(y.name,"unbought");shopRender()}}:null);shopRender()}
-const APP_VER=272,APP_DATE="15 Dec 2026";
+const APP_VER=273,APP_DATE="15 Dec 2026";
 (function verSetup(){const show=()=>{if($("verv"))$("verv").textContent="v"+APP_VER;if($("sver"))$("sver").textContent="Pocket v"+APP_VER+" · "+APP_DATE};show();
   const row=$("verrow");if(!row)return;let busy=false;
   row.onclick=async()=>{if(busy)return;busy=true;const sub=$("versub");sub.textContent="Checking…";
